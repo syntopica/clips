@@ -1,0 +1,34 @@
+# Mirrors createLefthookConfig() in @syntopica/quality-config/lefthook, plus the
+# affected tests of both suites. The full gates run in pre-push and in CI.
+pre-commit:
+  parallel: true
+  commands:
+    secrets:
+      run: gitleaks git --pre-commit --staged --no-banner --redact
+    lint:
+      glob: '*.{js,jsx,ts,tsx,mjs,cjs}'
+      run: pnpm exec eslint --max-warnings 0 --no-warn-ignored {staged_files}
+    format:
+      glob: '*.{js,jsx,ts,tsx,mjs,cjs,json,md,css,yml,yaml}'
+      run: pnpm exec prettier --check {staged_files}
+    # Documentation and backlog commits skip the tests. The two suites run one
+    # after the other: side by side they starve each other of CPU. The git
+    # variables a hook inherits are dropped: tests that build their own
+    # repositories would otherwise operate on this one.
+    test-affected:
+      exclude:
+        - '*.md'
+        - 'docs/**'
+        - 'todo/**'
+        - 'TODO_HISTORY_INDEX.jsonl'
+      run: env -u GIT_DIR -u GIT_INDEX_FILE -u GIT_WORK_TREE -u GIT_PREFIX pnpm test:affected && env -u GIT_DIR -u GIT_INDEX_FILE -u GIT_WORK_TREE -u GIT_PREFIX uv run codeality-py affected
+
+pre-push:
+  piped: true
+  commands:
+    1-secrets:
+      run: gitleaks detect --no-banner --redact
+    2-gate-js:
+      run: pnpm check:ci
+    3-gate-py:
+      run: uv run codeality-py gate
