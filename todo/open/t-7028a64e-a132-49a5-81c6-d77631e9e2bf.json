@@ -1,0 +1,18 @@
+{
+  "tadu": 2,
+  "id": "t-7028a64e-a132-49a5-81c6-d77631e9e2bf",
+  "title": "Check brain.shared mount roots in the clips config path classification",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-08",
+  "notes": [
+    "The brain schema gained brain.shared (syntopica/brain de6b15e^, 2026-12-08), x-path-kind required, default []. clips accepts the key but src/config/syntopica-paths-by-field.ts sets a fixed field list without it, so clips doctor passes its paths check while brain doctor flags a missing mount (Codex review probe: accepted true, exists false, checked false).",
+    "Smallest step: resolve brain.shared like brain.pages and add fields.set('brain.shared', ...) with a test."
+  ],
+  "done_when": [
+    "clips doctor reports a declared brain.shared root that does not exist."
+  ]
+}
