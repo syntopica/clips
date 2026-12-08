@@ -1,0 +1,14 @@
+{
+  "tadu": 2,
+  "id": "t-3e4798a5-4eb3-47d9-b2a5-5e290f7b19b9",
+  "title": "Ingest holds the repository lock through the GitHub publish pushes: about 4 minutes per clip, capping manual batches near 12 clips/hour",
+  "state": "pending",
+  "category": "general",
+  "type": "performance",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-08",
+  "notes": [
+    "Observed 2026-12-08 on ~/p/wiki (1.16 GiB pack). Clip 01M097NSDEQQWJW395N3JQXEZ9 committed 21:21:56, then 'git -C ~/p/wiki/clips push origin main' (ssh git-receive-pack CristianDeluxe/wiki.git) ran 3m15s+; published 21:25:58. git ls-remote takes 1.7s, so the delay is receive-side, not network. Smallest next step: time each publish push and test whether one push per clip, or a batched push after N clips, keeps the publish guarantees."
+  ]
+}
