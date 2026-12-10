@@ -35,7 +35,7 @@
     "@syntopica/eslint-config": "^0.10.2",
     "@syntopica/prettier-config": "^0.3.1",
     "@syntopica/quality-config": "0.17.0",
-    "@syntopica/test-quality": "0.5.0",
+    "@syntopica/test-quality": "0.6.2",
     "@syntopica/tsconfig": "^0.3.2",
     "@types/jsdom": "^30.0.0",
     "@types/node": "^26.6.6",
