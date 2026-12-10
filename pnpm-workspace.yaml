@@ -15,6 +15,9 @@ allowBuilds:
 # patched release, so force the whole tree onto the patched 5.x, which ships
 # a CommonJS build with the same default-export shape.
 minimumReleaseAgeExclude:
+  - '@types/node@26.6.12'
+  - 'jsdom@31.1.0'
+  - 'lru-cache@11.6.0'
   - '@syntopica/prettier-config@0.3.0 || 0.3.1'
   - '@syntopica/tsconfig@0.3.2'
   - '@syntopica/test-quality@0.6.2'
