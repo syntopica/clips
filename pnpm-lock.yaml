@@ -224,8 +224,8 @@ importers:
         specifier: 0.17.0
         version: 0.17.0(@typescript/typescript6@6.0.2)(dependency-cruiser@18.9.1)
       '@syntopica/test-quality':
-        specifier: 0.6.2
-        version: 0.6.2(vitest@5.1.2)
+        specifier: 0.7.0
+        version: 0.7.0(vitest@5.1.2)
       '@syntopica/tsconfig':
         specifier: ^0.3.2
         version: 0.3.2
@@ -314,18 +314,35 @@ packages:
     resolution: {integrity: sha512-iY5lvqFhfgMXp4o4zWads4NvQZXizBxzCoADPOgFMcMwk1XefAdBJbc9i1y94aflY57lokjOjRTa3AOOW9R7BQ==}
     engines: {node: '>=6.9.0'}
 
+  '@babel/helper-string-parser@8.1.5':
+    resolution: {integrity: sha512-Bum324sUteUXxK0d5sAEyeuXxevfBamn+SmZL6PCD9dn7qq7kjItMBIPl4Eh2lrg/Geuzncz/VSb4gAh5EmDVA==}
+    engines: {node: ^22.18.0 || >=24.11.0}
+
   '@babel/helper-validator-identifier@7.29.17':
     resolution: {integrity: sha512-AG+olLB+teKhkQ2WYJeaZqJwNLjtWTz1waQIP/tEYITzVzpdHLP7IXx2c/bH2JTsNCgvWlkqdCv91xcb8lul8Q==}
     engines: {node: '>=6.9.0'}
+
+  '@babel/helper-validator-identifier@8.1.5':
+    resolution: {integrity: sha512-NRlPW1cWEuh3BRjDsro0vFFjKyqRKP4Xkan1CDcYu5igr4mXgnQ3xjWRTBl7gXyEX3UUvZl1MBbPPdqsTvPflg==}
+    engines: {node: ^22.18.0 || >=24.11.0}
 
   '@babel/parser@7.29.18':
     resolution: {integrity: sha512-4FReFlhYgNWMP0TtJaRKdaaARKakI6Gy6j47eOX5fEqVDO3UyftaxM9vHWvGLgWcX88sYJ8w+3ofHuBTrrpXDA==}
     engines: {node: '>=6.0.0'}
     hasBin: true
 
+  '@babel/parser@8.1.7':
+    resolution: {integrity: sha512-IeoTsDpexObyay4A7bgKja/7NjfJ1rJiDylxwudtKuNwDB9LTjZfe+KCzqIGVL4hIr6QGAdpPWtiJwZdaivP/Q==}
+    engines: {node: ^22.18.0 || >=24.11.0}
+    hasBin: true
+
   '@babel/types@7.29.18':
     resolution: {integrity: sha512-mE7CnaDw8d6YZeACu9N6OVAI/XJ0G4QmWGBfQ0jC+1UOvZheAwPeygLhDZ1sCce9lR4q/NuCfa4r6Jqs86Mgcg==}
     engines: {node: '>=6.9.0'}
+
+  '@babel/types@8.1.6':
+    resolution: {integrity: sha512-lEAb30uuZWs3Ws32qKeh6nWBFz5j9z+Ek8U64bNGkK1VDfd262tjPEFd6c11N9nHFvFGEnAEDTgYcM5VV+AQdA==}
+    engines: {node: ^22.18.0 || >=24.11.0}
 
   '@bcoe/v8-coverage@1.0.2':
     resolution: {integrity: sha512-6zABk/ECA/QYSCQ1NGiVwwbQerUCZ+TQbp64Q3AgmfNvurHH0j8TtXa1qbShXA6qqkpAj4V5W8pP6mLe1mcMqA==}
@@ -645,8 +662,8 @@ packages:
       oxlint:
         optional: true
 
-  '@syntopica/test-quality@0.6.2':
-    resolution: {integrity: sha512-T+QgaWXK93DIIkUckZhlYW7pitVngmbhkTP8+xo0PVIs9hm0uNzLkIv0UU/nTRcFDk4KgL9RvVBgpAod2kbx3Q==}
+  '@syntopica/test-quality@0.7.0':
+    resolution: {integrity: sha512-p6cYvDuLoeDep5i8CcskiNYl4C5PVv0w32MebTCkypPj/9XNSXg2NM2gbURL6F20xUDyJJAZGl5y/8NzX5f1Cw==}
     engines: {node: '>=22'}
     hasBin: true
     peerDependencies:
@@ -2776,16 +2793,29 @@ snapshots:
 
   '@babel/helper-string-parser@7.29.17': {}
 
+  '@babel/helper-string-parser@8.1.5': {}
+
   '@babel/helper-validator-identifier@7.29.17': {}
+
+  '@babel/helper-validator-identifier@8.1.5': {}
 
   '@babel/parser@7.29.18':
     dependencies:
       '@babel/types': 7.29.18
 
+  '@babel/parser@8.1.7':
+    dependencies:
+      '@babel/types': 8.1.6
+
   '@babel/types@7.29.18':
     dependencies:
       '@babel/helper-string-parser': 7.29.17
       '@babel/helper-validator-identifier': 7.29.17
+
+  '@babel/types@8.1.6':
+    dependencies:
+      '@babel/helper-string-parser': 8.1.5
+      '@babel/helper-validator-identifier': 8.1.5
 
   '@bcoe/v8-coverage@1.0.2': {}
 
@@ -2975,10 +3005,10 @@ snapshots:
     optionalDependencies:
       dependency-cruiser: 18.9.1
 
-  '@syntopica/test-quality@0.6.2(vitest@5.1.2)':
+  '@syntopica/test-quality@0.7.0(vitest@5.1.2)':
     dependencies:
-      '@babel/parser': 7.29.18
-      '@babel/types': 7.29.18
+      '@babel/parser': 8.1.7
+      '@babel/types': 8.1.6
       vitest: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.1.0)(vite@8.3.5(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
 
   '@syntopica/tsconfig@0.3.2': {}

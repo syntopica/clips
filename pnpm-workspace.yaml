@@ -20,7 +20,7 @@ minimumReleaseAgeExclude:
   - 'lru-cache@11.6.0'
   - '@syntopica/prettier-config@0.3.0 || 0.3.1'
   - '@syntopica/tsconfig@0.3.2'
-  - '@syntopica/test-quality@0.6.2'
+  - '@syntopica/test-quality@0.7.0'
   - '@syntopica/eslint-config'
   - '@syntopica/quality-config'
   - 'eslint-plugin-code-policy'
