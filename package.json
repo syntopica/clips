@@ -15,10 +15,11 @@
     "test": "vitest run --coverage",
     "test:watch": "vitest",
     "test:affected": "codeality-test affected",
+    "test:audit": "codeality-test check",
     "changes": "baseline-changes",
     "check": "pnpm check:ci",
     "check:all": "pnpm type-check && pnpm lint && pnpm format:check",
-    "check:ci": "pnpm changes && pnpm type-check && pnpm lint && pnpm format:check && pnpm test",
+    "check:ci": "pnpm changes && pnpm type-check && pnpm lint && pnpm format:check && pnpm test && pnpm test:audit",
     "deps:graph": "depcruise src"
   },
   "dependencies": {
