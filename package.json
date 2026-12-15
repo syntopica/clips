@@ -6,11 +6,11 @@
   "type": "module",
   "scripts": {
     "clips": "node src/main.ts",
-    "lint": "eslint src --max-warnings 0",
+    "lint": "eslint src --max-warnings 0 --cache --cache-strategy content --cache-location node_modules/.cache/eslint/",
     "lint:fix": "eslint src --fix",
     "fix": "pnpm lint:fix && pnpm format",
     "format": "prettier --write . --list-different",
-    "format:check": "prettier --check .",
+    "format:check": "prettier --check . --cache --cache-location node_modules/.cache/prettier/.prettier-cache",
     "type-check": "node node_modules/@typescript/native/bin/tsc --noEmit",
     "test": "vitest run --coverage",
     "test:watch": "vitest",
