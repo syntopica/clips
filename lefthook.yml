@@ -32,3 +32,8 @@ pre-push:
       run: pnpm check:ci
     3-gate-py:
       run: uv run codeality-py gate
+
+commit-msg:
+  commands:
+    commitlint:
+      run: pnpm exec commitlint --edit {1}
