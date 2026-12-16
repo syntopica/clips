@@ -26,6 +26,9 @@ minimumReleaseAgeExclude:
   - 'eslint-plugin-code-policy'
 overrides:
   brace-expansion: ^5.0.9
+  # GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4: type-coverage and typescript-estree
+  # still ask for minimatch 10. Same `minimatch` export in 11.
+  'minimatch@>=10.0.0 <11.0.8': ^11.0.10
   # 13 GHSA advisories (11 high) in @xmldom/xmldom 0.9.10-0.9.11, reached only
   # through defuddle > mathml-to-latex. 0.9.12 is the patched line and nothing
   # in the tree pins below it, so force the resolution rather than wait for
