@@ -9,6 +9,7 @@ blockExoticSubdeps: true
 # install scripts stay blocked (no silent postinstall). The monorepo's list
 # also names esbuild, lefthook and playwright, which nothing here resolves.
 allowBuilds:
+  lefthook: true
   unrs-resolver: true
 # GHSA advisory: brace-expansion <=5.0.7 DoS (unbounded expansion -> OOM).
 # The 1.x line (pulled in by eslint-plugin-import via minimatch@3) has no
