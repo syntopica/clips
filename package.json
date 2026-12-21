@@ -24,7 +24,8 @@
     "audit:check": "baseline-audit --level moderate",
     "dupes": "baseline-dupes .",
     "knip": "knip",
-    "type-coverage": "baseline-type-coverage"
+    "type-coverage": "baseline-type-coverage",
+    "ship": "pnpm dlx @syntopica/codeality ship"
   },
   "dependencies": {
     "defuddle": "^0.19.13",
