@@ -25,6 +25,12 @@
  * forbids exactly the second. So the synthesizer satisfied one rule by breaking
  * another it had never been told about.
  *
+ * The "every sentence" clause was added 2026-12-22, when about eleven of fifteen
+ * rejections were sentences with a marker and no claimant. Over eight clips,
+ * each draft reviewed twice, with the reviewer's diff-reading note beside it:
+ * 4 of 16 reviews approved against 0 of 16 without either. A longer version
+ * that also named licences, prices and bold leads scored the same 4 of 16.
+ *
  * Deliberately not an outright ban on the phrase "the article", which is what a
  * first pass proposed: diffs using it have been accepted - the GLM-5.2 clip
  * published with "The article explicitly cautions ..." - so a ban would make
@@ -36,6 +42,10 @@ export const WIKI_REGISTER_INSTRUCTION = `- Attribute, do not assert. A number o
   written as a claim - "the author measured 14x", "Anthropic reports 5-10%" -
   never as a fact the wiki vouches for. Marketing words from the source
   ("surgical precision", "blazing fast") do not belong in the page at all.
+  This holds for every sentence whose only support is this clip, not only the
+  one that opens a section: features, versions, dates, limits, defaults and
+  recommendations each name who reports them - "Zhu reports a 128k window",
+  "Ollama lists three models".
 - Write about the subject, not about the article. The grammatical subject of a
   sentence is the thing being described, never the document describing it:
   "Hooks run before a tool call", not "the article explains that hooks run

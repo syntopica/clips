@@ -39,6 +39,13 @@ path that is not a normalised relative `.md` path, and any existing page the
 model was not shown; then the hard validator runs as it does for every
 transport.
 
+The worker masks what looks like a credential in every prompt, and a year after
+the word "code" ("Claude Code ... 2026") matches its one-time-code pattern, so
+the model reads `[REDACTED]` and copies it. Before writing, the engine puts the
+real text back by the words around the mask: any word from the committed page,
+only a year from the clip. An answer holding a mask that neither resolves to a
+single value is refused with the reason, so no mask reaches a page.
+
 ## What the engine needs back
 
 - The ordinary v1 result row, with `output.json` (or `output.text` holding the

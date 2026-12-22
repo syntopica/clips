@@ -1,6 +1,6 @@
 import { sha256Hex } from '../harvest/promote/sha256-hex.ts'
 import type { SynthesisResult } from '../synthesis/synthesis-result.ts'
-import { applyWorkerPageWrites } from './apply-worker-page-writes.ts'
+import { applyWorkerWriting } from './apply-worker-writing.ts'
 import { declinedWritingEscalation } from './declined-writing-escalation.ts'
 import { listWorktreePages } from './list-worktree-pages.ts'
 import { parseWorkerWriting } from './parse-worker-writing.ts'
@@ -49,12 +49,7 @@ export const runWorkerWriting = async (
     )
   const declined = declinedWritingEscalation(writing, author)
   if (declined !== null) return declined
-  const applied = await applyWorkerPageWrites(
-    input.worktree,
-    writing.pages,
-    input.shown.map(({ path }) => path),
-    input.directories,
-  )
+  const applied = await applyWorkerWriting(input, writing.pages)
   if (typeof applied === 'string')
     return workerSynthesisEscalation(
       `the worker's pages were refused: ${applied}`,
