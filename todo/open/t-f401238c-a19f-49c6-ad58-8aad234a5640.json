@@ -1,0 +1,17 @@
+{
+  "tadu": 2,
+  "id": "t-f401238c-a19f-49c6-ad58-8aad234a5640",
+  "title": "Add the new source to a page's own Sources list when a clip appends one",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-22",
+  "notes": [
+    "2026-12-22: pages with a hand-written '## Sources' list numbered S1..Sn keep it unchanged when a clip adds a frontmatter source, so the new marker links to a list without its entry (infrastructure-tool-catalog.md ends at S43 while the clip cites S45). Next step: append '- S<n> - <url>' in the engine next to resolveNewSourceMarker."
+  ],
+  "done_when": [
+    "a clip that adds a source to such a page also adds its list entry, with a test"
+  ]
+}
