@@ -1,0 +1,17 @@
+{
+  "tadu": 2,
+  "id": "t-be94b138-18b2-4fc2-b57c-6783cc5fee26",
+  "title": "Find why Medium answers 403 to the unattended morning harvest but not to a later manual run",
+  "state": "pending",
+  "category": "harvest",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-22",
+  "notes": [
+    "2026-12-22: tools/daily/daily.sh at 06:30 got 403 from https://medium.com/me/lists on 2026-12-09 to 12-12, 12-14 to 12-19, 12-21 and 12-22, plus article fetches on 12-22, so harvest and promote exited 1. The same collector run by hand from a terminal at 12:2x the same day ended without an error (clips harvest --source medium-list --dry-run). Suspect an expired cf_clearance cookie that Chrome renews during the day; not proven. Smallest next step: log the cookie's expiry in the 06:30 run and compare it with a run that works."
+  ],
+  "done_when": [
+    "a scheduled 06:30 harvest reads the saved list without a 403, or the run reports the expired cookie by name"
+  ]
+}
