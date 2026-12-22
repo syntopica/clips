@@ -29,7 +29,10 @@ pre-push:
     1-secrets:
       run: gitleaks git --no-banner --redact --log-opts="HEAD --branches --not --remotes=origin"
     2-gate-js:
-      run: pnpm check:ci
+      # `codeality ship` pushes from a worktree in a cache directory: point the
+      # ingest suites at the brain checkout beside the main one, or they skip
+      # and coverage drops below its floor.
+      run: BRAIN_ENGINE_ROOT="$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")/../brain" pnpm check:ci
     3-gate-py:
       run: uv run --python 3.13 --all-extras codeality-py gate
 
