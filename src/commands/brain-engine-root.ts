@@ -12,7 +12,9 @@ import { join } from 'node:path'
 export function brainEngineRoot(): string | null {
   const reader = join('tools', 'index', 'current_syntopica_config.py')
   for (const root of [
-    ...(process.env.BRAIN_ENGINE_ROOT ? [process.env.BRAIN_ENGINE_ROOT] : []),
+    ...(process.env['BRAIN_ENGINE_ROOT']
+      ? [process.env['BRAIN_ENGINE_ROOT']]
+      : []),
     join(import.meta.dirname, '..', '..', '..', '..'),
     join(import.meta.dirname, '..', '..'),
     join(import.meta.dirname, '..', '..', '..', 'brain'),
