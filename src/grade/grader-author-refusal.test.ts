@@ -4,9 +4,10 @@ import { graderAuthorRefusal } from './grader-author-refusal.ts'
 describe('graderAuthorRefusal', () => {
   it('lets an answer from a tier that did not write the page stand', () => {
     expect(
-      graderAuthorRefusal({ provider: 'agy', model: 'gemini-3.1-pro-high' }, [
-        'codex',
-      ]),
+      graderAuthorRefusal(
+        { provider: 'agy', model: 'gemini-4-hydrogen-medium' },
+        ['codex'],
+      ),
     ).toBeNull()
   })
 

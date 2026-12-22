@@ -9,7 +9,7 @@ if TYPE_CHECKING:
 else:
     from unwrap import unwrap
 
-BULK_MODEL = "gemini-3.1-pro-high"
+BULK_MODEL = "gemini-4-hydrogen-medium"
 
 PRINT_TIMEOUT = "20m"
 

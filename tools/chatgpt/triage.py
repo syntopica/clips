@@ -100,7 +100,7 @@ JsonDict = dict[str, Any]
 # excerpt of the body, so all of them are strings.
 Conversation = dict[str, str]
 
-AGY_BULK_MODEL = "gemini-3.1-pro-high"
+AGY_BULK_MODEL = "gemini-4-hydrogen-medium"
 EXCERPT_CHARS = 2000
 VALUES = {"high", "medium", "low", "discard"}
 

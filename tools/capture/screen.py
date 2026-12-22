@@ -20,7 +20,7 @@ else:
     from pending_clips import pending_clips
     from url_index import connect, normalize
 
-BULK_MODEL = "gemini-3.1-pro-high"
+BULK_MODEL = "gemini-4-hydrogen-medium"
 
 OUTPUT_SCHEMA = {
     "type": "object",

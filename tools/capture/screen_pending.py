@@ -125,7 +125,7 @@ import argparse
 from tools.bootstrap.engine_archive import engine_archive
 from tools.bootstrap.engine_config import engine_config
 
-BULK_MODEL = "gemini-3.1-pro-high"
+BULK_MODEL = "gemini-4-hydrogen-medium"
 # Enough to judge what an article is about and whether it carries anything
 # specific. Beyond this the model is re-reading a preamble, and the whole point
 # of the screen is that it stays cheap.

@@ -73,7 +73,7 @@ from typing import Any
 # checked in `validate_items` rather than promised by the annotation.
 JsonDict = dict[str, Any]
 
-AGY_BULK_MODEL = "gemini-3.1-pro-high"
+AGY_BULK_MODEL = "gemini-4-hydrogen-medium"
 CONTENT_CHARS = 15000
 
 FRONTMATTER = re.compile(r"\A---\n.*?\n---\n", re.S)

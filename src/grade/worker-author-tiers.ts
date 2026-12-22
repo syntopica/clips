@@ -1,5 +1,6 @@
 import { WORKER_AUTHOR_PREFIX } from '../worker-synthesis/worker-author-prefix.ts'
 import { agyTiersOfModel } from './agy-tiers-of-model.ts'
+import { CLAUDE_GRADE_TIER } from './claude-grade-tier.ts'
 import { LOCAL_GRADE_TIER } from './local-grade-tier.ts'
 import { OPENROUTER_GRADE_TIER } from './openrouter-grade-tier.ts'
 
@@ -22,6 +23,7 @@ export const workerAuthorTiers = (model: string): readonly string[] | null => {
   if (provider === 'ollama' || provider === 'local-cpu')
     return [LOCAL_GRADE_TIER]
   if (provider === 'openrouter') return [OPENROUTER_GRADE_TIER]
+  if (provider === 'claude') return [CLAUDE_GRADE_TIER]
   if (provider === 'codex') return ['codex']
   if (provider === 'cursor') return ['cursor']
   if (provider === 'agy') return agyTiersOfModel(served)

@@ -15,7 +15,7 @@ else:
 
 JsonDict = dict[str, Any]
 
-AGY_BULK_MODEL = "gemini-3.1-pro-high"
+AGY_BULK_MODEL = "gemini-4-hydrogen-medium"
 
 
 def chatgpt_mine_run_agy(prompt: str, schema_path: str) -> JsonDict | None:

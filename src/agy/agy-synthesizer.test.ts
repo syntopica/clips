@@ -32,14 +32,14 @@ describe('agySynthesizer', () => {
   it('reports the model it was built with, not the one that reads the page later', async () => {
     const result = await agySynthesizer(
       runner(0, wrote),
-      'gemini-3.1-pro-high',
+      'gemini-4-hydrogen-medium',
     ).synthesize({
       clipDirectory: await clipDirectory(),
       worktree: '/wt',
       guidance: '',
     })
 
-    expect(result.identity.model).toBe('gemini-3.1-pro-high')
+    expect(result.identity.model).toBe('gemini-4-hydrogen-medium')
     expect(result.identity.boundary).toBe('agy-accept-edits')
     expect(result.identity.promptSha256).toMatch(/^[0-9a-f]{64}$/)
   })

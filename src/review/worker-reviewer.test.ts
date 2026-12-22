@@ -97,9 +97,10 @@ describe('workerReviewer', () => {
 
   it.each([
     ['worker:openrouter/qwen/qwen3.8-27b:free', ['openrouter']],
-    ['worker:agy/gemini-3-flash', ['agy']],
+    ['worker:agy/gemini-4-carbon-low', ['agy']],
     ['worker:ollama/qwen3.6:35b', ['ollama', 'local-cpu']],
     ['worker:codex/gpt', ['codex']],
+    ['worker:claude/claude-haiku-5-5', ['claude']],
   ])(
     'asks the worker to leave out the providers of the author %s',
     async (author, providers) => {

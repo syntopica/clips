@@ -8,9 +8,9 @@ describe('agyReviewer', () => {
     // model. A gate marking its own work returns a verdict that reads exactly
     // like a real one.
     let fetched = false
-    const outcome = await agyReviewer('gemini-3.1-pro-high').review({
+    const outcome = await agyReviewer('gemini-4-hydrogen-medium').review({
       summary: 'a summary',
-      authorModel: 'gemini-3.1-pro-high',
+      authorModel: 'gemini-4-hydrogen-medium',
       clipId: '01M098Y2MEC0V8XXXXXXXXXXXX',
       fullDiff: async () => {
         fetched = true

@@ -8,7 +8,11 @@ const result = (reason: string): SynthesisResult => ({
   needsClaude: false,
   skipped: false,
   reason,
-  identity: { model: 'gemini-3.1-pro-high', promptSha256: 'x', boundary: 'b' },
+  identity: {
+    model: 'gemini-4-hydrogen-medium',
+    promptSha256: 'x',
+    boundary: 'b',
+  },
 })
 
 const input = { clipDirectory: '/clip', worktree: '/wt', guidance: '' }

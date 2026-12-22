@@ -17,19 +17,19 @@ const input = (authorModel: string) => ({
 describe('authorAwareReviewer', () => {
   it('hands a diff the primary model wrote to the second reviewer', async () => {
     const reviewer = authorAwareReviewer(
-      'gemini-3.1-pro-high',
+      'gemini-4-hydrogen-medium',
       answering('primary'),
       answering('second'),
     )
 
-    const outcome = await reviewer.review(input('gemini-3.1-pro-high'))
+    const outcome = await reviewer.review(input('gemini-4-hydrogen-medium'))
 
     expect(outcome.reason).toBe('second')
   })
 
   it('keeps the primary reviewer for a diff another model wrote', async () => {
     const reviewer = authorAwareReviewer(
-      'gemini-3.1-pro-high',
+      'gemini-4-hydrogen-medium',
       answering('primary'),
       answering('second'),
     )

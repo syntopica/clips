@@ -22,7 +22,7 @@ describe('workerGradeRunner', () => {
 
   beforeEach(async () => {
     calls = []
-    executor = { provider: 'agy', model: 'gemini-3.1-pro-high' }
+    executor = { provider: 'agy', model: 'gemini-4-hydrogen-medium' }
     const handle = async (
       request: IncomingMessage,
       response: ServerResponse,

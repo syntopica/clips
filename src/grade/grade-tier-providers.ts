@@ -1,3 +1,4 @@
+import { CLAUDE_GRADE_TIER } from './claude-grade-tier.ts'
 import { LOCAL_GRADE_TIER } from './local-grade-tier.ts'
 import { OPENROUTER_GRADE_TIER } from './openrouter-grade-tier.ts'
 
@@ -9,6 +10,7 @@ export const GRADE_TIER_PROVIDERS: Readonly<Record<string, readonly string[]>> =
   {
     codex: ['codex'],
     cursor: ['cursor'],
+    [CLAUDE_GRADE_TIER]: ['claude'],
     'agy-fine': ['agy'],
     'agy-bulk': ['agy'],
     [LOCAL_GRADE_TIER]: ['ollama', 'local-cpu'],

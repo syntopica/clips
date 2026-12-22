@@ -31,6 +31,14 @@ describe('workerAuthorTiers', () => {
     ])
   })
 
+  it('places every model of the Claude CLI in its own tier', () => {
+    // The review ladder's last rung: before it was placed, every verdict it
+    // returned was discarded and the clip went to a person.
+    expect(workerAuthorTiers('worker:claude/claude-haiku-5-5')).toEqual([
+      'claude',
+    ])
+  })
+
   it('places every OpenRouter model in one tier', () => {
     expect(
       workerAuthorTiers('worker:openrouter/qwen/qwen3.8-27b:free'),
