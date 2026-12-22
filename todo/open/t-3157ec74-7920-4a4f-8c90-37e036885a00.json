@@ -1,0 +1,18 @@
+{
+  "tadu": 2,
+  "id": "t-3157ec74-7920-4a4f-8c90-37e036885a00",
+  "title": "Redo the newsletter triage of 2026-12-01 to 2026-12-14, whose articles were all left for review",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-22",
+  "created_by": "agent:claude",
+  "notes": [
+    "2026-12-22: every report under brain/inbox/newsletter-triage from 2026-12-01 to 2026-12-14 holds one topic file (other.md) with all 44 to 93 articles in Review and none in Ingest or Rejected, so the classifier gave no answer on those days. 2026-11-02 looks the same. 2026-12-15 to 2026-12-20 failed the same way and were redone in one run as 2026-12-21: clips harvest --source newsletter --since 2026-12-15 --date 2026-12-21 (242 articles: 39 ingest, 76 review, 127 rejected). The cause for 2026-12-01 to 2026-12-14 was not checked."
+  ],
+  "done_when": [
+    "the articles of those days are classified, or the owner decides to skip them"
+  ]
+}
