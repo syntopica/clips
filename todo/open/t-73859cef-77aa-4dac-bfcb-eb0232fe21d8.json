@@ -1,0 +1,18 @@
+{
+  "tadu": 2,
+  "id": "t-73859cef-77aa-4dac-bfcb-eb0232fe21d8",
+  "title": "Let the daily ingest retry a clip whose draft the reviewer rejected",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-22",
+  "created_by": "agent:claude",
+  "notes": [
+    "2026-12-22: record-review-rejection.ts leaves a rejected clip pending with the reason for the next synthesis (up to 5), but the kept ingest/<id> branch makes the next ingest stop at report-kept-ingest-branch.ts, so no second draft is written until a person clears the branch. Seen on 01M44MEPY96GFNFBECRBWSFG70 and 01M44MEPY96KKP8DBEQ67J8RWD (rejection 1/5 each). The draft is already safe in refs/ingest-drafts/<id> with no checkout left. Smallest step: when that ref exists, the branch is an ancestor of origin/main and has no worktree, move the draft to an archive ref and delete the branch before synthesizing."
+  ],
+  "done_when": [
+    "a rejected clip gets a second synthesis on the next daily run without manual cleanup, with a regression test, and the rejected draft stays recoverable"
+  ]
+}
