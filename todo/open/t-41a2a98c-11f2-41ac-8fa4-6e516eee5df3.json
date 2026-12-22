@@ -1,0 +1,18 @@
+{
+  "tadu": 2,
+  "id": "t-41a2a98c-11f2-41ac-8fa4-6e516eee5df3",
+  "title": "Replace the retired Gemini model names in the direct agy lanes",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-22",
+  "notes": [
+    "2026-12-22: agy 1.6.1 rejects gemini-3.8-flash-*, gemini-4-argon-* and gemini-3.1-pro-high ('model ... is not recognized'); it lists Gemini 4 Neon, Carbon, Helium and Hydrogen. Still named in src/models/agy-bulk-model.ts, src/models/agy-second-review-model.ts and the Python passes under tools/capture and tools/chatgpt. The daily run goes through the worker, whose config is already corrected.",
+    "The bulk model was chosen by measurement on a 20-item batch, so repeat it before choosing between Hydrogen and Carbon."
+  ],
+  "done_when": [
+    "no source names a model absent from 'agy models'"
+  ]
+}
