@@ -14,7 +14,8 @@ import { workerWritingReserveBytes } from './worker-writing-reserve-bytes.ts'
 import { WORKER_WRITING_SCHEMA } from './worker-writing-schema.ts'
 import { writingFailureResult } from './writing-failure-result.ts'
 
-/** The second worker pass: whole pages back, written into the worktree.
+/** The second worker pass: new pages whole and existing ones in part,
+ * written into the worktree.
  *
  * `promptSha256` is of this pass's prompt, the one the pages were written
  * from. The author is the executor the coordinator reported for it, and stays

@@ -28,7 +28,9 @@ is the shape `clips.triage` already sends, on another queue.
    existing pages the clip belongs in. Schema:
    `{pages: string[] (max 2), needs_claude: boolean, reason: string}`.
 2. **write** - the clip, those pages whole and every page path; the answer is
-   the complete text of each page written. Schema:
+   the complete text of each new page, and for a page it was shown only the
+   frontmatter and the sections it changes. The engine applies those to the page
+   on disk, so a section the answer leaves out is kept. Schema:
    `{pages: [{path, content}] (max 3), needs_claude: boolean, reason: string}`.
 
 The model gets no tools. The engine writes the returned pages into the ingest

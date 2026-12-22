@@ -15,6 +15,8 @@ import { verdictReviewer } from './ingest-test-verdict-reviewer.ts'
 import { writingSynthesizer } from './ingest-test-writing-synthesizer.ts'
 
 const CLIPS_PENDING = 'clips/pending'
+const REJECTIONS_FILE = 'rejections.json'
+const REJECTION = 'scripted rejection'
 
 // The fixture copies the real index generator out of a brain checkout.
 describe.skipIf(!BRAIN_ENGINE_PRESENT)(
@@ -43,10 +45,10 @@ describe.skipIf(!BRAIN_ENGINE_PRESENT)(
       })
       expect(exit).toBe(0)
       const recorded: unknown = JSON.parse(
-        readFileSync(join(clips, CLIP_RELATIVE, 'rejections.json'), 'utf8'),
+        readFileSync(join(clips, CLIP_RELATIVE, REJECTIONS_FILE), 'utf8'),
       )
-      expect(recorded).toMatchObject([{ reason: 'scripted rejection' }])
-      expect(git(clips, 'ls-files', CLIPS_PENDING)).toContain('rejections.json')
+      expect(recorded).toMatchObject([{ reason: REJECTION }])
+      expect(git(clips, 'ls-files', CLIPS_PENDING)).toContain(REJECTIONS_FILE)
       expect(git(clips, 'status', '--short')).toBe('')
     })
 
@@ -58,6 +60,11 @@ describe.skipIf(!BRAIN_ENGINE_PRESENT)(
         reviewer: verdictReviewer('skip'),
       })
       expect(first).toBe(0)
+      // Without a recorded rejection nothing says the draft was turned down, so
+      // clearing the branch stays a person's decision.
+      git(clips, 'rm', '-q', join(CLIP_RELATIVE, REJECTIONS_FILE))
+      git(clips, 'commit', '-qm', 'chore: drop the rejection history')
+      git(clips, 'push', '-q')
 
       const before = git(brainOrigin, 'rev-parse', 'main')
       const written: string[] = []
@@ -112,6 +119,42 @@ describe.skipIf(!BRAIN_ENGINE_PRESENT)(
       discardKeptWorktree(brain)
     })
 
+    it('archives a rejected draft and writes the clip again with the reason', async () => {
+      const { brain, clips, brainOrigin } = fixture()
+      const before = git(brainOrigin, 'rev-parse', 'main')
+      await ingestInInstance({ brain, clips }, options, {
+        synthesizer: writingSynthesizer(PAGE_BODY),
+        grader: null,
+        reviewer: verdictReviewer('skip'),
+      })
+      const draft = git(brain, 'rev-parse', `refs/ingest-drafts/${CLIP_ID}`)
+      const guidances: string[] = []
+      const writer = writingSynthesizer(PAGE_BODY)
+      const exit = await ingestInInstance({ brain, clips }, options, {
+        synthesizer: {
+          synthesize: async (request) => {
+            guidances.push(request.guidance)
+            return writer.synthesize(request)
+          },
+        },
+        grader: null,
+        reviewer: verdictReviewer('apply'),
+      })
+      expect(exit).toBe(0)
+      expect(guidances.join('')).toContain(REJECTION)
+      expect(git(brainOrigin, 'rev-parse', 'main')).not.toBe(before)
+      expect(git(clips, 'ls-files', CLIPS_PENDING)).toBe('')
+      expect(
+        git(
+          brain,
+          'for-each-ref',
+          '--format=%(objectname)',
+          'refs/archived-ingest-drafts',
+        ).trim(),
+      ).toBe(draft.trim())
+      expect(git(brain, 'for-each-ref', 'refs/ingest-drafts').trim()).toBe('')
+    })
+
     it('routes a clip to needs-claude once the reviewer has rejected five drafts', async () => {
       const { brain, clips } = fixture()
       for (let attempt = 0; attempt < 5; attempt += 1) {
@@ -120,14 +163,9 @@ describe.skipIf(!BRAIN_ENGINE_PRESENT)(
           grader: null,
           reviewer: verdictReviewer('skip'),
         })
-        // A skipped run keeps its worktree and branch on purpose, so abandoned
-        // work is recoverable rather than destroyed. That makes clearing them the
-        // operator's step before the same clip can be offered again, and this
-        // loop is doing by hand what a person does between two real runs.
-        discardKeptWorktree(brain)
       }
       expect(git(clips, 'ls-files', 'clips/needs-claude')).toContain(
-        'rejections.json',
+        REJECTIONS_FILE,
       )
       expect(git(clips, 'ls-files', CLIPS_PENDING)).toBe('')
     })

@@ -12,7 +12,7 @@ export const workerWritingRules = (
   today: string,
 ): string => `Write or update at most three pages that durably capture what the clip teaches.
 
-- You may rewrite the pages shown above, or create new ones. Never name an
+- You may change the pages shown above, or create new ones. Never name an
   existing page you were not shown.
 - Pages live only under ${directories.join(', ')}. Filenames are kebab-case.md.
 - Prefer updating a page shown above over creating a near-duplicate.
@@ -21,8 +21,19 @@ export const workerWritingRules = (
   wikilinks), sources (the clip url appended to the page's list).
 - A page whose frontmatter contains "reviewed: true" is curated: do not return
   it at all.
-- When you rewrite a page, return all of it: every line you do not change must
-  come back exactly as it was.
+- For a page shown above, return only the parts you change. Every part you leave
+  out stays on the page exactly as it is, so never return the whole page. The
+  parts are:
+  - the frontmatter, always, complete and between its --- lines;
+  - a section you change: its heading line exactly as the page has it, then the
+    complete new text of that section, up to its next heading of any level. A
+    subsection you do not return is kept;
+  - a section you add: a new heading line and its text. To add or change a
+    subsection, return its parent's heading line above it; a heading line with
+    no text under it leaves that section's own text as it is;
+  - the text before the first heading, only when you change it.
+  Nothing can be removed or renamed this way: correct a section under the
+  heading it already has.
 - Body: a one-paragraph summary first, then detail sections. Cross-link with
   [[folder/name]], naming only pages in the list above or pages you create.${wikilinkRootNote()}
   English only.

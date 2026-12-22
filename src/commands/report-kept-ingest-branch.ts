@@ -11,12 +11,12 @@ import { worktreeForBranch } from '../publish/worktree-for-branch.ts'
  * kept and leaves it, which is right - and the next ingest of the same clip
  * used to reach `git worktree add -b` and die on `fatal: a branch named
  * 'ingest/<clip_id>' already exists`, taking the whole run with it before any
- * synthesis. The rejection history added on 2026-08-03 makes re-running that
- * clip the normal case, which is what turned a quirk into a stop.
+ * synthesis.
  *
  * So the run says what is in the way and moves to the next clip. Clearing it is
- * left to the operator on purpose: the branch holds work a reviewer refused,
- * and deciding it is disposable is not the pipeline's call. */
+ * left to the operator on purpose: deciding that kept work is disposable is not
+ * the pipeline's call. A rejected draft never gets here, because
+ * archiveRejectedDraft has already moved it aside without losing it. */
 export const reportKeptIngestBranch = async (
   brainRepository: string,
   clipId: string,
