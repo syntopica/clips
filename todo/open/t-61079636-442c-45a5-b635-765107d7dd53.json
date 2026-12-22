@@ -1,0 +1,14 @@
+{
+  "tadu": 2,
+  "id": "t-61079636-442c-45a5-b635-765107d7dd53",
+  "title": "Resume a publish whose commit a hook refused without writing the clip again",
+  "state": "pending",
+  "category": "general",
+  "type": "improvement",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-22",
+  "notes": [
+    "2026-12-22: three approved drafts were refused by the wiki's vaultify hook (false positives, fixed in the wiki). The draft stays staged in the kept worktree, but no command finishes it: a rerun reports the branch as already integrated and stops, or writes a new draft if a rejection is on record. Done by hand: apply the staged diff on the new origin/main, commit, push, then clips ingest --clip ID, which reconciles from the ledger without a model. Next step: let ingest do that when the kept worktree holds a staged ledger for the clip."
+  ]
+}
