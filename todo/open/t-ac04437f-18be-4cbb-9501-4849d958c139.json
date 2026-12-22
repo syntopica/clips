@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-ac04437f-18be-4cbb-9501-4849d958c139",
   "title": "Rewrites that drop an existing section still park clips after the one-retry fix: 63 of 334 parked clips (2026-10-12..11-23)",
-  "state": "pending",
+  "state": "in_progress",
   "category": "general",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-11-24",
+  "started": "2026-12-22",
+  "assignees": [
+    "agent:clips-fix"
+  ],
   "notes": [
     "Top pages: coding-agents (10), claude-skills-ecosystem (7), agent-harnesses (6). Next step: read three failures on coding-agents.md, see whether the retry ran and what the second answer dropped; large topic pages may need a section-scoped edit instead of a full rewrite.",
     "2026-12-22: 15 clips relaunched through the worker lane, all writing by gemini-4-hydrogen-medium: 5 parked with CONTENT_VALIDATION_FAILED for dropped sections, and the retry had run 7 times in the same batch, so the second draft usually drops sections too. Pages: retrieval-stack (32 KB, twice), infrastructure-tool-catalog (83 KB), agent-harness-patterns-and-case-studies (56 KB), claude-code-autonomous-loops (28 KB). Another prompt-only retry looks unpromising; next step is an answer format that carries only the sections to add or change, applied to the committed page. In the same batch one MODEL_ESCALATED answer declined with no pages while its reason said it had synthesized agent-automation.md (72 KB) in plain text: the page was lost to the answer format.",
