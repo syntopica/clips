@@ -35,3 +35,7 @@ overrides:
   # in the tree pins below it, so force the resolution rather than wait for
   # the two intermediate packages to bump.
   '@xmldom/xmldom': '>=0.9.12'
+  # 6 GHSA advisories (2 high) in domutils <=4.0.2: excessive CPU on deeply
+  # nested documents, and captured pages are untrusted input. defuddle >
+  # linkedom > htmlparser2 10 still asks for 3.x, which has no patched release.
+  domutils: ^4.1.2
