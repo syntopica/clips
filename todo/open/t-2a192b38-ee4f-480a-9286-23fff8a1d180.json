@@ -12,7 +12,8 @@
     "t-295bc221-3d8e-4105-9d03-f87b2582638b"
   ],
   "notes": [
-    "All three Codex validation drafts on 2026-11-24 reached automatic review. Each verdict raised a source-marker issue. Two verdicts also raised claims presented as fact, and one questioned whether it had enough unchanged context to judge a rewrite."
+    "All three Codex validation drafts on 2026-11-24 reached automatic review. Each verdict raised a source-marker issue. Two verdicts also raised claims presented as fact, and one questioned whether it had enough unchanged context to judge a rewrite.",
+    "2026-12-23: attribution is still the main rejection reason in the 43-clip relaunch: 4 of the 6 clips left pending were last rejected for source claims stated as fact or for the opposite, prose that reads as an article digest (928HE4..., 95TT6R...). Measure any instruction change before shipping it."
   ],
   "done_when": [
     "Determine whether the flagged markers fail to resolve in the full draft or are unverifiable from the review input. Address the confirmed causes and check that source-reported claims are explicitly attributed in a replay."

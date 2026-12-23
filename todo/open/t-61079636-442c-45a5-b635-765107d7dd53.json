@@ -9,6 +9,7 @@
   "kind": "task",
   "created": "2026-12-22",
   "notes": [
-    "2026-12-22: three approved drafts were refused by the wiki's vaultify hook (false positives, fixed in the wiki). The draft stays staged in the kept worktree, but no command finishes it: a rerun reports the branch as already integrated and stops, or writes a new draft if a rejection is on record. Done by hand: apply the staged diff on the new origin/main, commit, push, then clips ingest --clip ID, which reconciles from the ledger without a model. Next step: let ingest do that when the kept worktree holds a staged ledger for the clip."
+    "2026-12-22: three approved drafts were refused by the wiki's vaultify hook (false positives, fixed in the wiki). The draft stays staged in the kept worktree, but no command finishes it: a rerun reports the branch as already integrated and stops, or writes a new draft if a rejection is on record. Done by hand: apply the staged diff on the new origin/main, commit, push, then clips ingest --clip ID, which reconciles from the ledger without a model. Next step: let ingest do that when the kept worktree holds a staged ledger for the clip.",
+    "2026-12-23: fourth occurrence, 01M44MEPY90KDXVWJX48FSY8CC (TFM-Tokenizer read as a token label; detector fixed in the wiki). Same manual steps; brain/index.md conflicted on context and its one line was applied by hand."
   ]
 }
