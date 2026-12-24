@@ -1,7 +1,9 @@
+import { AuthorVerifiesItselfError } from './author-verifies-itself-error.ts'
 import { gradeRunnerNamed } from './grade-runner-named.ts'
 import type { GradeRunner } from './grade-runner.ts'
 import { gradeWithFallback } from './grade-with-fallback.ts'
 import { modelsThatWroteBatch } from './models-that-wrote-batch.ts'
+import type { PageAuthors } from './page-authors.ts'
 import { workerGradeTiers } from './worker-grade-tiers.ts'
 
 /** Pick the grading transport from `runners.grade`, which
@@ -41,7 +43,7 @@ import { workerGradeTiers } from './worker-grade-tiers.ts'
  * grade the wiki on a model the caller did not choose. */
 export const selectGradeRunner = (
   name: string | null,
-  author: string | null,
+  author: PageAuthors,
 ): GradeRunner => {
   if (name === null || name === 'manual') {
     throw new Error(
@@ -67,7 +69,7 @@ export const selectGradeRunner = (
   }
   const shared = tiers.find((tier) => forbidden.includes(tier))
   if (shared !== undefined) {
-    throw new Error(
+    throw new AuthorVerifiesItselfError(
       `The configured grade runner "${name}" (${shared}) is a tier that wrote this batch ` +
         `(author=${String(author)}), so grading it would be the author verifying ` +
         'itself. Configure a tier that did not write it, or "fallback" and ' +

@@ -5,7 +5,7 @@ import type { AuditFinding } from './audit-finding.ts'
 import { normalizedQuote } from './normalized-quote.ts'
 import { pageQuotedClaims } from './page-quoted-claims.ts'
 import { pagesWithText } from './pages-with-text.ts'
-import { sourceTextForRef } from './source-text-for-ref.ts'
+import { sourceTextsForRef } from './source-texts-for-ref.ts'
 
 /** Quotations whose source does not contain them.
  *
@@ -31,16 +31,17 @@ export const findUngroundedQuotes = async (
 ): Promise<AuditFinding[]> => {
   const findings: AuditFinding[] = []
   for (const [page, text] of await pagesWithText(brainRepository)) {
-    const sources = new Map<ClaimRef, string | null>()
+    const sources = new Map<ClaimRef, string[] | null>()
     for (const claim of pageQuotedClaims(text)) {
       if (!sources.has(claim.ref))
         sources.set(
           claim.ref,
-          await sourceTextForRef(brainRepository, text, claim.ref, clips),
+          await sourceTextsForRef(brainRepository, text, claim.ref, clips),
         )
-      const source = sources.get(claim.ref) ?? null
-      if (source === null) continue
-      if (normalizedQuote(source).includes(normalizedQuote(claim.quote)))
+      const texts = sources.get(claim.ref) ?? null
+      if (texts === null) continue
+      const quote = normalizedQuote(claim.quote)
+      if (texts.some((source) => normalizedQuote(source).includes(quote)))
         continue
       findings.push({
         check: 'ungrounded-quote',

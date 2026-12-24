@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-2a5b0b4b-0a8e-43ed-ba81-fccc3dc76d19",
   "title": "Each unfinished review re-runs synthesis and uses up one of its four retry keys",
-  "state": "in_progress",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "low",
@@ -19,5 +19,10 @@
     "Failing scenario: The review queue stays unanswered across several runs. Each run drops the draft and submits the same selection again under the next suffix, paying again and leaving the earlier review job uncollected. After the fourth, the clip stays pending with retries exhausted until the wiki index changes.",
     "Evidence: The selection prompt and attempt are unchanged between runs. a545718 keeps a selection only while the writing job is unfinished, so a finished write followed by an unfinished review is still affected.",
     "Smallest fix: Keep the unreviewed draft or its synthesis answer outside the ingest branch and reuse it."
+  ],
+  "closed": "2026-12-24",
+  "result": "Each unfinished review re-runs synthesis and uses up one of its four retry keys",
+  "evidence": [
+    "leave-unreviewed-clip.integration.test.ts: a draft whose review did not finish is taken up again with its author and without another model call, unless the clip, its rejections or its pages changed."
   ]
 }

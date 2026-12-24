@@ -55,6 +55,7 @@ describe('unwrapAgyResponse', () => {
 
   it('returns null when the envelope carries no response field', () => {
     expect(unwrapAgyResponse(JSON.stringify({ status: 'error' }))).toBeNull()
+    expect(unwrapAgyResponse(JSON.stringify({ response: null }))).toBeNull()
   })
 
   it('returns null for an error envelope, whatever text it carries', () => {
@@ -63,6 +64,25 @@ describe('unwrapAgyResponse', () => {
         JSON.stringify({ status: 'error', response: 'Individual quota.' }),
       ),
     ).toBeNull()
+  })
+
+  it.each(['ok', 'SUCCESS'])(
+    'returns null when a %s run answers with nothing but its spent quota',
+    (status) => {
+      // Handed on as an answer, it reads as unparseable and hides the quota
+      // from the callers that look for it in the failure tail.
+      const response =
+        'Error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 3h1m57s.\n'
+
+      expect(unwrapAgyResponse(JSON.stringify({ status, response }))).toBeNull()
+    },
+  )
+
+  it('keeps an answer that only quotes the quota sentence', () => {
+    const response =
+      'The page says: Individual quota reached. Please upgrade your subscription.'
+
+    expect(unwrapAgyResponse(JSON.stringify({ response }))).toBe(response)
   })
 
   it('returns null for a JSON scalar rather than an envelope', () => {

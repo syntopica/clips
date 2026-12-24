@@ -3,13 +3,13 @@ import { join } from 'node:path'
 import { currentSyntopicaConfig } from '../../config/current-syntopica-config.ts'
 import { agyFailureTail } from '../../grade/agy-failure-tail.ts'
 import { runCommand } from '../run-command.ts'
+import { withScratchDirectory } from '../with-scratch-directory.ts'
 import { configuredTriageTopics } from './configured-triage-topics.ts'
 import { reportTriageProcessFailure } from './report-triage-process-failure.ts'
 import { triageOutputSchema } from './triage-output-schema.ts'
 import { triagePrompt } from './triage-prompt.ts'
 import type { TriageRunner } from './triage-runner.ts'
 import { unwrapAgyResponse } from './unwrap-agy-response.ts'
-import { withScratchDirectory } from './with-scratch-directory.ts'
 
 /** The Antigravity CLI as a second transport for triage, so a codex outage does
  * not take the whole harvest down. Added 2026-08-01, the day codex started

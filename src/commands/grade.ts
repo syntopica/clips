@@ -5,7 +5,7 @@ import { configuredRunner } from '../config/configured-runner.ts'
 import { computeGradeTotals } from '../grade/compute-grade-totals.ts'
 import { formatGradeReport } from '../grade/format-grade-report.ts'
 import { gradePage } from '../grade/grade-page.ts'
-import { selectGradeRunner } from '../grade/select-grade-runner.ts'
+import { gradeRunnerForPage } from '../grade/grade-runner-for-page.ts'
 
 /** The external-grader pass: a second model, which never saw the synthesis,
  * asked whether a page claims anything its cited clips do not say. Read-only in
@@ -23,8 +23,8 @@ import { selectGradeRunner } from '../grade/select-grade-runner.ts'
  *
  * `author` is the model that wrote these pages, when a synthesis run is there
  * to report it. Null is the honest answer for a page handed to the standalone
- * command, which has no run behind it, and the guard reads the configured
- * transport instead. */
+ * command, which has no run behind it: the guard then reads who the ledgers say
+ * wrote the page, and the configured transport where they name nobody. */
 export const grade = async (
   brainRepository: string,
   clipsRepository: string,
@@ -42,11 +42,17 @@ export const grade = async (
       )
       return EXIT_CODE.fatalLocal
     }
-    const runner = selectGradeRunner(configuredRunner('grade'), author)
+    const runnerFor = await gradeRunnerForPage(
+      brainRepository,
+      configuredRunner('grade'),
+      author,
+    )
     const clips = await discoverClips(clipsRepository)
     const graded = []
     for (const page of pages) {
-      graded.push(await gradePage(brainRepository, page, clips, runner))
+      graded.push(
+        await gradePage(brainRepository, page, clips, runnerFor(page)),
+      )
     }
     process.stdout.write(formatGradeReport(graded))
     const { unsupported, uncheckable, misattributed, ungraded, exempt } =

@@ -1,8 +1,8 @@
 import { execFile } from 'node:child_process'
-import { mkdtemp, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
+import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
+import { withScratchDirectory } from '../harvest/with-scratch-directory.ts'
 import { codexGradeArgs } from './codex-grade-args.ts'
 import type { CodexGradeFailure } from './codex-grade-failure.ts'
 import { EVIDENCE_BYTE_BUDGET } from './evidence-byte-budget.ts'
@@ -26,51 +26,51 @@ import { readCodexMessage } from './read-codex-message.ts'
  * sentence. */
 export const runCodexGrade: GradeRunner = {
   evidenceCeilingBytes: EVIDENCE_BYTE_BUDGET,
-  run: async (root, pagePath, evidencePaths) => {
-    const scratch = await mkdtemp(join(tmpdir(), 'codex-grade-'))
-    const schemaPath = join(scratch, 'output-schema.json')
-    const lastMessagePath = join(scratch, 'last-message.txt')
-    await writeFile(schemaPath, JSON.stringify(GRADE_OUTPUT_SCHEMA))
-    const execFileAsync = promisify(execFile)
-    const timeout = gradeTimeoutMs(await evidenceBytes(evidencePaths))
-    try {
-      const pending = execFileAsync(
-        'codex',
-        codexGradeArgs(root, pagePath, evidencePaths, {
-          schemaPath,
-          lastMessagePath,
-        }),
-        {
-          encoding: 'utf8',
-          maxBuffer: 8 * 1024 * 1024,
-          timeout,
-          killSignal: 'SIGKILL',
-        },
-      )
-      pending.child.stdin?.end()
-      const { stdout, stderr } = await pending
-      const lastMessage = await readCodexMessage(lastMessagePath)
-      return {
-        exitCode: 0,
-        lastMessage,
-        stderrTail:
-          lastMessage === null
-            ? gradeFailureTail({ stderr: `${stdout}\n${stderr}` }, timeout)
-            : '',
-      }
-    } catch (error) {
-      const failure = error as CodexGradeFailure
-      return {
-        exitCode: failure.code ?? 1,
-        lastMessage: await readCodexMessage(lastMessagePath),
-        stderrTail: gradeFailureTail(
+  run: async (root, pagePath, evidencePaths) =>
+    withScratchDirectory('codex-grade-', async (scratch) => {
+      const schemaPath = join(scratch, 'output-schema.json')
+      const lastMessagePath = join(scratch, 'last-message.txt')
+      await writeFile(schemaPath, JSON.stringify(GRADE_OUTPUT_SCHEMA))
+      const execFileAsync = promisify(execFile)
+      const timeout = gradeTimeoutMs(await evidenceBytes(evidencePaths))
+      try {
+        const pending = execFileAsync(
+          'codex',
+          codexGradeArgs(root, pagePath, evidencePaths, {
+            schemaPath,
+            lastMessagePath,
+          }),
           {
-            ...failure,
-            stderr: `${failure.stdout ?? ''}\n${failure.stderr ?? ''}`,
+            encoding: 'utf8',
+            maxBuffer: 8 * 1024 * 1024,
+            timeout,
+            killSignal: 'SIGKILL',
           },
-          timeout,
-        ),
+        )
+        pending.child.stdin?.end()
+        const { stdout, stderr } = await pending
+        const lastMessage = await readCodexMessage(lastMessagePath)
+        return {
+          exitCode: 0,
+          lastMessage,
+          stderrTail:
+            lastMessage === null
+              ? gradeFailureTail({ stderr: `${stdout}\n${stderr}` }, timeout)
+              : '',
+        }
+      } catch (error) {
+        const failure = error as CodexGradeFailure
+        return {
+          exitCode: failure.code ?? 1,
+          lastMessage: await readCodexMessage(lastMessagePath),
+          stderrTail: gradeFailureTail(
+            {
+              ...failure,
+              stderr: `${failure.stdout ?? ''}\n${failure.stderr ?? ''}`,
+            },
+            timeout,
+          ),
+        }
       }
-    }
-  },
+    }),
 }

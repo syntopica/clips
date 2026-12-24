@@ -1,4 +1,4 @@
-import { isCodexOutOfCredits } from '../harvest/triage/is-codex-out-of-credits.ts'
+import { CODEX_CREDIT_WALL_PATTERN } from '../harvest/triage/codex-credit-wall-pattern.ts'
 import type { GradeFailure } from './grade-failure.ts'
 
 /** What to report when the grader process failed.
@@ -10,9 +10,10 @@ import type { GradeFailure } from './grade-failure.ts'
  * fragment of a clip underneath them - which is exactly what happened on
  * 2026-08-02, twice in one session and for both reasons.
  *
- * The credit wall is detected with the harvest's own `isCodexOutOfCredits`,
- * because codex does not always exit non-zero on it and the message is the only
- * reliable signal.
+ * The credit wall is detected with the harvest's own pattern, because codex
+ * does not always exit non-zero on it and the message is the only reliable
+ * signal. The matched sentence is what is reported, wherever it stood in the
+ * output: `gradeWithFallback` looks for it here to switch transport.
  *
  * The result is bounded here rather than by the caller. `gradePage` used to
  * take the last 200 characters of it, which silently removed a diagnosis
@@ -27,8 +28,9 @@ export const gradeFailureTail = (
 ): string => {
   const stderr = failure.stderr ?? ''
   const tail = stderr.trim().slice(-200)
-  if (isCodexOutOfCredits('', stderr))
-    return `the codex workspace is out of credits, so nothing was graded. ${tail}`
+  const wall = CODEX_CREDIT_WALL_PATTERN.exec(stderr)
+  if (wall !== null)
+    return `the codex workspace is out of credits, so nothing was graded. ${wall[0]}`
   if (failure.killed !== true) return tail
   const minutes = String(timeoutMs / 60000)
   return `killed after ${minutes} minutes (${failure.signal ?? 'no signal'}): the evidence set is probably too large. ${tail}`

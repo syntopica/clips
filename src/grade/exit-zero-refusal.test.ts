@@ -52,6 +52,16 @@ describe('a CLI that refuses and still exits 0', () => {
     expect(run.stderrTail).toMatch(/individual quota reached/i)
   })
 
+  it('names the spent quota to grading when agy calls the run a success', async () => {
+    const envelope = JSON.stringify({ status: 'SUCCESS', response: AGY_QUOTA })
+    onPath('agy', `cat <<'EOF'\n${envelope}\nEOF`)
+    const page = join(root, 'a.md')
+    const run = await agyGradeRunner('fine').run(root, page, [], new Map())
+
+    expect(run.lastMessage).toBeNull()
+    expect(run.stderrTail).toMatch(/individual quota reached/i)
+  })
+
   it('moves grading off codex when its credits are spent', async () => {
     onPath('codex', `echo '${CODEX_CREDITS}' >&2`)
     vi.spyOn(process.stderr, 'write').mockReturnValue(true)

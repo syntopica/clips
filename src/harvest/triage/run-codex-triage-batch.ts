@@ -1,5 +1,6 @@
 import { lastLine } from '../../capture/last-line.ts'
 import { currentSyntopicaConfig } from '../../config/current-syntopica-config.ts'
+import { withScratchDirectory } from '../with-scratch-directory.ts'
 import type { CodexTriageResult } from './codex-triage-result.ts'
 import { configuredTriageTopics } from './configured-triage-topics.ts'
 import { isCodexOutOfCredits } from './is-codex-out-of-credits.ts'
@@ -7,7 +8,6 @@ import { parseTriageVerdicts } from './parse-triage-verdicts.ts'
 import { reportTriageProcessFailure } from './report-triage-process-failure.ts'
 import { runCodexIn } from './run-codex-in.ts'
 import { triagePrompt } from './triage-prompt.ts'
-import { withScratchDirectory } from './with-scratch-directory.ts'
 
 /** One codex classification call, reporting the credit wall separately.
  *
@@ -16,7 +16,7 @@ import { withScratchDirectory } from './with-scratch-directory.ts'
  * which are the same `null` from the outside.
  *
  * Deliberately the opposite profile to `runCodexExec`. That one runs
- * `danger-full-access` at `xhigh` because a human approves its diff. This one
+ * `danger-full-access` at `xhigh` because its diff is reviewed. This one
  * classifies untrusted third-party titles harvested from the open web, so it
  * runs `-s read-only` with no `--search`: a prompt-injection payload inside a
  * title reaches a process that can neither write nor reach the network. It is

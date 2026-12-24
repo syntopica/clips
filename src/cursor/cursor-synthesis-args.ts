@@ -18,8 +18,8 @@
  * What still stands between this and the brain is unchanged and is not nothing:
  * the hard validator accepts only paths inside the five page directories plus
  * `index.md`, refuses a page marked `reviewed: true`, refuses a change that
- * drops a `## Contested` entry, and a human approves every diff before it is
- * committed.
+ * drops a `## Contested` entry, and a person or, under `--auto-review`, a second
+ * model approves every diff before it is committed.
  *
  * No prompt in argv - it arrives on stdin, for the reason `runCursorAgent`
  * records. */

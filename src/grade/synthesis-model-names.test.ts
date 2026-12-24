@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { EVERY_GRADE_TIER } from './every-grade-tier.ts'
 import { synthesisModelNames } from './synthesis-model-names.ts'
 
 describe('synthesisModelNames', () => {
@@ -24,10 +25,9 @@ describe('synthesisModelNames', () => {
     expect(synthesisModelNames('manual')).toEqual([])
   })
 
-  it('places the worker transport in the local tier', () => {
-    // Its jobs pin the worker's local model by name, so no account-backed
-    // grader shares the author.
-    expect(synthesisModelNames('worker')).toEqual(['local'])
+  it('rules out every tier for the worker transport', () => {
+    // Its queue's ladder decides who answers, remote rungs included.
+    expect(synthesisModelNames('worker')).toEqual(EVERY_GRADE_TIER)
   })
 
   it('throws on an unrecognised name rather than assuming a set', () => {

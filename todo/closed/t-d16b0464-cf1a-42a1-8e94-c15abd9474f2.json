@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-d16b0464-cf1a-42a1-8e94-c15abd9474f2",
   "title": "The quote check reads only the first clip of an article",
-  "state": "in_progress",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "low",
@@ -19,5 +19,10 @@
     "Failing scenario: An article has two clips and the quoted sentence is only in the second. Audit reports a false ungrounded quote and exits 2 on every run.",
     "Evidence: evidenceClipPaths returns all paths and only [0] is read.",
     "Smallest fix: Read every path and report only when none contains the quotation."
+  ],
+  "closed": "2026-12-24",
+  "result": "The quote check reads only the first clip of an article",
+  "evidence": [
+    "find-ungrounded-quotes.test.ts: a quotation found in any clip of the article is grounded."
   ]
 }

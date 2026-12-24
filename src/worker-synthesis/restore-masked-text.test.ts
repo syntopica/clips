@@ -93,4 +93,19 @@ describe('restoreMaskedText', () => {
     const page = 'an older note on Claude Code in [REDACTED] and its successors'
     expect(restoreMaskedText(page, page, '')).toBe(page)
   })
+
+  it('keeps a mark the clip itself has in the same sentence', () => {
+    const clip = 'The tool prints [REDACTED] in place of every key it finds.'
+    expect(restoreMaskedText(clip, '', clip)).toBe(clip)
+  })
+
+  it('refuses a mark the clip only has next to other words', () => {
+    expect(
+      restoreMaskedText(
+        'The tool prints [REDACTED] and then exits with an error',
+        '',
+        'The tool prints [REDACTED] in place of every key it finds.',
+      ),
+    ).toBeNull()
+  })
 })

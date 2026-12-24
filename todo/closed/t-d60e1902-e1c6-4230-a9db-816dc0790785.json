@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-d60e1902-e1c6-4230-a9db-816dc0790785",
   "title": "Standalone grade assumes worker synthesis was always written by the local tier",
-  "state": "in_progress",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "low",
@@ -19,5 +19,10 @@
     "Failing scenario: A remote worker rung wrote a page, then clips grade --page (author null) rules out only the local tier, so the same tier can grade its own page. Needs a worker ladder that routes synthesis remotely.",
     "Evidence: synthesisModelNames(worker) returns [local]; the queue ladder decides who answers. The ledger records synthesizer.model but the command does not read it.",
     "Smallest fix: Read the recorded author from the ledger and pass it on; without one, do not assume worker means local only."
+  ],
+  "closed": "2026-12-24",
+  "result": "Standalone grade assumes worker synthesis was always written by the local tier",
+  "evidence": [
+    "grade-recorded-author.test.ts: the standalone command reads who the ledgers say wrote each page and refuses only the pages the grader wrote."
   ]
 }

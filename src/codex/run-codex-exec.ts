@@ -14,8 +14,8 @@ import type { CodexRunner } from './codex-runner.ts'
  * sandbox at all - reads, writes and command network are all open) plus
  * `--search` for live web lookups, and reasoning forced to xhigh. The brain
  * is still protected downstream - only validated worktree paths are ever
- * staged, and a human approves every diff - but nothing constrains what the
- * codex process itself can touch or transmit; that is the recorded override.
+ * staged, and a person or, under `--auto-review`, a second model approves
+ * every diff - but nothing constrains what the codex process itself can touch or transmit; that is the recorded override.
  * `exec` is non-interactive by design, so no approval flag exists or is
  * needed; stdin is closed up front (codex blocks reading it otherwise).
  * Timeout is 20 minutes - doubled from the spec's table for search-enabled

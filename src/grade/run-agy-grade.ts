@@ -1,30 +1,25 @@
-import { mkdtemp, readFile, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
+import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { runCommand } from '../harvest/run-command.ts'
+import { runAgy } from '../agy/run-agy.ts'
 import { unwrapAgyResponse } from '../harvest/triage/unwrap-agy-response.ts'
-import { AGY_EVIDENCE_CEILING_BYTES } from './agy-evidence-ceiling-bytes.ts'
+import { withScratchDirectory } from '../harvest/with-scratch-directory.ts'
+import { agyArgsForPage } from './agy-args-for-page.ts'
 import { agyFailureTail } from './agy-failure-tail.ts'
-import { agyFileGradeArgs } from './agy-file-grade-args.ts'
-import { agyGradeArgs } from './agy-grade-args.ts'
+import { argumentCeilingBytes } from './argument-ceiling-bytes.ts'
 import { EVIDENCE_BYTE_BUDGET } from './evidence-byte-budget.ts'
 import { evidenceBytes } from './evidence-bytes.ts'
 import { GRADE_OUTPUT_SCHEMA } from './grade-output-schema.ts'
-import { gradePrompt } from './grade-prompt.ts'
 import type { GradeRunner } from './grade-runner.ts'
 import { gradeTimeoutMs } from './grade-timeout-ms.ts'
-import { inlineGradePrompt } from './inline-grade-prompt.ts'
 import { isCommandOutput } from './is-command-output.ts'
-import { pageClaimsText } from './page-claims-text.ts'
-import { readInlineSources } from './read-inline-sources.ts'
-import { withoutFrontmatter } from './without-frontmatter.ts'
 
 /** The Antigravity CLI as a grading transport, parameterised by model so the
  * same runner serves both tiers, so an empty codex workspace no
  * longer stops the pass that checks the wiki. Added 2026-08-02, the evening
  * codex ran out of credits for the second time in one day.
  *
- * Below the argv ceiling everything is inlined: this runner reads the page and
+ * Below the argv ceiling everything is inlined, and a page Linux still cannot
+ * pass as one argument is refused: this runner reads the page and
  * every source itself and hands over text, using `inlineGradePrompt` rather
  * than the path-passing `gradePrompt`. The old absolute ("agy skims or never
  * finds a file") was measured with relative paths and no permission to read;
@@ -68,34 +63,31 @@ export const agyGradeRunner = (model: string): GradeRunner => ({
     const pageText = await readFile(pagePath, 'utf8').catch(() => null)
     if (pageText === null)
       return { exitCode: 1, lastMessage: null, stderrTail: 'page not readable' }
-    const scratch = await mkdtemp(join(tmpdir(), 'agy-grade-'))
-    const schemaPath = join(scratch, 'output-schema.json')
-    await writeFile(schemaPath, JSON.stringify(GRADE_OUTPUT_SCHEMA))
     const bytes = await evidenceBytes(evidencePaths)
     const timeout = gradeTimeoutMs(bytes) * 2
-    const args =
-      bytes > AGY_EVIDENCE_CEILING_BYTES
-        ? agyFileGradeArgs(
-            gradePrompt(pagePath, evidencePaths),
-            model,
-            schemaPath,
-            timeout / 60_000,
-          )
-        : agyGradeArgs(
-            inlineGradePrompt(
-              pageClaimsText(withoutFrontmatter(pageText)),
-              await readInlineSources(root, markers),
-            ),
-            model,
-            schemaPath,
-            timeout / 60_000,
-          )
-    const result = await runCommand('agy', args, {
-      encoding: 'utf8',
-      maxBuffer: 16 * 1024 * 1024,
-      timeout,
-      killSignal: 'SIGKILL',
-    }).catch((error: unknown) => error)
+    const page = {
+      root,
+      pagePath,
+      pageText,
+      evidencePaths,
+      evidenceBytes: bytes,
+      markers,
+    }
+    const result = await withScratchDirectory('agy-grade-', async (scratch) => {
+      const schemaPath = join(scratch, 'output-schema.json')
+      await writeFile(schemaPath, JSON.stringify(GRADE_OUTPUT_SCHEMA))
+      const args = await agyArgsForPage(
+        page,
+        model,
+        schemaPath,
+        timeout / 60_000,
+      )
+      return args === null
+        ? {
+            stderr: `page and evidence are over ${String(argumentCeilingBytes())} bytes, the most agy can be given here; grade it with codex`,
+          }
+        : runAgy(args, timeout)
+    })
     if (!isCommandOutput(result))
       return {
         exitCode: 1,

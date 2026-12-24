@@ -4,6 +4,7 @@ import { fallbackGraderAfterCodex } from './fallback-grader-after-codex.ts'
 import { gradeInsteadOfCodex } from './grade-instead-of-codex.ts'
 import type { GradeRunner } from './grade-runner.ts'
 import { modelsThatWroteBatch } from './models-that-wrote-batch.ts'
+import type { PageAuthors } from './page-authors.ts'
 import { runCodexGrade } from './run-codex-grade.ts'
 
 /** codex first, Claude through agy when the codex workspace is empty.
@@ -31,7 +32,7 @@ import { runCodexGrade } from './run-codex-grade.ts'
  * codex is skipped outright when it may have written the page, an unrecognised
  * author included. The author used to be read only after codex had run out of
  * credits, so under `fallback` codex graded its own pages. */
-export const gradeWithFallback = (author: string | null): GradeRunner => ({
+export const gradeWithFallback = (author: PageAuthors): GradeRunner => ({
   // The primary transport's, not the smaller of the two: a page codex can
   // grade must not be refused up front because the fallback it may never
   // reach could not take it. The fallback checks its own ceiling below.

@@ -1,5 +1,6 @@
 import { EVERY_GRADE_TIER } from './every-grade-tier.ts'
 import { gradeTiersOfAuthor } from './grade-tiers-of-author.ts'
+import type { PageAuthors } from './page-authors.ts'
 import { synthesisModelNames } from './synthesis-model-names.ts'
 
 /** The tiers the author/verifier guard must refuse, preferring what actually
@@ -12,9 +13,11 @@ import { synthesisModelNames } from './synthesis-model-names.ts'
  * refuses every tier rather than guessing, which keeps the guard erring in the
  * direction it was built to err in. */
 export const modelsThatWroteBatch = (
-  author: string | null,
+  author: PageAuthors,
   synthesisRunner: string | undefined,
 ): readonly string[] => {
   if (author === null) return synthesisModelNames(synthesisRunner)
-  return gradeTiersOfAuthor(author) ?? EVERY_GRADE_TIER
+  return [author]
+    .flat()
+    .flatMap((model) => gradeTiersOfAuthor(model) ?? EVERY_GRADE_TIER)
 }

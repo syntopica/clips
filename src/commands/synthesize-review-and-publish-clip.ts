@@ -38,7 +38,7 @@ export const synthesizeReviewAndPublishClip = async (
   if ('outcome' in reviewed) return reviewed.outcome
   const { pages, verdict, reason } = reviewed
   if (verdict === 'pending' || verdict === 'exhausted')
-    return leaveUnreviewedClip(clip, worktree, verdict, reason)
+    return leaveUnreviewedClip(clip, worktree, reviewed, input.guidance)
   const outcome = await nonApplyReviewOutcome({
     clipsRepository: repositories.clips,
     clip,

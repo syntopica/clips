@@ -5,9 +5,9 @@ import { CODEX_OUTPUT_SCHEMA } from '../codex/codex-output-schema.ts'
 import type { CodexRunner } from '../codex/codex-runner.ts'
 import { agyFailureTail } from '../grade/agy-failure-tail.ts'
 import { isCommandOutput } from '../grade/is-command-output.ts'
-import { runCommand } from '../harvest/run-command.ts'
 import { unwrapAgyResponse } from '../harvest/triage/unwrap-agy-response.ts'
 import { parseAgyUsage } from '../runs/parse-agy-usage.ts'
+import { runAgy } from './run-agy.ts'
 
 /** The Antigravity CLI as a synthesis transport, so a run needs no codex
  * credits at all. Added 2026-08-02 on the owner's instruction, after the second
@@ -32,8 +32,9 @@ import { parseAgyUsage } from '../runs/parse-agy-usage.ts'
  *
  * What still stands between it and the brain is unchanged and is not nothing:
  * the hard validator accepts only paths inside the five page directories plus
- * index.md, refuses a page marked `reviewed: true`, and a human approves every
- * diff before it is committed.
+ * index.md, refuses a page marked `reviewed: true`, and a person or,
+ * under `--auto-review`, a second model approves every diff before it is
+ * committed.
  *
  * `--add-dir` plus absolute paths in the prompt is what makes the worktree
  * reachable at all; see agySynthesisPrompt for the probe behind that. Twenty
@@ -43,8 +44,7 @@ export const agySynthesisRunner = (model: string): CodexRunner => ({
     const scratch = await mkdtemp(join(tmpdir(), 'agy-ingest-'))
     const schemaPath = join(scratch, 'output-schema.json')
     await writeFile(schemaPath, JSON.stringify(CODEX_OUTPUT_SCHEMA))
-    const result = await runCommand(
-      'agy',
+    const result = await runAgy(
       [
         '-p',
         prompt,
@@ -63,13 +63,8 @@ export const agySynthesisRunner = (model: string): CodexRunner => ({
         '--print-timeout',
         '20m',
       ],
-      {
-        encoding: 'utf8',
-        maxBuffer: 16 * 1024 * 1024,
-        timeout: 20 * 60 * 1000,
-        killSignal: 'SIGKILL',
-      },
-    ).catch((error: unknown) => error)
+      20 * 60 * 1000,
+    )
     if (!isCommandOutput(result))
       return {
         exitCode: 1,

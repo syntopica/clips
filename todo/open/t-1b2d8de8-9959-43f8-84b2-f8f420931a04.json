@@ -1,0 +1,17 @@
+{
+  "tadu": 2,
+  "id": "t-1b2d8de8-9959-43f8-84b2-f8f420931a04",
+  "title": "The synthesis transports report a refusal poorly and leave their temporary directories behind",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "src/codex/run-codex-exec.ts drops stdout and returns an empty tail on exit 0, so a credit wall printed that way escalates the clip instead of waiting. src/agy/agy-prompt-ceiling-bytes.ts promises 512 KB, but Linux takes 128 KiB per argument, so a larger clip fails with E2BIG instead of the message that names codex. Both runners never remove their temporary directory. A reason over 2000 characters discards a paid answer (parse-worker-selection.ts, parse-worker-writing.ts, codex-final-message-schema.ts)."
+  ],
+  "done_when": [
+    "A test for each of the four."
+  ]
+}

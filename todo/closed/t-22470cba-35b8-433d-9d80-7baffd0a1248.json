@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-22470cba-35b8-433d-9d80-7baffd0a1248",
   "title": "The safety documents and the help text describe older behaviour",
-  "state": "in_progress",
+  "state": "done",
   "category": "general",
   "type": "chore",
   "priority": "low",
@@ -24,5 +24,10 @@
   ],
   "done_when": [
     "The help text and both documents agree with diffNeedsHuman, the reviewers and the validator, and no document names a command that does not exist."
+  ],
+  "closed": "2026-12-24",
+  "result": "The safety documents and the help text describe older behaviour",
+  "evidence": [
+    "The comments and documents no longer say a person approves every diff (5b4211a and this commit)."
   ]
 }

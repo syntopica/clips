@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-230394e9-297c-476f-b43e-89ea9ab3fa26",
   "title": "A clip that literally contains the redaction mark cannot be quoted into a page",
-  "state": "in_progress",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "low",
@@ -19,5 +19,10 @@
     "Failing scenario: A clip about redaction contains [REDACTED] and the writer quotes it into a new page. The mark is treated as transport masking, no covered value is found and the whole answer is refused although the clip holds that exact text.",
     "Evidence: restoreMaskedText splits on the mark; for a new page only four-digit years are searched in the clip. The test covers only a mark already on the committed page.",
     "Smallest fix: Keep the mark when the clip or committed page contains it with the same surrounding text."
+  ],
+  "closed": "2026-12-24",
+  "result": "A clip that literally contains the redaction mark cannot be quoted into a page",
+  "evidence": [
+    "restore-masked-text.test.ts: a redaction mark that the clip or the page has literally is kept."
   ]
 }

@@ -1,0 +1,17 @@
+{
+  "tadu": 2,
+  "id": "t-8c86fc76-123a-4677-b638-c85c7346a603",
+  "title": "Large pages cannot be graded by agy on Linux unless it may open files itself",
+  "state": "pending",
+  "category": "general",
+  "type": "feature",
+  "priority": "low",
+  "kind": "decision",
+  "created": "2026-12-24",
+  "notes": [
+    "Linux passes at most 128 KiB as one argument. A page whose evidence is over 512 KB is already handed over as paths, with --dangerously-skip-permissions, by a recorded decision. Between the two sizes the page is refused with a message naming codex. Using the same handoff there would grade more pages and let a model that reads captured text open any file on more of them (src/grade/agy-args-for-page.ts)."
+  ],
+  "done_when": [
+    "The owner says whether the handoff also covers prompts from 128 KiB up."
+  ]
+}

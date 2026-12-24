@@ -9,7 +9,7 @@
  * the same accepted risk already recorded for synthesis in `runAgySynthesis`:
  * an injection payload inside a clip can make the model read anything this
  * user can read and transmit it through the model channel. What still stands
- * is that the verdict changes no file and a human reads the findings.
+ * is that the verdict changes no file.
  *
  * No `--mode plan`, deliberately: plan mode blocks the read tools that are the
  * whole point of this variant - measured 2026-08-18, a `ListDirectory` request

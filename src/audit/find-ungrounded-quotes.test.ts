@@ -91,6 +91,27 @@ describe('findUngroundedQuotes', () => {
     ])
   })
 
+  it('accepts a quotation that only the second clip of the article holds', async () => {
+    const url = 'https://medium.com/@a/one-000000000001'
+    const store = brainWith({
+      'first/index.md': 'The preview of the post.',
+      'second/index.md': 'The post says the harness owns the state.',
+    })
+    const brain = brainWith({
+      'topics/a.md': page(
+        [url],
+        'The post says "the harness owns the state" [S1].',
+      ),
+    })
+
+    expect(
+      await findUngroundedQuotes(brain, [
+        clipAt(join(store, 'first'), url),
+        clipAt(join(store, 'second'), url),
+      ]),
+    ).toEqual([])
+  })
+
   it('says nothing about an OWN quotation, which no source could contain', async () => {
     const brain = brainWith({
       'topics/a.md': page(

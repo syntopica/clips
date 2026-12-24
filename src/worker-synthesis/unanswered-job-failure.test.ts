@@ -34,6 +34,17 @@ describe('unansweredJobFailure', () => {
     expect(failure(null)).toMatchObject({ interrupted: true })
   })
 
+  it.each(['expired', 'unacked_expired', 'cancelled', 'superseded'])(
+    'leaves the clip of a job that ended as %s for the next run',
+    (state) => {
+      expect(failure({ state, result: null })).toEqual({
+        failure: `worker job j-1 on q ended as ${state} before its answer was collected; the clip stays pending for the next run`,
+        jobId: 'j-1',
+        interrupted: true,
+      })
+    },
+  )
+
   it('escalates a job that ended for any other reason', () => {
     expect(
       failure({ state: 'failed', result: null, error: 'runner_failed' }),

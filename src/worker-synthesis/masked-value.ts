@@ -1,5 +1,6 @@
 import { MASK_CONTEXT_LENGTH } from './mask-context-length.ts'
 import { MASK_CONTEXT_STEPS } from './mask-context-steps.ts'
+import { maskedMarks } from './masked-marks.ts'
 import { maskedWords } from './masked-words.ts'
 import { maskedYears } from './masked-years.ts'
 import { onlyValue } from './only-value.ts'
@@ -9,7 +10,8 @@ import { onlyValue } from './only-value.ts'
  *
  * Both texts are asked at every length: asking the page first with every
  * window let a one-sided match there beat an exact one in the clip. A word of
- * any kind comes back only from the page; the clip may hold a real code. */
+ * any kind comes back only from the page; the clip may hold a real code. A mark
+ * either text literally has stands for itself. */
 export const maskedValue = (
   page: string,
   clip: string,
@@ -19,6 +21,8 @@ export const maskedValue = (
     const found = windows.flatMap((window) => [
       ...maskedYears(page, context, window),
       ...maskedYears(clip, context, window),
+      ...maskedMarks(page, context, window),
+      ...maskedMarks(clip, context, window),
       ...(window.every((length) => length === MASK_CONTEXT_LENGTH)
         ? maskedWords(page, context)
         : []),

@@ -1,6 +1,8 @@
+import { isOnlyAgyQuotaMessage } from '../../agy/is-only-agy-quota-message.ts'
 import type { AgyResponseEnvelope } from './agy-response-envelope.ts'
 import type { AgyStructuredEnvelope } from './agy-structured-envelope.ts'
 import { isAgyErrorEnvelope } from './is-agy-error-envelope.ts'
+import { jsonOfObject } from './json-of-object.ts'
 
 /** Pull the model's answer out of an `agy --output-format json` envelope.
  *
@@ -17,7 +19,8 @@ import { isAgyErrorEnvelope } from './is-agy-error-envelope.ts'
  *
  * An envelope that reports an error returns null too: its `response` is the
  * error sentence, and handed on as an answer it hid a spent quota from the
- * fallback that waits for it.
+ * fallback that waits for it. So does one that reports success and answers with
+ * only its quota message.
  *
  * Every malformed shape returns null, which `parseTriageVerdicts` turns into an
  * empty verdict map and the caller turns into "review" for the whole batch. A
@@ -31,14 +34,14 @@ export const unwrapAgyResponse = (stdout: string): string | null => {
   }
   if (typeof envelope !== 'object' || envelope === null) return null
   if (isAgyErrorEnvelope(envelope)) return null
-  const structured = (envelope as AgyStructuredEnvelope).structured_output
-  if (typeof structured === 'object' && structured !== null)
-    return JSON.stringify(structured)
+  const structured = jsonOfObject(
+    (envelope as AgyStructuredEnvelope).structured_output,
+  )
+  if (structured !== null) return structured
   // No schema was enforced, or an older agy: fall back to the prose field,
   // which is a bare JSON string only when the model was asked in the prompt.
   const response = (envelope as AgyResponseEnvelope).response
-  if (typeof response === 'string') return response
-  if (typeof response === 'object' && response !== null)
-    return JSON.stringify(response)
-  return null
+  if (typeof response === 'string')
+    return isOnlyAgyQuotaMessage(response) ? null : response
+  return jsonOfObject(response)
 }

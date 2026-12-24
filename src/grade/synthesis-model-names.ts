@@ -1,4 +1,4 @@
-import { LOCAL_GRADE_TIER } from './local-grade-tier.ts'
+import { EVERY_GRADE_TIER } from './every-grade-tier.ts'
 
 /** Which models a synthesis run may have used, from `CLIPS_SYNTHESIS_RUNNER`.
  *
@@ -23,9 +23,8 @@ export const synthesisModelNames = (
   if (name === 'agy-bulk') return ['agy-bulk']
   if (name === 'codex') return ['codex']
   if (name === 'cursor') return ['cursor']
-  // An inference job pins the worker's model by name, and only a local
-  // backend serving that model can take it.
-  if (name === 'worker') return [LOCAL_GRADE_TIER]
+  // The queue's ladder decides who answers, and it can reach any tier.
+  if (name === 'worker') return EVERY_GRADE_TIER
   throw new Error(
     `Unknown CLIPS_SYNTHESIS_RUNNER "${name}" - expected "codex", "cursor", "agy-fine", "agy-bulk", "worker" or "fallback".`,
   )

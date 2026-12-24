@@ -131,4 +131,24 @@ describe('parseGradeOutput', () => {
       )?.misattributed,
     ).toEqual([])
   })
+
+  it('cuts an over-long text instead of losing the verdict with it', () => {
+    const long = 'x'.repeat(5000)
+    const result = parseGradeOutput(
+      JSON.stringify({
+        unsupported: [{ claim: long, why: long }],
+        uncheckable: [long],
+        misattributed: [
+          { claim: long, marker: long, shouldBe: long, why: long },
+        ],
+        summary: long,
+        verdict: 'unsupported',
+      }),
+    )
+
+    expect(result?.verdict).toBe('unsupported')
+    expect(result?.summary).toHaveLength(2000)
+    expect(result?.unsupported[0]?.why).toHaveLength(2000)
+    expect(result?.misattributed[0]?.marker).toHaveLength(100)
+  })
 })

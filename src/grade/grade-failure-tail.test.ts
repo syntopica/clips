@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { isCodexOutOfCredits } from '../harvest/triage/is-codex-out-of-credits.ts'
 import { gradeFailureTail } from './grade-failure-tail.ts'
 
 describe('gradeFailureTail', () => {
@@ -35,6 +36,19 @@ describe('gradeFailureTail', () => {
     )
 
     expect(tail.startsWith('the codex workspace is out of credits')).toBe(true)
+  })
+
+  it('keeps the refusal sentence when more output follows it', () => {
+    // The fallback looks for this sentence in the tail, so cutting it off
+    // named the cause to the reader and still graded nothing.
+    const tail = gradeFailureTail(
+      {
+        stderr: `Your workspace is out of credits. Ask your workspace owner to refill in order to continue.\n${'usage line\n'.repeat(60)}`,
+      },
+      600_000,
+    )
+
+    expect(isCodexOutOfCredits('', tail)).toBe(true)
   })
 
   it('reports the timeout it was actually given, not a constant', () => {
