@@ -1,6 +1,7 @@
 import { currentBranch } from '../git/current-branch.ts'
 import { dirtyPaths } from '../git/dirty-paths.ts'
 import { fetchOrigin } from '../git/fetch-origin.ts'
+import { GitFailedError } from '../git/git-failed-error.ts'
 import { refExists } from '../git/ref-exists.ts'
 import { resolveCommit } from '../git/resolve-commit.ts'
 import type { PreflightResult } from './preflight-result.ts'
@@ -41,7 +42,15 @@ export const preflightRepository = async (
         'Continuing; publication refuses only on a real collision.\n',
     )
   }
-  await fetchOrigin(repository)
+  try {
+    await fetchOrigin(repository)
+  } catch (error) {
+    if (!(error instanceof GitFailedError)) throw error
+    return {
+      ok: false,
+      reason: `${repository} could not be fetched: ${error.message.trim().replaceAll(/\s+/gu, ' ')}`,
+    }
+  }
   if (!(await refExists(repository, 'origin/main')))
     return { ok: false, reason: `${repository} has no origin/main` }
   const local = await resolveCommit(repository, 'main')

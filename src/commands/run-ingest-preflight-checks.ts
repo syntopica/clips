@@ -31,7 +31,7 @@ export const runIngestPreflightChecks = async (
       const preflight = await preflightRepository(repository)
       if (!preflight.ok) {
         process.stderr.write(`${preflight.reason}\n`)
-        return EXIT_CODE.fatalLocal
+        return EXIT_CODE.repositoryNotReady
       }
     }
   const pending = await preflightPendingClips(repositories.clips)

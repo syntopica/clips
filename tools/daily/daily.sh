@@ -13,9 +13,14 @@
 # escalations in a row end it: that is a quota wall or a systemic failure, and
 # carrying on would park the whole queue in needs-claude for a person.
 #
+# Ingest exits 5 when a repository is out of step with its origin, which other
+# sessions sharing the checkout cause and clear. Every clip would be refused the
+# same way, so the run waits and tries the same clip again, two hours at most.
+#
 # Usage:  tools/daily/daily.sh
 # Env:    SYNTOPICA_DATA instance directory (required)
 #         CLIPS_DAILY_MAX clips to ingest per run (default 40)
+#         CLIPS_DAILY_WAIT seconds between tries of a refused clip (default 600)
 
 set -uo pipefail
 DATA="${SYNTOPICA_DATA:-}"
@@ -24,6 +29,8 @@ if [ -z "$DATA" ] || [ ! -f "$DATA/syntopica.config.json" ]; then
   exit 78
 fi
 MAX="${CLIPS_DAILY_MAX:-40}"
+WAIT="${CLIPS_DAILY_WAIT:-600}"
+MAX_WAITS=12
 # Synthesis and review both go to the worker, whose queue ladder picks the
 # model (owner decision 2026-10-05): agy first, then OpenRouter, then the
 # local model. The ladder rests a model at its quota wall and falls through,
@@ -78,13 +85,28 @@ timeout --kill-after=30s 3600 "${CLIPS[@]}" harvest --promote < /dev/null
 code=$?
 echo "$(stamp) promote exit=$code"
 
+push_captures() {
+  if git pull -q --rebase --autostash && git push -q; then
+    unpushed=0
+  else
+    unpushed=1
+    echo "$(stamp) the push of the new clips was refused; it is retried while ingest waits"
+  fi
+}
+
+unpushed=0
 new=$(git ls-files --others --exclude-standard -- "$ARCHIVE/clips/pending")
 if [ -n "$new" ]; then
   step="commit"
   printf '%s\n' "$new" | git add --pathspec-from-file=-
-  git commit -q -m "chore(clips): capture the $(date +%F) newsletter harvest" &&
-    git pull -q --rebase --autostash && git push -q
-  echo "$(stamp) committed $(printf '%s\n' "$new" | grep -c metadata.json) new clips"
+  # Only the captures: another session's staged files share this index.
+  if printf '%s\n' "$new" | git commit -q --pathspec-from-file=- \
+    -m "chore(clips): capture the $(date +%F) newsletter harvest"; then
+    echo "$(stamp) committed $(printf '%s\n' "$new" | grep -c metadata.json) new clips"
+    push_captures
+  else
+    echo "$(stamp) the commit of the new clips was refused"
+  fi
 fi
 
 # Oldest capture first. `clips status --items` names clips by an opaque id that
@@ -103,15 +125,31 @@ PY
 echo "$(stamp) pending: $(printf '%s\n' "$pending" | grep -c .) clips, at most $MAX this run"
 streak=0
 count=0
+waits=0
 for id in $pending; do
   [ "$count" -ge "$MAX" ] && break
   count=$((count + 1))
   step="ingest $id"
   echo "$(stamp) $id start"
-  out=$(timeout --kill-after=30s 7200 "${CLIPS[@]}" ingest --auto-review --clip "$id" 2>&1 < /dev/null)
-  code=$?
+  while :; do
+    out=$(timeout --kill-after=30s 7200 "${CLIPS[@]}" ingest --auto-review --clip "$id" 2>&1 < /dev/null)
+    code=$?
+    reason=$(printf '%s\n' "$out" | grep . | tail -1 | cut -c1-300)
+    [ "$code" = 5 ] || break
+    if [ "$waits" -ge "$MAX_WAITS" ]; then
+      echo "$(stamp) stop: a repository stayed out of step with its origin: $reason"
+      finished=1
+      exit 5
+    fi
+    waits=$((waits + 1))
+    echo "$(stamp) $id waits ${WAIT}s ($waits/$MAX_WAITS): $reason"
+    sleep "$WAIT"
+    [ "$unpushed" = 0 ] || push_captures
+  done
   outcome=$(printf '%s\n' "$out" | sed -n "s/^$id: //p" | tail -1)
   echo "$(stamp) $id exit=$code outcome=${outcome:-none}"
+  # Without an outcome the last line is the only trace of why.
+  [ -n "$outcome" ] || echo "$(stamp) $id reason: $reason"
   # Exit 4: the worker ladder fell to a local model too small for the prompt,
   # so every later clip would burn its time and fail the same way. The clip is
   # still pending; tomorrow's run starts with it.
