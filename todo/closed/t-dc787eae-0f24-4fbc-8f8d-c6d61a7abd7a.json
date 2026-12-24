@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-dc787eae-0f24-4fbc-8f8d-c6d61a7abd7a",
   "title": "The daily run burns its whole clip allowance when the data repository is out of step with origin, and logs no reason",
-  "state": "in_progress",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "high",
@@ -18,5 +18,10 @@
   ],
   "done_when": [
     "A refused push is logged as refused. An ingest that the repository preflight refuses waits and retries the same clip for a bounded time without using the allowance, and every failed clip logs its reason. A test runs daily.sh through both."
+  ],
+  "closed": "2026-12-24",
+  "result": "The daily run burns its whole clip allowance when the data repository is out of step with origin, and logs no reason",
+  "evidence": [
+    "a802266: a refused push is logged as refused, a preflight refusal waits and retries the same clip for a bounded time without using the allowance, and failed clips log their reason. tests/test_daily_run.py runs daily.sh through both. Not yet seen in a real scheduled run; the first one is 2026-12-25 06:30. Full gate on ed60b84, 2026-12-24: 323 test files and 1456 tests passed, 1 file skipped, Python gate passed; published to origin/main."
   ]
 }

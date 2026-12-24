@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-fe57c699-d1eb-4ccb-9dbe-36dd95bbdb25",
   "title": "A failed harvest classification blames codex exec whatever runner is configured, and drops the reason the runner gave",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "normal",
@@ -17,5 +17,10 @@
   ],
   "done_when": [
     "A batch with no answer logs which transport failed and why (worker job error, still queued, quota wall, or the CLI's own last words), and the closing message names the configured runner. Tests cover each."
+  ],
+  "closed": "2026-12-24",
+  "result": "A failed harvest classification blames codex exec whatever runner is configured, and drops the reason the runner gave",
+  "evidence": [
+    "a05ebc3 and f4156c7: a batch with no answer logs the transport that failed and its reason on one clean line, and the closing message names the configured runner. Tests cover worker job error, still queued, quota wall and the CLI's own last words. Full gate on ed60b84, 2026-12-24: 323 test files and 1456 tests passed, 1 file skipped, Python gate passed; published to origin/main."
   ]
 }

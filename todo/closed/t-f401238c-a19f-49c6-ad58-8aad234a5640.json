@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-f401238c-a19f-49c6-ad58-8aad234a5640",
   "title": "Add the new source to a page's own Sources list when a clip appends one",
-  "state": "in_progress",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "low",
@@ -17,5 +17,10 @@
   ],
   "done_when": [
     "a clip that adds a source to such a page also adds its list entry, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Add the new source to a page's own Sources list when a clip appends one",
+  "evidence": [
+    "52fd542: a clip that appends a source to a page with a numbered Sources section also adds its list entry, with tests. Full gate on ed60b84, 2026-12-24: 323 test files and 1456 tests passed, 1 file skipped, Python gate passed; published to origin/main."
   ]
 }

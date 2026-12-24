@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-6b83e16c-efb3-417b-96f2-8e149551b644",
   "title": "Recovery pushes an ingest branch whose commit no reviewer approved",
-  "state": "in_progress",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "high",
@@ -15,5 +15,10 @@
   "discovered_from": "t-61079636-442c-45a5-b635-765107d7dd53",
   "notes": [
     "2026-12-24: probe with a scripted synthesizer that runs git commit in its worktree and a reviewer that rejects: the first run routes the clip to needs-claude and keeps the branch, the second prints 'publication resumed' and pushes the commit to origin/main. Next step: push only a tip the publisher recorded as approved, and refuse a synthesis that moved HEAD."
+  ],
+  "closed": "2026-12-24",
+  "result": "Recovery pushes an ingest branch whose commit no reviewer approved",
+  "evidence": [
+    "57e38b4 and 4f211e1: recovery publishes only a commit the publisher approved, and pushes that commit rather than whatever its branch points to, with tests. Known limit, left on purpose: an approval ref can be forged for another clip id by something that can already write refs in the repository. Full gate on ed60b84, 2026-12-24: 323 test files and 1456 tests passed, 1 file skipped, Python gate passed; published to origin/main."
   ]
 }

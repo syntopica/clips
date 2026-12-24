@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-2a1d9323-3e65-4693-91be-3ff4d7c02213",
   "title": "Align automatic clip review with preservation of existing page summaries",
-  "state": "in_progress",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "normal",
@@ -20,5 +20,10 @@
   ],
   "done_when": [
     "An otherwise acceptable addition to an existing page can pass automatic review with its summary unchanged. Citation and link checks still apply."
+  ],
+  "closed": "2026-12-24",
+  "result": "Align automatic clip review with preservation of existing page summaries",
+  "evidence": [
+    "6344a3f: the review prompt accepts an addition whose page summary is unchanged. Replay of the escalated draft of 2026-11-24 with a Claude reviewer: old prompt 3 of 3 apply, new prompt 3 of 3 apply, new prompt with the citation markers stripped 3 of 3 refused, so citation checks still apply. The replay does not show that the new note is what fixes the escalation: the original refusal came from another model and did not reproduce. Full gate on ed60b84, 2026-12-24: 323 test files and 1456 tests passed, 1 file skipped, Python gate passed; published to origin/main."
   ]
 }
