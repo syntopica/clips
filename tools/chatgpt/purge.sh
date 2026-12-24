@@ -20,25 +20,12 @@ if [ -z "$DATA" ] || [ ! -d "$DATA" ] || [ ! -f "$DATA/syntopica.config.json" ];
   echo "purge: SYNTOPICA_DATA must name a directory containing syntopica.config.json" >&2
   exit 78
 fi
-if ! SOURCES=$(python3 - "$DATA/syntopica.config.json" <<'PY'
-import json
-import sys
-
-try:
-    with open(sys.argv[1], encoding="utf-8") as config_file:
-        sources = json.load(config_file)["brain"]["sources"]
-    if not isinstance(sources, str) or not sources.strip():
-        raise ValueError("brain.sources must be a non-empty string")
-except (OSError, ValueError, KeyError, TypeError):
-    print("purge: SYNTOPICA_DATA/syntopica.config.json must define brain.sources as a non-empty string in valid JSON", file=sys.stderr)
-    sys.exit(78)
-print(sources)
-PY
-); then
+if ! SOURCES=$(node "$DIR/../../src/config/print-configured-path-cli.ts" "$DATA" brain.sources 2>/dev/null); then
+  echo "purge: SYNTOPICA_DATA/syntopica.config.json must define brain.sources as a non-empty string in valid JSON" >&2
   exit 78
 fi
 CHATGPT_SOURCES="$SOURCES/chatgpt"
-OUT="$DATA/$CHATGPT_SOURCES"
+OUT="$CHATGPT_SOURCES"
 PACE="${CHATGPT_PURGE_PACE:-1000}"
 WORKERS="${CHATGPT_PURGE_WORKERS:-4}"
 LIMIT=0

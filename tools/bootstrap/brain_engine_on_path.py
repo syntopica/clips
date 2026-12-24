@@ -8,13 +8,14 @@ so the path has to be read before the reader itself can be imported.
 
 That is why this module parses `syntopica.config.json` by hand rather than
 calling `load_syntopica_config`: a bootstrap cannot import the thing it exists
-to make importable. It reads two keys and validates nothing, because the real
+to make importable. It reads one key and validates nothing, because the real
 loader validates everything the moment it is reachable.
 """
 
-import json
 import os
 from pathlib import Path
+
+from tools.bootstrap.configured_text import configured_text
 
 
 def brain_engine_on_path(start: Path | None = None) -> Path | None:
@@ -33,10 +34,10 @@ def brain_engine_on_path(start: Path | None = None) -> Path | None:
                 break
     if root is None:
         return None
-    document = json.loads((root / "syntopica.config.json").read_text(encoding="utf-8"))
-    configured = document.get("engines", {}).get("brain", {}).get("path")
+    configured = configured_text(root, "engines.brain.path")
     if configured is None:
         return None
-    engine = (root / str(configured)).resolve()
+    value, directory = configured
+    engine = (directory / value).resolve()
     sys.path.insert(0, str(engine))
     return engine

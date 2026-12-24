@@ -22,6 +22,7 @@ export async function fetchConversation(context, path) {
   // before the ladder runs out. That is roughly forty-five minutes of
   // patience for one conversation and it is bounded, which is the point -
   // an unbounded wait on a permanently dead endpoint is not patience.
+  let last = 0
   for (let attempt = 0; attempt < 12; attempt += 1) {
     const response = await fetch('/backend-api' + path, {
       headers: context.headers,
@@ -35,6 +36,7 @@ export async function fetchConversation(context, path) {
       window.__cgPaceNow = Math.round(context.state.pace)
       return response.json()
     }
+    last = response.status
     if (![429, 500, 502, 503, 504].includes(response.status))
       throw new Error(path + ' -> ' + response.status)
     if (response.status === 429) {
@@ -61,5 +63,5 @@ export async function fetchConversation(context, path) {
     await new Promise((resolve) => setTimeout(resolve, wait))
     window.__cgWaiting = 0
   }
-  throw new Error(path + ' -> retries exhausted')
+  throw new Error(path + ' -> retries exhausted on ' + last)
 }

@@ -19,6 +19,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 import subprocess
 from typing import TYPE_CHECKING
@@ -49,6 +50,7 @@ if TYPE_CHECKING:
         chatgpt_mine_validate_items as validate_items,
     )
     from tools.chatgpt.conversation_block import conversation_block
+    from tools.chatgpt.owner_profile import owner_profile
 else:
     from chatgpt_mine_run_agy import chatgpt_mine_run_agy as run_agy
     from chatgpt_mine_unwrap_agy_response import (
@@ -56,6 +58,7 @@ else:
     )
     from chatgpt_mine_validate_items import chatgpt_mine_validate_items as validate_items
     from conversation_block import conversation_block
+    from owner_profile import owner_profile
 
 # This directory holds `queue.py`, which shadows the stdlib `queue` module;
 # keep the path clean before anything imports it.
@@ -108,16 +111,16 @@ OUTPUT_SCHEMA = {
 }
 
 PROMPT_HEAD = """You are mining exported ChatGPT conversations for a personal
-knowledge wiki about Cristian, a full-stack developer and business owner in
-Spain. For EACH conversation below return one item:
+knowledge wiki about its owner, who wrote the user messages.{profile}
+For EACH conversation below return one item:
 - file: the filename, copied exactly, each input file exactly once.
 - keep: false when nothing durable is in it (generic knowledge any model can
   regenerate, throwaway debugging), true otherwise.
 - findings: for keep=true, one entry per durable piece of information. Extract
-  ONLY what is specific to Cristian's life, work, projects, or decisions:
+  ONLY what is specific to the owner's life, work, projects, or decisions:
   decisions made and their reasons, concrete facts (amounts, dates, names,
-  addresses, diagnoses, contract terms), project specs or ideas he described,
-  hard-won technical gotchas tied to his infrastructure, personal or business
+  addresses, diagnoses, contract terms), project specs or ideas they described,
+  hard-won technical gotchas tied to their infrastructure, personal or business
   context a future assistant would need. Do NOT extract textbook knowledge,
   the assistant's generic advice, or anything already obvious from the
   conversation title. summary: one short line. detail: the substance itself,
@@ -148,8 +151,9 @@ def main() -> int:
     collected: list[JsonDict] = []
     failed: list[str] = []
     batches = [names[i : i + args.batch_size] for i in range(0, len(names), args.batch_size)]
+    head = PROMPT_HEAD.format(profile=owner_profile())
     for batch in batches:
-        prompt = PROMPT_HEAD + "".join(conversation_block(args.source_dir, name) for name in batch)
+        prompt = head + "".join(conversation_block(args.source_dir, name) for name in batch)
         items = None
         for _ in range(2):
             items = validate_items(run_agy(prompt, schema_file.name), batch)

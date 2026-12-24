@@ -94,6 +94,29 @@ def test_the_import_skips_the_index_files(classifications, tmp_path) -> None:
     assert len(_verdicts(tmp_path)) == 5
 
 
+def test_each_harvest_is_a_run_of_its_own_date(classifications, tmp_path) -> None:
+    triage = _triage(tmp_path)
+    (triage / "2026-09-02").mkdir()
+    (triage / "2026-09-02" / "seo.md").write_text("- [x] [Later](https://a/later) - reason\n")
+    classifications.import_triage(tmp_path, triage)
+    path = tmp_path / "classifications" / "2026-09-02" / "run-zero-triage-import.jsonl"
+    (row,) = [json.loads(line) for line in path.read_text().splitlines()]
+    assert (row["classified_at"], row["model"]) == ("2026-09-02", "triage 2026-09-02")
+    assert len(_verdicts(tmp_path)) == 5
+
+
+@pytest.mark.parametrize("name", ["missing", "empty"])
+def test_an_import_that_finds_nothing_keeps_the_earlier_verdicts(
+    classifications, tmp_path, name
+) -> None:
+    classifications.import_triage(tmp_path, _triage(tmp_path))
+    if name == "empty":
+        (tmp_path / name).mkdir()
+    with pytest.raises(SystemExit):
+        classifications.import_triage(tmp_path, tmp_path / name)
+    assert len(_verdicts(tmp_path)) == 5
+
+
 def test_every_verdict_names_the_topic_file_it_came_from(classifications, tmp_path) -> None:
     classifications.import_triage(tmp_path, _triage(tmp_path))
     assert {row["topic"] for row in _verdicts(tmp_path)} == {"ai-engineering"}

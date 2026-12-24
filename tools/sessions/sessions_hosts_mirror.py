@@ -2,9 +2,9 @@
 
 from pathlib import Path
 
-from tools.sessions.sessions_sources_directory import sessions_sources_directory
+from tools.bootstrap.configured_sources_directory import configured_sources_directory
 
 
 def sessions_hosts_mirror() -> Path:
     """Read mirrored hosts from the same instance that receives rendered pages."""
-    return sessions_sources_directory() / "agent-sessions" / "hosts"
+    return configured_sources_directory() / "agent-sessions" / "hosts"

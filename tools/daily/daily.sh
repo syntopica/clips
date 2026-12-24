@@ -69,7 +69,19 @@ trap 'on_signal HUP 1' HUP
 trap 'on_signal INT 2' INT
 echo "$(stamp) start: pid $$, booted $(sysctl -n kern.boottime 2>/dev/null | sed -n 's/.*} //p')"
 
-ARCHIVE=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["clips"]["archive"])' syntopica.config.json)
+step="read the configuration"
+if ! ARCHIVE=$(node "$ENGINE/src/config/print-configured-path-cli.ts" "$DATA" clips.archive); then
+  echo "daily: the configuration names no readable clips.archive" >&2
+  exit 78
+fi
+PENDING="$ARCHIVE/clips/pending"
+# The archive can be a repository of its own inside the instance's, and git run
+# in the outer one lists nothing in a nested repository: the captures were never
+# committed and the job reported no problem.
+if ! REPOSITORY=$(git -C "$ARCHIVE" rev-parse --show-toplevel); then
+  echo "daily: $ARCHIVE is not in a git repository" >&2
+  exit 78
+fi
 
 step="harvest"
 echo "$(stamp) harvest"
@@ -85,43 +97,76 @@ timeout --kill-after=30s 3600 "${CLIPS[@]}" harvest --promote < /dev/null
 code=$?
 echo "$(stamp) promote exit=$code"
 
+# Commits of captures no remote has, whichever run made them.
+unpushed_captures() {
+  [ -n "$(git -C "$REPOSITORY" remote)" ] || { echo 0; return; }
+  git -C "$REPOSITORY" rev-list --count HEAD --not --remotes -- "$PENDING"
+}
+
+rebasing() {
+  local name
+  for name in rebase-merge rebase-apply; do
+    [ -d "$(git -C "$REPOSITORY" rev-parse --path-format=absolute --git-path "$name")" ] && return 0
+  done
+  return 1
+}
+
 push_captures() {
-  if git pull -q --rebase --autostash && git push -q; then
-    unpushed=0
-  else
-    unpushed=1
-    echo "$(stamp) the push of the new clips was refused; it is retried while ingest waits"
+  unpushed=1
+  if rebasing; then
+    # Someone else's: aborting it would throw their work away.
+    echo "$(stamp) a rebase is in progress in $REPOSITORY; the new clips are pushed once it ends"
+    return
   fi
+  if ! git -C "$REPOSITORY" pull -q --rebase --autostash; then
+    # Left in place it keeps the checkout without a branch and the other
+    # sessions' uncommitted edits in a stash, and no later run can commit.
+    if rebasing; then
+      git -C "$REPOSITORY" rebase --abort
+      echo "$(stamp) a local commit conflicts with origin; the rebase was undone"
+    fi
+  elif git -C "$REPOSITORY" push -q; then
+    unpushed=0
+    return
+  fi
+  echo "$(stamp) the push of the new clips was refused; it is retried while ingest waits"
 }
 
 unpushed=0
-new=$(git ls-files --others --exclude-standard -- "$ARCHIVE/clips/pending")
-if [ -n "$new" ]; then
+# New files, and those a refused commit left staged: the next run used to look
+# for untracked files only and never saw them again. NUL-separated, because git
+# quotes a name with an accent in it otherwise.
+new=$(mktemp)
+{
+  git -C "$REPOSITORY" ls-files -z --others --exclude-standard --full-name -- "$PENDING"
+  git -C "$REPOSITORY" diff -z --cached --name-only --diff-filter=A -- "$PENDING"
+} > "$new"
+if [ -s "$new" ]; then
   step="commit"
-  printf '%s\n' "$new" | git add --pathspec-from-file=-
+  git -C "$REPOSITORY" --literal-pathspecs add --pathspec-from-file="$new" --pathspec-file-nul
   # Only the captures: another session's staged files share this index.
-  if printf '%s\n' "$new" | git commit -q --pathspec-from-file=- \
+  if git -C "$REPOSITORY" --literal-pathspecs commit -q \
+    --pathspec-from-file="$new" --pathspec-file-nul \
     -m "chore(clips): capture the $(date +%F) newsletter harvest"; then
-    echo "$(stamp) committed $(printf '%s\n' "$new" | grep -c metadata.json) new clips"
-    push_captures
+    echo "$(stamp) committed $(tr '\0' '\n' < "$new" | grep -c metadata.json) new clips"
   else
-    echo "$(stamp) the commit of the new clips was refused"
+    echo "$(stamp) the commit of the new clips was refused; they stay staged for the next run"
   fi
+fi
+rm -f "$new"
+if [ "$(unpushed_captures)" != 0 ]; then
+  step="push"
+  push_captures
 fi
 
 # Oldest capture first. `clips status --items` names clips by an opaque id that
 # `--clip` does not accept, so the ULIDs come from the store itself.
 step="list pending"
-pending=$(python3 - "$ARCHIVE/clips/pending" <<'PY'
-import json, pathlib, sys
-rows = []
-for path in pathlib.Path(sys.argv[1]).rglob("metadata.json"):
-    meta = json.loads(path.read_text(encoding="utf-8"))
-    rows.append((meta.get("clipped_at") or "", meta["clip_id"]))
-for _, clip_id in sorted(rows):
-    print(clip_id)
-PY
-)
+if ! pending=$(python3 "$ENGINE/tools/daily/pending_clip_ids.py" "$PENDING"); then
+  finished=1
+  echo "$(stamp) stop: the waiting clips could not be listed"
+  exit 1
+fi
 echo "$(stamp) pending: $(printf '%s\n' "$pending" | grep -c .) clips, at most $MAX this run"
 streak=0
 count=0

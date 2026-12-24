@@ -120,41 +120,15 @@ capture by run date. Every row records `model` and `prompt_sha256`, so a
 calibration audit like the 2026-07-30 one becomes a query instead of a manual
 reconstruction.
 
-Run zero is imported from the triage markdown so no history is lost: **1,471
-verdicts — 363 ingest, 788 review, 310 rejected, 10 unavailable** — which
-reconciles exactly with the harvest total and with the 63 entries the audit
-rescued (834 review minus 46, 327 rejected minus 17).
+Run zero is imported from the triage markdown, one run per dated harvest
+directory, so no history is lost. The directory is the instance's own unless one
+is given, and an import that finds nothing writes nothing. The first one held
+**1,471 verdicts — 363 ingest, 788 review, 310 rejected, 10 unavailable** —
+which reconciles exactly with the harvest total and with the 63 entries the
+audit rescued (834 review minus 46, 327 rejected minus 17).
 
 One bug worth remembering if the parser is ever touched: the triage output has
 two line shapes, `- [x] [Title](url)` and an unmarked `- [Title](url)`. The
 first version of the regex required the marker and **silently dropped all 327
 rejected entries**. The count reconciling against the harvest total is what
 caught it.
-
-## Classification verdicts
-
-`classifications.py` keeps verdicts in
-`classifications/<yyyy-mm-dd>/<run-id>.jsonl` inside the clips repository —
-outside the captures they describe, because a verdict is an opinion formed by
-one model with one prompt at one moment, and writing it into the captured
-directory would mean reclassifying rewrites the artifact.
-
-    python3 tools/capture/classifications.py import-triage
-    python3 tools/capture/classifications.py latest [--bucket ingest]
-    python3 tools/capture/classifications.py runs
-
-Append-only, one file per run. A better model or a corrected prompt produces a
-new run beside the old one, and `latest` resolves the current verdict per
-capture by run date. Every row records `model` and `prompt_sha256`, so a
-calibration audit like the 2026-07-30 one becomes a query instead of a manual
-reconstruction.
-
-Run zero is imported from the triage markdown so no history is lost: **1,471
-verdicts — 363 ingest, 788 review, 310 rejected, 10 unavailable** — reconciling
-exactly with the harvest total and with the 63 entries the audit rescued (834
-review minus 46, 327 rejected minus 17).
-
-One bug worth remembering if the parser is touched: the triage output has two
-line shapes, `- [x] [Title](url)` and an unmarked `- [Title](url)`. The first
-regex required the marker and **silently dropped all 327 rejected entries**. The
-count failing to reconcile against the harvest total is what caught it.

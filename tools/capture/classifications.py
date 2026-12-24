@@ -19,7 +19,7 @@ Recording `model` and `prompt_sha256` makes that audit a query.
 stage reads one view without caring how many runs exist.
 
 Usage:
-    classifications.py import-triage <triage-dir>   seed run zero from triage files
+    classifications.py import-triage [<triage-dir>]   seed run zero from triage files
     classifications.py latest [--bucket ingest]
     classifications.py runs
 """
@@ -39,6 +39,7 @@ if TYPE_CHECKING:
     from tools.capture.all_runs import all_runs
     from tools.capture.bucket_for import bucket_for
     from tools.capture.default_capture_archive import default_capture_archive
+    from tools.capture.default_triage_directory import default_triage_directory
     from tools.capture.import_triage import import_triage
     from tools.capture.latest import latest
     from tools.capture.lookup_capture import lookup_capture
@@ -50,6 +51,7 @@ else:
     from all_runs import all_runs
     from bucket_for import bucket_for
     from default_capture_archive import default_capture_archive
+    from default_triage_directory import default_triage_directory
     from import_triage import import_triage
     from latest import latest
     from lookup_capture import lookup_capture
@@ -105,12 +107,7 @@ def main() -> int:
         return 2
     repo = default_capture_archive()
     if args[0] == "import-triage":
-        triage = (
-            Path(args[1])
-            if len(args) > 1
-            else (Path.home() / "p" / "brain" / "inbox" / "newsletter-triage")
-        )
-        import_triage(repo, triage)
+        import_triage(repo, Path(args[1]) if len(args) > 1 else default_triage_directory())
     elif args[0] == "latest":
         bucket = args[args.index("--bucket") + 1] if "--bucket" in args else None
         latest(repo, bucket)

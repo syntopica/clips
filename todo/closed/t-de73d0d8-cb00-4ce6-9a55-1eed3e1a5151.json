@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-de73d0d8-cb00-4ce6-9a55-1eed3e1a5151",
   "title": "Several tools still carry paths and a personal description from one instance",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found by code review on 2026-12-24. CLAUDE.md says that no instance data goes in the engine and that a default is a value.",
     "tools/capture/recover_gone.py:67 and tools/capture/classifications.py:111 have a default directory under one person's home. On any other machine, or after that directory moves, the first one prints 'no [gone-410] markers found' and exits 0, so it looks as if there were nothing to recover.",
@@ -18,5 +22,10 @@
   ],
   "done_when": [
     "A search for home-directory defaults in tools/ and scripts/ finds none, and both commands exit with an error on a missing directory."
+  ],
+  "closed": "2026-12-24",
+  "result": "Several tools still carry paths and a personal description from one instance",
+  "evidence": [
+    "The triage directory comes from the engine and a missing one is an error; the mining prompt takes newsletter.triageProfile; the remap script reads the instance; the triage import makes one run per harvest date and writes nothing when it finds nothing. A search for home-directory defaults finds only the browser downloads and lock files."
   ]
 }

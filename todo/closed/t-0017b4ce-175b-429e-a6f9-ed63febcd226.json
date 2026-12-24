@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-0017b4ce-175b-429e-a6f9-ed63febcd226",
   "title": "Shell and Python tools read the configuration file directly and miss defaults and local settings",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found by code review on 2026-12-24.",
     "tools/daily/daily.sh:72 loads syntopica.config.json with a line of Python and reads `clips.archive` from it. That key is optional with a default. When an instance leaves it out, the line fails with KeyError, the script goes on with an empty path (it runs without `set -e`), commits no captures and reports 0 pending clips.",
@@ -18,5 +22,10 @@
   ],
   "done_when": [
     "The daily job works with `clips.archive` left out and with it set only in syntopica.local.json."
+  ],
+  "closed": "2026-12-24",
+  "result": "Shell and Python tools read the configuration file directly and miss defaults and local settings",
+  "evidence": [
+    "print-configured-path-cli.ts resolves one path with schema defaults and syntopica.local.json, used by daily.sh, run.sh, keeper.sh and purge.sh; the Python readers merge the local file too. Tests: configured-path.test.ts, test_configured_sources_directory.py, test_takes_the_archive_from_the_local_configuration."
   ]
 }

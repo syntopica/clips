@@ -8,8 +8,8 @@ import pytest
 from tests.chatgpt_tools_tools import TOOLS
 
 
-@pytest.mark.parametrize("refuse", [False, True])
-def test_keeper_commit_hook(tmp_path, refuse):
+@pytest.mark.parametrize(("refuse", "left"), [(False, False), (True, False), (False, True)])
+def test_keeper_commit_hook(tmp_path, refuse, left):
     repository = tmp_path / "data"
     repository.mkdir()
     origin = tmp_path / "origin.git"
@@ -46,8 +46,15 @@ def test_keeper_commit_hook(tmp_path, refuse):
         # Another session's staged page stays out of the unattended commit.
         (repository / "page.md").write_text("page\n", encoding="utf-8")
         subprocess.run(["git", "-C", str(repository), "add", "page.md"], check=True)
+    if left:
+        # An earlier run committed the pages and could not push them.
+        for arguments in [
+            ["add", "sources"],
+            ["commit", "-qm", "docs(chatgpt): export 1 conversations", "--", "sources"],
+        ]:
+            subprocess.run(["git", "-C", str(repository), *arguments], check=True)
     keeper = (TOOLS / "keeper.sh").read_text(encoding="utf-8")
-    publish = keeper.split("publish() {", 1)[1].split("\nwhile true; do", 1)[0]
+    functions = keeper.split("\nunpushed() {", 1)[1].split("\nwhile true; do", 1)[0]
     environment = {
         **os.environ,
         "DATA": str(repository),
@@ -59,7 +66,7 @@ def test_keeper_commit_hook(tmp_path, refuse):
         [
             "bash",
             "-c",
-            'say() { printf "%s\\n" "$*" >> "$LOG"; }\npublish() {' + publish + "\npublish 1",
+            'say() { printf "%s\\n" "$*" >> "$LOG"; }\nunpushed() {' + functions + "\npublish 1",
         ],
         cwd=tmp_path,
         env=environment,

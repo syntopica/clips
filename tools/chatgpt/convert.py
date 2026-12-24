@@ -18,6 +18,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 import re
 from datetime import UTC, datetime
@@ -57,6 +58,7 @@ if TYPE_CHECKING:
     from tools.chatgpt.linear_messages import linear_messages
     from tools.chatgpt.newest_records import newest_records
     from tools.chatgpt.part_text import part_text
+    from tools.chatgpt.record_unfetchable import record_unfetchable
     from tools.chatgpt.stamp import stamp
 else:
     from chatgpt_convert_message_text import chatgpt_convert_message_text as message_text
@@ -69,6 +71,7 @@ else:
     from linear_messages import linear_messages
     from newest_records import newest_records
     from part_text import part_text
+    from record_unfetchable import record_unfetchable
     from stamp import stamp
 
 # The shape of an exported conversation is ChatGPT's, not ours, and it has
@@ -125,6 +128,8 @@ def main() -> int:
             json.dumps(tree, ensure_ascii=False), encoding="utf-8"
         )
         (out / f"{name}.md").write_text(body, encoding="utf-8")
+
+    record_unfetchable(out, set(records), failed)
 
     # Consumed parts move aside. Re-reading every part on every tick is fine for
     # an afternoon and not for a weekend: an unattended run accumulates

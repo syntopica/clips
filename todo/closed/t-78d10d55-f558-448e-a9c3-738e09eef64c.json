@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-78d10d55-f558-448e-a9c3-738e09eef64c",
   "title": "One conversation that cannot be fetched keeps the ChatGPT keeper running for ever, with the last pages not committed",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "related": [
     "t-5f10ce4f-de99-495f-86b9-055003c94683",
     "t-7b772fb2-d57e-4323-b4d5-a165fd90b75f"
@@ -22,5 +26,10 @@
   ],
   "done_when": [
     "A test of queue.py with one failed id reports 0 left, and the keeper publishes and ends."
+  ],
+  "closed": "2026-12-24",
+  "result": "One conversation that cannot be fetched keeps the ChatGPT keeper running for ever, with the last pages not committed",
+  "evidence": [
+    "convert.py records conversations that answer 404/410, or a server error in three runs, in raw/unfetchable.json; queue.py leaves them out and names them, and the keeper writes those lines to its log before it ends. Rate limits and lost sessions are not counted. Tests: test_chatgpt_tools_unfetchable.py."
   ]
 }

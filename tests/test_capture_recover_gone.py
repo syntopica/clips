@@ -26,28 +26,22 @@ def _triage(tmp_path, body: str):
     return tmp_path / "triage"
 
 
-def test_gone_urls_reads_only_the_marked_lines(recover, tmp_path, monkeypatch) -> None:
-    monkeypatch.setattr(
-        recover,
-        "TRIAGE_DIR",
-        _triage(
-            tmp_path,
-            "- [gone-410] [Deleted](https://medium.com/@a/gone) - removed\n"
-            "- [x] [Kept](https://medium.com/@a/kept) - fine\n",
-        ),
+def test_gone_urls_reads_only_the_marked_lines(recover, tmp_path) -> None:
+    triage = _triage(
+        tmp_path,
+        "- [gone-410] [Deleted](https://medium.com/@a/gone) - removed\n"
+        "- [x] [Kept](https://medium.com/@a/kept) - fine\n",
     )
-    assert recover.gone_urls() == ["https://medium.com/@a/gone"]
+    assert recover.gone_urls(triage) == ["https://medium.com/@a/gone"]
 
 
-def test_gone_urls_reports_each_url_once(recover, tmp_path, monkeypatch) -> None:
+def test_gone_urls_reports_each_url_once(recover, tmp_path) -> None:
     line = "- [gone-410] [Deleted](https://medium.com/@a/gone) - removed\n"
-    monkeypatch.setattr(recover, "TRIAGE_DIR", _triage(tmp_path, line * 2))
-    assert recover.gone_urls() == ["https://medium.com/@a/gone"]
+    assert recover.gone_urls(_triage(tmp_path, line * 2)) == ["https://medium.com/@a/gone"]
 
 
-def test_a_marked_line_with_no_link_is_skipped(recover, tmp_path, monkeypatch) -> None:
-    monkeypatch.setattr(recover, "TRIAGE_DIR", _triage(tmp_path, "- [gone-410] no link here\n"))
-    assert recover.gone_urls() == []
+def test_a_marked_line_with_no_link_is_skipped(recover, tmp_path) -> None:
+    assert recover.gone_urls(_triage(tmp_path, "- [gone-410] no link here\n")) == []
 
 
 def _urlopen(payload):
@@ -96,9 +90,8 @@ def test_wayback_snapshot_swallows_a_transport_failure(recover, monkeypatch) -> 
 
 
 def test_main_says_so_when_no_markers_exist(recover, tmp_path, monkeypatch, capsys) -> None:
-    monkeypatch.setattr(
-        recover, "TRIAGE_DIR", _triage(tmp_path, "- [x] [Kept](https://a/b) - fine\n")
-    )
+    triage = _triage(tmp_path, "- [x] [Kept](https://a/b) - fine\n")
+    monkeypatch.setattr(recover, "default_triage_directory", lambda: triage)
     assert recover.main() == 0
     assert capsys.readouterr().out == "no [gone-410] markers found\n"
 
@@ -106,15 +99,12 @@ def test_main_says_so_when_no_markers_exist(recover, tmp_path, monkeypatch, caps
 def test_main_records_both_the_recovered_and_the_unrecoverable(
     recover, tmp_path, monkeypatch, capsys
 ) -> None:
-    monkeypatch.setattr(
-        recover,
-        "TRIAGE_DIR",
-        _triage(
-            tmp_path,
-            "- [gone-410] [A](https://medium.com/@a/archived) - removed\n"
-            "- [gone-410] [B](https://medium.com/@a/lost) - removed\n",
-        ),
+    triage = _triage(
+        tmp_path,
+        "- [gone-410] [A](https://medium.com/@a/archived) - removed\n"
+        "- [gone-410] [B](https://medium.com/@a/lost) - removed\n",
     )
+    monkeypatch.setattr(recover, "default_triage_directory", lambda: triage)
     monkeypatch.setattr(recover, "default_capture_archive", lambda: tmp_path)
     monkeypatch.setattr(
         recover,
@@ -136,9 +126,8 @@ def test_main_records_both_the_recovered_and_the_unrecoverable(
 
 
 def test_every_gone_url_is_stamped_with_the_410_it_returned(recover, tmp_path, monkeypatch) -> None:
-    monkeypatch.setattr(
-        recover, "TRIAGE_DIR", _triage(tmp_path, "- [gone-410] [A](https://a/x) - removed\n")
-    )
+    triage = _triage(tmp_path, "- [gone-410] [A](https://a/x) - removed\n")
+    monkeypatch.setattr(recover, "default_triage_directory", lambda: triage)
     monkeypatch.setattr(recover, "default_capture_archive", lambda: tmp_path)
     monkeypatch.setattr(recover, "wayback_snapshot", lambda url: None)
     recover.main()

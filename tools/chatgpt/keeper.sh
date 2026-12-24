@@ -26,25 +26,12 @@ if [ -z "$DATA" ] || [ ! -d "$DATA" ] || [ ! -f "$DATA/syntopica.config.json" ];
   echo "keeper: SYNTOPICA_DATA must name a directory containing syntopica.config.json" >&2
   exit 78
 fi
-if ! SOURCES=$(python3 - "$DATA/syntopica.config.json" <<'PY'
-import json
-import sys
-
-try:
-    with open(sys.argv[1], encoding="utf-8") as config_file:
-        sources = json.load(config_file)["brain"]["sources"]
-    if not isinstance(sources, str) or not sources.strip():
-        raise ValueError("brain.sources must be a non-empty string")
-except (OSError, ValueError, KeyError, TypeError):
-    print("keeper: SYNTOPICA_DATA/syntopica.config.json must define brain.sources as a non-empty string in valid JSON", file=sys.stderr)
-    sys.exit(78)
-print(sources)
-PY
-); then
+if ! SOURCES=$(node "$DIR/../../src/config/print-configured-path-cli.ts" "$DATA" brain.sources 2>/dev/null); then
+  echo "keeper: SYNTOPICA_DATA/syntopica.config.json must define brain.sources as a non-empty string in valid JSON" >&2
   exit 78
 fi
 CHATGPT_SOURCES="$SOURCES/chatgpt"
-OUT="$DATA/$CHATGPT_SOURCES"
+OUT="$CHATGPT_SOURCES"
 INDEX="${CHATGPT_INDEX:-$HOME/Downloads/chatgpt-index.json}"
 INTERVAL="${KEEPER_INTERVAL:-300}"
 BATCH="${KEEPER_BATCH:-100}"
@@ -69,7 +56,15 @@ if ! mkdir "$LOCK" 2>/dev/null; then
   rm -rf "$LOCK"; mkdir "$LOCK" 2>/dev/null || exit 0
 fi
 echo $$ > "$LOCK/pid"
-trap 'rm -rf "$LOCK"' EXIT INT TERM
+# Only its own: a lock another keeper has taken since is not this one's to free.
+release_lock() {
+  [ "$(cat "$LOCK/pid" 2>/dev/null)" = "$$" ] && rm -rf "$LOCK"
+}
+# A trap that does not exit returns to the loop: told to stop, the keeper gave up
+# its lock and went on working beside the copy that then took it.
+trap release_lock EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 # Hold the machine awake for as long as this keeper lives, and no longer. A Mac
 # kept awake by a job that has finished is a job that outstayed its reason.
@@ -80,7 +75,18 @@ remaining() {
   python3 "$DIR/queue.py" "$INDEX" "$OUT" 2>&1 >/dev/null | sed -n 's/^\([0-9]*\) to fetch.*/\1/p'
 }
 
+# Commits of exported pages no remote has, whichever run made them.
+unpushed() {
+  [ -n "$(git -C "$DATA" remote)" ] || { echo 0; return; }
+  git -C "$DATA" rev-list --count HEAD --not --remotes -- "$CHATGPT_SOURCES" 2>/dev/null || echo 0
+}
+
 publish() {
+  commit_pages "$1" || return 1
+  [ "$(unpushed)" = 0 ] || push_pages
+}
+
+commit_pages() {
   local new
   # `--untracked-files=all`: git collapses a wholly-untracked directory into
   # a single `?? sources/chatgpt/` line, so the default count says 1 for two
@@ -98,6 +104,9 @@ publish() {
     return 1
   fi
   say "committed $new conversations"
+}
+
+push_pages() {
   if ! git -C "$DATA" push -q 2>/dev/null; then
     git -C "$DATA" fetch -q origin
     # Autostash only when nobody else's uncommitted work is in the way of the
@@ -147,8 +156,15 @@ while true; do
 
   if [ "${left:-1}" = "0" ] && [ "$resume" = "1" ]; then
     publish 1 || exit 1
-    say "export complete; nothing left to fetch"
-    exit 0
+    python3 "$DIR/queue.py" "$INDEX" "$OUT" 2>&1 >/dev/null | grep '^gave up on' >> "$LOG"
+    if [ "$(unpushed)" = 0 ]; then
+      say "export complete; nothing left to fetch"
+      exit 0
+    fi
+    say "nothing left to fetch; staying until the push goes through"
+    sleep "$INTERVAL" &
+    wait $!
+    continue
   fi
 
   publish "$BATCH" || exit 1

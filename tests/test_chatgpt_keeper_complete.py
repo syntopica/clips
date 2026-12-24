@@ -19,7 +19,8 @@ def _wait_for(log, text) -> str:
     raise AssertionError(f"{text!r} never appeared in {written!r}")
 
 
-def test_only_an_index_listed_since_the_start_completes_the_export(tmp_path) -> None:
+def _keeper(tmp_path):
+    """A running keeper whose index is older than its start, its log and data."""
     data = tmp_path / "data"
     data.mkdir()
     subprocess.run(["git", "init", "-q", str(data)], check=True)
@@ -52,6 +53,11 @@ def test_only_an_index_listed_since_the_start_completes_the_export(tmp_path) -> 
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
     )
+    return keeper, log, data, index
+
+
+def test_only_an_index_listed_since_the_start_completes_the_export(tmp_path) -> None:
+    keeper, log, data, index = _keeper(tmp_path)
     try:
         written = _wait_for(log, "relaunching (resume=0")
         assert "export complete" not in written
@@ -66,6 +72,21 @@ def test_only_an_index_listed_since_the_start_completes_the_export(tmp_path) -> 
         os.utime(index, (later, later))
         _wait_for(log, "export complete; nothing left to fetch")
         assert keeper.wait(timeout=20) == 0
+    finally:
+        keeper.kill()
+        keeper.wait()
+
+
+def test_a_stopped_keeper_ends_and_frees_only_its_own_lock(tmp_path) -> None:
+    keeper, log, _, _ = _keeper(tmp_path)
+    try:
+        _wait_for(log, "relaunching (resume=0")
+        (lock,) = tmp_path.glob("**/pid")
+        assert lock.read_text().strip() == str(keeper.pid)
+        lock.write_text("1\n")
+        keeper.terminate()
+        assert keeper.wait(timeout=20) == 143
+        assert lock.read_text() == "1\n"
     finally:
         keeper.kill()
         keeper.wait()

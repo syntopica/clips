@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-2f5271f3-8129-4fe0-b13c-ac93e75a5511",
   "title": "A refused push of new captures or exports is not retried on the next run",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found by code review on 2026-12-24.",
     "tools/daily/daily.sh:97 starts every run with unpushed=0 and only pushes when there are new files. If yesterday's commit could not be pushed, and today brings no new captures, nothing tries again and the commits stay on one machine.",
@@ -18,5 +22,10 @@
   ],
   "done_when": [
     "Tests: a run with no new files pushes a commit left by the previous one, and files left staged by a refused commit are committed."
+  ],
+  "closed": "2026-12-24",
+  "result": "A refused push of new captures or exports is not retried on the next run",
+  "evidence": [
+    "daily.sh and keeper.sh compare HEAD with the remote branches instead of what the run created, and daily.sh also commits captures left staged. Tests: test_publishes_what_earlier_runs_left_committed_or_staged, test_keeper_commit_hook (pages committed earlier, not pushed)."
   ]
 }
