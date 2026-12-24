@@ -6,7 +6,9 @@ import { runGit } from '../git/run-git.ts'
 /** Copy the given inbox-relative clip directories into the archive at the
  * same relative path and stage them. A copy, not a move: the inbox keeps its
  * files until the archive's commit has been pushed, so a rejected push can
- * rewind and re-apply without having lost the only copy. */
+ * rewind and re-apply without having lost the only copy. An earlier copy that
+ * never reached the archive's origin is written over: the inbox is the
+ * original, and that copy may have stopped part-way. */
 export const copyClipsIntoArchive = async (
   inbox: string,
   clipsRepository: string,
@@ -15,8 +17,7 @@ export const copyClipsIntoArchive = async (
   for (const path of paths)
     await cp(join(inbox, path), join(clipsRepository, path), {
       recursive: true,
-      errorOnExist: true,
-      force: false,
+      force: true,
     })
   const add = await runGit(clipsRepository, ['add', '--', ...paths])
   if (add.exitCode !== 0)

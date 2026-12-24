@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-fb759bdb-2989-4f8e-ad9e-af76826ca7e4",
   "title": "Reconciling cited clips starts without the checks ingest makes, and can publish half of the move",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found by code review on 2026-12-24.",
     "src/commands/reconcile-cited.ts:50-69 pushes the ledgers to the wiki first and then moves the clips, but nothing runs the checks in src/commands/run-ingest-preflight-checks.ts beforehand.",
@@ -18,5 +22,10 @@
   ],
   "done_when": [
     "Tests with an uncommitted clip and with the wiki on another branch show that the command stops before it writes to either repository."
+  ],
+  "closed": "2026-12-24",
+  "result": "Reconciling cited clips starts without the checks ingest makes, and can publish half of the move",
+  "evidence": [
+    "reconcile --cited runs ingest's preflight before its first write unless it is a dry run, and the pending clips check also names clips that are staged but in no commit. reconcile.preflight.integration.test.ts covers an uncommitted clip and a wiki on another branch, with every ref of both repositories unchanged, and a successful move; tsc and eslint pass."
   ]
 }

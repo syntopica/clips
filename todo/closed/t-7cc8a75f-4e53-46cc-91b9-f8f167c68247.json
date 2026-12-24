@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-7cc8a75f-4e53-46cc-91b9-f8f167c68247",
   "title": "Clips pull empties the inbox of clips that never reached the archive's origin",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found by code review on 2026-12-24.",
     "src/inbox/collect-inbox.ts:19-22 counts a clip as already archived when a directory with its name exists in the archive checkout (src/inbox/archived-clip-names.ts), whether or not it was ever committed or pushed. src/inbox/collect-inbox.ts:30-37 then removes the clip from the inbox and pushes that removal.",
@@ -18,5 +22,10 @@
   ],
   "done_when": [
     "A test in which the first archive commit fails, and one with a partly copied clip, show that the inbox keeps the clips until the archive's origin has them."
+  ],
+  "closed": "2026-12-24",
+  "result": "Clips pull empties the inbox of clips that never reached the archive's origin",
+  "evidence": [
+    "clips pull compares the inbox with the tree of the archive's origin/main, file by file and size by size; a missing or shortened copy is copied again, and a clip committed but not pushed, or on another path, is held and named with a stopped exit code. pull.unarchived.integration.test.ts covers a refused first archive commit, a truncated copy on disk, a truncated copy already pushed and both held cases; 13 pull and inbox tests, tsc and eslint pass."
   ]
 }

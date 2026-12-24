@@ -1,57 +1,15 @@
-import { execFileSync } from 'node:child_process'
-import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import { EXIT_CODE } from '../cli/exit-code.ts'
-import { newRepositoryWithOrigin } from '../state/clip-state-fixture-new-repository-with-origin.ts'
 import { captureStderr } from '../testing/capture-stderr.ts'
 import { git } from '../testing/git.ts'
 import { temporaryDir } from '../testing/temporary-dir.ts'
+import { brainWithArchive } from './pull-test-brain-with-archive.ts'
+import { clipInto } from './pull-test-clip-into.ts'
+import { PULL_TEST_CLIP as CLIP } from './pull-test-clip.ts'
+import { inboxFixture } from './pull-test-inbox-fixture.ts'
 import { pull } from './pull.ts'
-
-const CLIP = 'clips/pending/2026/09/2026-09-16-example-com-page-01k0000a'
-
-/** An inbox origin with one clipper commit, and a clone of it the way the
- * instance would hold one. `clipper` stands in for the browser extension,
- * which commits through the GitHub API and never sees the clone. */
-const inboxFixture = (): { origin: string; clone: string; clipper: string } => {
-  const origin = temporaryDir('clips-inbox-origin-')
-  execFileSync('git', ['init', '-q', '--bare', '-b', 'main', origin])
-  const clipper = temporaryDir('clips-clipper-')
-  execFileSync('git', ['clone', '-q', origin, clipper])
-  git(clipper, 'config', 'user.email', 'test@example.com')
-  git(clipper, 'config', 'user.name', 'Test')
-  writeFileSync(join(clipper, 'README.md'), '# inbox\n')
-  git(clipper, 'add', '.')
-  git(clipper, 'commit', '-qm', 'inbox')
-  git(clipper, 'push', '-q', '-u', 'origin', 'main')
-  const clone = temporaryDir('clips-inbox-clone-')
-  rmSync(clone, { recursive: true, force: true })
-  execFileSync('git', ['clone', '-q', origin, clone])
-  git(clone, 'config', 'user.email', 'test@example.com')
-  git(clone, 'config', 'user.name', 'Test')
-  return { origin, clone, clipper }
-}
-
-const clipInto = (repository: string, path: string, clipId: string): void => {
-  mkdirSync(join(repository, path), { recursive: true })
-  writeFileSync(
-    join(repository, path, 'metadata.json'),
-    `${JSON.stringify({ clip_id: clipId })}\n`,
-  )
-  writeFileSync(join(repository, path, 'index.md'), '# page\n')
-  git(repository, 'add', '.')
-  git(repository, 'commit', '-qm', `Clip ${clipId}`)
-  git(repository, 'push', '-q', 'origin', 'main')
-}
-
-/** The archive lives inside the brain, as the instance lays it out. */
-const brainWithArchive = (): { brain: string; archive: string } => {
-  const brain = newRepositoryWithOrigin()
-  const archive = join(brain, 'clips')
-  mkdirSync(archive, { recursive: true })
-  return { brain, archive }
-}
 
 const runPull = async (
   ...args: Parameters<typeof pull>
@@ -108,8 +66,10 @@ describe('pull, handing the inbox to the archive', () => {
     const processed = CLIP.replace('clips/pending/', 'clips/processed/')
     mkdirSync(join(archive, processed), { recursive: true })
     writeFileSync(join(archive, processed, 'index.md'), '# done\n')
+    writeFileSync(join(archive, processed, 'metadata.json'), '{}\n')
     git(brain, 'add', '.')
     git(brain, 'commit', '-qm', 'processed already')
+    git(brain, 'push', '-q', 'origin', 'main')
     const before = git(brain, 'rev-parse', 'HEAD')
 
     expect(await pull(brain, archive, clone)).toBe(EXIT_CODE.success)

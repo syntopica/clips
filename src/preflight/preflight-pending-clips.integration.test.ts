@@ -45,6 +45,18 @@ describe('preflightPendingClips', () => {
     )
   })
 
+  it('refuses a clip that is staged but in no commit', async () => {
+    const clip = join(repository, 'clips', 'pending', 'staged.md')
+    writeFileSync(clip, 'the commit was refused\n')
+    git('add', '.')
+    const result = await preflightPendingClips(repository)
+    git('reset', '-q', '--hard')
+
+    expect(result.ok).toBe(false)
+    if (result.ok) return
+    expect(result.reason).toContain('clips/pending/staged.md')
+  })
+
   it('ignores untracked files outside clips/pending', async () => {
     const stray = join(repository, 'stray.md')
     writeFileSync(stray, 'not a clip\n')

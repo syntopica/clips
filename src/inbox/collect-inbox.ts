@@ -1,5 +1,5 @@
 import { EXIT_CODE } from '../cli/exit-code.ts'
-import { archivedClipNames } from './archived-clip-names.ts'
+import { fetchOrigin } from '../git/fetch-origin.ts'
 import { collectCommitMessage } from './collect-commit-message.ts'
 import { commitAndPushUntilSettled } from './commit-and-push-until-settled.ts'
 import { copyClipsIntoArchive } from './copy-clips-into-archive.ts'
@@ -11,14 +11,17 @@ import { removeClipsFromInbox } from './remove-clips-from-inbox.ts'
 /** Hand the inbox's pending clips to the archive, in the only order that never
  * loses one: copy and push into the archive first, remove from the inbox
  * second. A crash between the two leaves duplicates, which the next run
- * recognises by directory name and removes without copying. */
+ * recognises on the archive's origin and removes without copying. */
 export const collectInbox = async (
   inbox: string,
   clipsRepository: string,
 ): Promise<number> => {
-  const { fresh, duplicates } = partitionInboxClips(
-    await inboxPendingClips(inbox),
-    await archivedClipNames(clipsRepository),
+  const pending = await inboxPendingClips(inbox)
+  if (pending.length > 0) await fetchOrigin(clipsRepository)
+  const { fresh, duplicates, held } = await partitionInboxClips(
+    inbox,
+    clipsRepository,
+    pending,
   )
   if (fresh.length > 0)
     await commitAndPushUntilSettled(
@@ -36,7 +39,9 @@ export const collectInbox = async (
       async () => removeClipsFromInbox(inbox, handed),
     )
   process.stdout.write(
-    `collected ${String(fresh.length)} clips into the archive, ${String(duplicates.length)} already archived; inbox empty\n`,
+    `collected ${String(fresh.length)} clips into the archive, ${String(duplicates.length)} already archived; ${held.length === 0 ? 'inbox empty' : `${String(held.length)} kept in the inbox`}\n`,
   )
-  return EXIT_CODE.success
+  for (const { path, reason } of held)
+    process.stderr.write(`${path}: kept in the inbox: ${reason}\n`)
+  return held.length === 0 ? EXIT_CODE.success : EXIT_CODE.clipsStopped
 }
