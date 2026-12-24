@@ -2,16 +2,25 @@
   "tadu": 2,
   "id": "t-f78e59f1-8c0e-429a-a190-14385c8d8351",
   "title": "A refused job in the optional second triage pass loses the verdicts of the first",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "src/harvest/triage/refine-triage-verdicts.ts lets a refusal that is not temporary (401, 403, a missing token) end the run. The bulk pass has already been paid and its verdicts are not written."
   ],
   "done_when": [
     "A test with a refiner that throws keeps the verdicts of the first pass and says why the second did not run."
+  ],
+  "closed": "2026-12-24",
+  "result": "A refused job in the optional second triage pass loses the verdicts of the first",
+  "evidence": [
+    "classify-articles.test.ts: a refiner that throws ends only the refinement; every article keeps its first verdict and stderr says why."
   ]
 }

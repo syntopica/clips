@@ -184,4 +184,18 @@ describe('classifyArticles', () => {
       'ingest',
     ])
   })
+
+  it('keeps the first pass when the second one is refused', async () => {
+    const refiner: TriageRunner = {
+      run: async () => Promise.reject(new Error('token refused')),
+    }
+
+    const result = await classifyArticles(
+      harvestedArticles(2),
+      runner([verdicts([0, 1], 'review')]),
+      refiner,
+    )
+
+    expect(result.map((article) => article.reason)).toEqual(['why', 'why'])
+  })
 })

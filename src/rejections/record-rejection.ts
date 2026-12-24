@@ -1,14 +1,10 @@
-import { writeFile } from 'node:fs/promises'
 import type { Clip } from '../clips/clip.ts'
-import { commitStagedChanges } from '../git/commit-staged-changes.ts'
-import { GitFailedError } from '../git/git-failed-error.ts'
 import { instanceCommitMessage } from '../git/instance-commit-message.ts'
 import { requireMainBranch } from '../git/require-main-branch.ts'
-import { runGit } from '../git/run-git.ts'
 import { clipRelativePath } from '../reconcile/clip-relative-path.ts'
 import { pushClipsRepository } from '../reconcile/push-clips-repository.ts'
+import { commitRejections } from './commit-rejections.ts'
 import { readRejections } from './read-rejections.ts'
-import { rejectionsPath } from './rejections-path.ts'
 
 /** Append one rejection to the clip and push it, returning the new total.
  *
@@ -27,7 +23,6 @@ export const recordRejection = async (
   clip: Clip,
   reason: string,
 ): Promise<number> => {
-  const path = rejectionsPath(clip.directory)
   const relative = `${clipRelativePath(clipsRepository, clip.directory)}/rejections.json`
   for (let attempt = 0; attempt < 3; attempt += 1) {
     await requireMainBranch(clipsRepository)
@@ -35,18 +30,15 @@ export const recordRejection = async (
       ...(await readRejections(clip.directory)),
       { at: new Date().toISOString(), reason },
     ]
-    await writeFile(path, `${JSON.stringify(rejections, null, 2)}\n`)
-    const add = await runGit(clipsRepository, ['add', '--', relative])
-    if (add.exitCode !== 0)
-      throw new GitFailedError(['add'], add.exitCode, add.stderr)
-    await commitStagedChanges(
+    await commitRejections(
       clipsRepository,
+      relative,
+      `${JSON.stringify(rejections, null, 2)}\n`,
       instanceCommitMessage({
         kind: 'reject',
         clipId: clip.metadata.clip_id,
         count: rejections.length,
       }),
-      [relative],
     )
     if (await pushClipsRepository(clipsRepository)) return rejections.length
   }

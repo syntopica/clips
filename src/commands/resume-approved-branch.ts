@@ -1,6 +1,6 @@
 import { fastForward } from '../git/fast-forward.ts'
 import { fetchOrigin } from '../git/fetch-origin.ts'
-import { runGit } from '../git/run-git.ts'
+import { pushCommitToMain } from '../git/push-commit-to-main.ts'
 import { clearApprovedPublish } from '../publish/clear-approved-publish.ts'
 
 /** Push an approved ingest branch a stopped run never published, and return
@@ -15,13 +15,9 @@ export const resumeApprovedBranch = async (
   clipId: string,
   tip: string,
 ): Promise<string> => {
-  const push = await runGit(brainRepository, [
-    'push',
-    'origin',
-    `${tip}:refs/heads/main`,
-  ])
-  if (push.exitCode !== 0)
-    return `${branch}: publication retry failed, run ingest again (${push.stderr.trim()})`
+  const refusal = await pushCommitToMain(brainRepository, tip)
+  if (refusal !== null)
+    return `${branch}: publication retry failed, run ingest again (${refusal})`
   await clearApprovedPublish(brainRepository, clipId)
   try {
     await fetchOrigin(brainRepository)

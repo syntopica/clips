@@ -16,7 +16,10 @@ import type { TriageVerdict } from './triage-verdict.ts'
  *
  * A verdict for an index the refiner's own batch did not carry is dropped
  * rather than applied: accepting it would let the refiner overwrite a verdict
- * nobody asked it to revisit, or one an earlier refiner batch just gave. */
+ * nobody asked it to revisit, or one an earlier refiner batch just gave.
+ *
+ * A refiner that throws ends the refinement, not the harvest: the bulk
+ * verdicts are already paid for, and `review` is a usable answer. */
 export const refineTriageVerdicts = async (
   articles: readonly HarvestedArticle[],
   verdicts: Map<number, TriageVerdict>,
@@ -32,9 +35,15 @@ export const refineTriageVerdicts = async (
     `refining ${String(uncertain.length)} of ${String(articles.length)} verdicts\n`,
   )
   const refined = new Map(verdicts)
-  for (const batch of buildIndexedTriageBatches(uncertain)) {
-    for (const [id, verdict] of await batchVerdicts(refiner, batch))
-      refined.set(id, verdict)
+  try {
+    for (const batch of buildIndexedTriageBatches(uncertain)) {
+      for (const [id, verdict] of await batchVerdicts(refiner, batch))
+        refined.set(id, verdict)
+    }
+  } catch (error) {
+    process.stderr.write(
+      `refinement stopped, the remaining articles keep their first verdict: ${error instanceof Error ? error.message : String(error)}\n`,
+    )
   }
   return refined
 }
