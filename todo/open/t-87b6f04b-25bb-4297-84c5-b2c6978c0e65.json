@@ -1,0 +1,23 @@
+{
+  "tadu": 2,
+  "id": "t-87b6f04b-25bb-4297-84c5-b2c6978c0e65",
+  "title": "A conflict while the daily job pulls leaves the data repository half rebased, and no later run can commit",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24 and confirmed with throwaway repositories.",
+    "tools/daily/daily.sh:89 runs `git pull --rebase --autostash` in the data repository, which other sessions share. When that fails, lines 91-94 only print that the push was refused.",
+    "Case tried: another session has a local commit that is not pushed, and origin changed the same page. The rebase stops on that commit. The checkout stays in the middle of the rebase without a branch, and an edit that was not committed disappears from the working files, because git keeps it in the autostash until the rebase ends.",
+    "Every retry in the same run fails with 'there is an unresolved conflict', and so does the commit of the new captures on the next day. The log says each time that the push will be retried, and never names the rebase.",
+    "tools/chatgpt/keeper.sh:118 handles the same case with `git rebase --abort`.",
+    "Next step: run `git rebase --abort` when the pull fails, which also brings the edits back, and write the reason to the log."
+  ],
+  "done_when": [
+    "A test runs the push step with a conflicting local commit and an uncommitted edit; afterwards the branch is main, the edit is in the file and no rebase is in progress."
+  ]
+}

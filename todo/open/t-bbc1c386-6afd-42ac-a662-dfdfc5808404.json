@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-bbc1c386-6afd-42ac-a662-dfdfc5808404",
+  "title": "An invalid drain limit is reported as an invalid command, without naming the limit",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24 and confirmed by running the command.",
+    "`clips drain --limit abc` and `clips drain --limit 0` print `Invalid clips command or options; run clips --help` and exit 1. src/capture/drain-limit.ts:14 throws `--limit must be a positive integer: abc`, but src/cli/run-cli.ts:10-13 replaces the text of every error that is not a configuration error.",
+    "The limit is read in src/cli/run-unlocked-write-command.ts:39, before `drain` starts, so the error handling inside src/commands/drain.ts:32 never sees it. Any other error that reaches run-cli.ts loses its text in the same way, for example a lock file that cannot be written (src/commands/run-locked-on-clips-repository.ts:26-32 throws it again).",
+    "Next step: print the error's own message in run-cli.ts, and check the limit where the other options are checked."
+  ],
+  "done_when": [
+    "A test runs the CLI with `drain --limit abc` and finds the option and its value in the error output."
+  ]
+}

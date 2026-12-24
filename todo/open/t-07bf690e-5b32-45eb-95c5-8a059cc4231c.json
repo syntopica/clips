@@ -13,7 +13,9 @@
     "Found by code review on 2026-12-24.",
     "src/validation/removed-section-failure.ts:36-39 compares headings as a set. When a page has two sections with the same heading (for example 'Examples' under two topics), a draft can remove one and the check passes. Compare counts.",
     "src/validation/linked-page-ids.ts:23 reads one directory level, while src/audit/wiki-pages.ts reads all of them. A new page linked only from a nested page is refused as an orphan.",
-    "src/rejections/format-rejection-guidance.ts tells the model that the reasons 'come from the wiki's owner', but automatic reviewers write them too (src/commands/record-review-rejection.ts), and their words can repeat text from the clip. Say who wrote each reason."
+    "src/rejections/format-rejection-guidance.ts tells the model that the reasons 'come from the wiki's owner', but automatic reviewers write them too (src/commands/record-review-rejection.ts), and their words can repeat text from the clip. Say who wrote each reason.",
+    "The same one-level listing is in src/reads/page-atimes.ts:23. A page in a subfolder of a page directory is therefore never listed in the `pagesRead` of a ledger, even when the model opened it. A small script with one nested page confirmed that src/audit/wiki-pages.ts finds it and page-atimes.ts does not.",
+    "src/validation/validate-worktree.ts:35-49 runs the check for unlinked pages only on untracked files. When the writing model runs `git add` on its new page, a page that nothing links to passes; and a page that was staged and then edited is refused as an unsupported change (src/validation/classify-status-xy.ts:7-9). Both confirmed with a throwaway repository. src/commands/reopen-draft.ts already runs `git reset -q` before a correction is validated; doing the same before the first validation closes both."
   ],
   "done_when": [
     "One test for each of the three cases."

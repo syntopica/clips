@@ -18,7 +18,9 @@
     "src/commands/reconcile-cited.ts:50-69 pushes the ledgers to the wiki first and then moves the clips, but nothing runs the checks in src/commands/run-ingest-preflight-checks.ts beforehand.",
     "Probe 1: one cited clip had never been committed to the archive, which is how `clips drain` and `clips harvest --promote` leave new clips. The ledgers were pushed, then `git mv` failed with `source directory is empty` and exit 1. Another clip's move stayed staged and uncommitted. A second run said `0 to reconcile` and exited 0, so nothing repairs it.",
     "Probe 2: the wiki checkout was on another branch. src/reconcile/publish-cited-ledgers.ts:17-51 committed the ledgers there, the push of `main` changed nothing and succeeded, and the command reported the clips as reconciled. The archive then had the clips under processed/ while the wiki's origin had no ledger.",
-    "Next step: call runIngestPreflightChecks before the first write, and check that every candidate directory is tracked before any ledger is published."
+    "Next step: call runIngestPreflightChecks before the first write, and check that every candidate directory is tracked before any ledger is published.",
+    "Checked by reading: src/reconcile/publish-cited-ledgers.ts:21-30 writes and stages the ledgers before the commit. When a commit hook refuses it, the files stay on disk, and src/reconcile/partition-unledgered-candidates.ts:19 counts them as already reconciled. The next run says `0 to reconcile` and exits 0, although no ledger was ever committed. Checks before the first write do not cover this case: remove the ledgers when the commit fails.",
+    "Checked by reading: when `pull --rebase` in src/reconcile/publish-cited-ledgers.ts:37-46 stops on a conflict in another unpushed local commit, the error is thrown with the rebase still in progress. The shared checkout stays without a branch, and later commands refuse it. Run `git rebase --abort` before the error."
   ],
   "done_when": [
     "Tests with an uncommitted clip and with the wiki on another branch show that the command stops before it writes to either repository."

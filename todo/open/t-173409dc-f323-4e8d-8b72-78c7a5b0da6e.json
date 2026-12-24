@@ -1,0 +1,24 @@
+{
+  "tadu": 2,
+  "id": "t-173409dc-f323-4e8d-8b72-78c7a5b0da6e",
+  "title": "Two different pages whose addresses differ only after the question mark count as the same article, and the second is lost",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24 and confirmed with a small script.",
+    "src/harvest/newsletter/normalize-article-url.ts:15-28 removes the whole query from an address. The exceptions in src/harvest/newsletter/identity-query-params.ts are three YouTube hosts. The rule was written for Medium links, but drained captures from any site use it too.",
+    "Example: `https://news.ycombinator.com/item?id=1` and `https://news.ycombinator.com/item?id=2` both become `https://news.ycombinator.com/item`. Forum pages such as `viewtopic.php?t=10` and `viewtopic.php?t=11` collapse in the same way.",
+    "The script saved the first page in an empty archive and then drained a capture of the second one with a stubbed service. Result: `alreadyClipped: 1`, no page request, and one call that marks the capture as drained (src/commands/drain-capture.ts:29-34). The second page is not in the archive and has left the inbox, so nothing brings it back.",
+    "The shortened address is also stored as the clip's `normalized_url` (src/capture/write-captured-clip.ts:32). src/reconcile/cited-candidates.ts:24 and src/grade/evidence-clip-paths.ts:32 compare that value, so a page that cites one of these addresses matches the clips of all of them.",
+    "Next step: keep the query by default and remove only known tracking parameters (`utm_*`, `source` on Medium hosts and similar), or limit the full removal to Medium hosts. Clips already saved keep the short address, so the comparison has to accept both forms.",
+    "The model verdicts have the same problem. tools/capture/capture_url_index_normalize.py:27-33 also removes the query, and src/classifications/latest-verdict-for-clip.ts:13-15 looks up a verdict by the short address before the clip id. A small script gave the verdict `read-no-value` of `item?id=1` to a clip of `item?id=2` that nobody had judged, so ingest skips it as already read (src/commands/report-demoted-clip.ts:13)."
+  ],
+  "done_when": [
+    "A test drains two captures from one host that differ only in an `id` parameter and gets two clips, and the Medium tracking tests still pass."
+  ]
+}
