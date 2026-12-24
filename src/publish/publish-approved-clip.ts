@@ -1,24 +1,26 @@
 import type { Clip } from '../clips/clip.ts'
 import type { Repositories } from '../commands/repositories.ts'
-import { fastForward } from '../git/fast-forward.ts'
-import { fetchOrigin } from '../git/fetch-origin.ts'
+import { GitCommitFailedError } from '../git/git-commit-failed-error.ts'
 import { instanceCommitMessage } from '../git/instance-commit-message.ts'
 import { wikiPagePath } from '../layout/wiki-page-path.ts'
 import { ledgerRelativePath } from '../ledger/ledger-relative-path.ts'
 import { clipRelativePath } from '../reconcile/clip-relative-path.ts'
-import { reconcileClip } from '../reconcile/reconcile-clip.ts'
 import { buildLedger } from './build-ledger.ts'
 import { commitWikiAndLedger } from './commit-wiki-and-ledger.ts'
 import { ledgerFileText } from './ledger-file-text.ts'
 import type { PublishApprovedClipInput } from './publish-approved-clip-input.ts'
-import { publishBranch } from './publish-branch.ts'
+import { publishCommittedClip } from './publish-committed-clip.ts'
+import { recordApprovedPublish } from './record-approved-publish.ts'
 
 /** Steps 9-11 for an approved diff: one atomic wiki+ledger commit, publication
  * to origin/main before local integration, then clip reconciliation
  * (SPEC:394-433). Returns the sha origin/main carries.
  *
  * The ledger records page paths, the spelling every earlier ledger carries,
- * while the commit stages the same files by their repository paths. */
+ * while the commit stages the same files by their repository paths.
+ *
+ * A commit a hook refuses is recorded as approved, so a later run can finish it
+ * (resumeRefusedPublish). */
 export const publishApprovedClip = async (
   repositories: Repositories,
   clip: Clip,
@@ -44,15 +46,10 @@ export const publishApprovedClip = async (
       kind: 'publish',
       clipId: clip.metadata.clip_id,
     }),
+  }).catch(async (error: unknown) => {
+    if (error instanceof GitCommitFailedError)
+      await recordApprovedPublish(input.worktree, clip.metadata.clip_id)
+    throw error
   })
-  const published = await publishBranch(
-    repositories.brain,
-    input.worktree,
-    clip.metadata.clip_id,
-    commitSha,
-  )
-  await fetchOrigin(repositories.brain)
-  await fastForward(repositories.brain, 'origin/main')
-  await reconcileClip(repositories.clips, repositories.brain, clip, published)
-  return published
+  return publishCommittedClip(repositories, clip, input.worktree, commitSha)
 }

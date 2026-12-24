@@ -9,6 +9,7 @@ import type { IngestDependencies } from './ingest-dependencies.ts'
 import { reportKeptArtifacts } from './report-kept-artifacts.ts'
 import { reportKeptIngestBranch } from './report-kept-ingest-branch.ts'
 import type { Repositories } from './repositories.ts'
+import { resumeRefusedPublish } from './resume-refused-publish.ts'
 import { synthesizeReviewAndPublishClip } from './synthesize-review-and-publish-clip.ts'
 
 /** Steps 6-8 of the pipeline for one clip routed synthesis-candidate: create
@@ -25,13 +26,22 @@ import { synthesizeReviewAndPublishClip } from './synthesize-review-and-publish-
  * draft is archived and its branch cleared first; before 2026-12-22 that was a
  * manual step, and no unattended run ever reached the guidance. Any other kept
  * branch stops the clip here: a re-run that walked into `git worktree add -b`
- * stopped the whole batch inside git. */
+ * stopped the whole batch inside git.
+ *
+ * Before any of that, an approved draft whose commit a hook refused is
+ * published as it is: it needs no model and no second review. */
 export const processPendingClip = async (
   repositories: Repositories,
   clip: Clip,
   dependencies: IngestDependencies,
 ): Promise<ClipOutcome> => {
   const clipId = clip.metadata.clip_id
+  const resumed = await resumeRefusedPublish(
+    repositories,
+    clip,
+    dependencies.grader,
+  )
+  if (resumed !== null) return resumed
   const rejections = await readRejections(clip.directory)
   if (rejections.length > 0)
     await archiveRejectedDraft(repositories.brain, clipId)

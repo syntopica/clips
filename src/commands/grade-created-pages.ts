@@ -12,7 +12,7 @@ import type { Repositories } from './repositories.ts'
  * default because the pass costs a codex run per page, and it grades only the
  * pages this clip created for the same reason.
  *
- * It takes the publication input whole rather than three fields out of it,
+ * It takes its fields under the publication input's own names,
  * because `identity` joined `baseSha` and `validatedPaths` here: the grader
  * needs to know who wrote the page so it refuses only the models that could
  * have. Which is to say the ledger's provenance record and the author/verifier
@@ -23,7 +23,10 @@ import type { Repositories } from './repositories.ts'
  * page path, and a repository path under a subdirectory would slip past it. */
 export const gradeCreatedPages = async (
   repositories: Repositories,
-  input: PublishApprovedClipInput,
+  input: Pick<
+    PublishApprovedClipInput,
+    'baseSha' | 'validatedPaths' | 'identity'
+  >,
   grader: PageGrader | null,
 ): Promise<void> => {
   if (grader === null) return
