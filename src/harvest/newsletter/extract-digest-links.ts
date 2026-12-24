@@ -17,6 +17,8 @@ export const extractDigestLinks = (body: string): DigestLink[] => {
   const links: DigestLink[] = []
   for (const [, rawTitle, rawUrl] of body.matchAll(MARKDOWN_LINK_PATTERN)) {
     if (rawTitle === undefined || rawUrl === undefined) continue
+    // A digest can carry an unfilled template address. Counted by the reader.
+    if (!URL.canParse(rawUrl)) continue
     const url = normalizeArticleUrl(rawUrl)
     if (isBoilerplateLink(url) || !hasMediumPostId(url)) continue
     const title = digestTitle(rawTitle)

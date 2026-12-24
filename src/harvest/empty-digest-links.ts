@@ -7,5 +7,7 @@ export const EMPTY_DIGEST_LINKS: CollectedDigestLinks = Object.freeze({
   articles: [],
   emailCount: 0,
   linkCount: 0,
+  malformedLinks: 0,
+  missingBodies: [],
   senders: [],
 })

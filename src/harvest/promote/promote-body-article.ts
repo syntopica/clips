@@ -32,7 +32,7 @@ export const promoteBodyArticle = async (
   const identity = parseBodyArticleUrl(input.article.url)
   if (identity === null)
     throw new Error(`not a body-content identity: ${input.article.url}`)
-  const message = readVexaBodyArticle(identity.sender, identity.slug)
+  const message = readVexaBodyArticle(identity)
   const page = extractPage(message.bodyHtml, input.article.url)
   if (page === null)
     throw new Error(

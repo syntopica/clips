@@ -1,5 +1,6 @@
 import { formatGoneEntry } from './format-gone-entry.ts'
 import { formatTriageEntry } from './format-triage-entry.ts'
+import { topicFileHeading } from './topic-file-heading.ts'
 import { triageBucketHeading } from './triage-bucket-heading.ts'
 import { TRIAGE_BUCKET_ORDER } from './triage-bucket-order.ts'
 import type { TriageTopicName } from './triage-topic-name.ts'
@@ -25,7 +26,7 @@ export const buildTopicFile = (
     .map(({ bucket, rows }) => `${String(rows.length)} ${bucket}`)
     .join(', ')
   const lines = [
-    `# ${topic} - newsletter triage ${date}`,
+    topicFileHeading(topic, date),
     '',
     `${String(articles.length)} articles: ${summary}.`,
     '',

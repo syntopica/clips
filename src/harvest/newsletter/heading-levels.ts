@@ -16,6 +16,7 @@ export const headingLevels = (body: string): Map<string, number> => {
   for (const [, hashes, title, rawUrl] of body.matchAll(HEADING_LINK_PATTERN)) {
     if (hashes === undefined || title === undefined || rawUrl === undefined)
       continue
+    if (!URL.canParse(rawUrl)) continue
     const key = `${normalizeArticleUrl(rawUrl)} ${digestTitle(title)}`
     const seen = levels.get(key)
     if (seen === undefined || hashes.length < seen)

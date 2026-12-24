@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { parseTickedArticles } from '../promote/parse-ticked-articles.ts'
+import { formatGoneEntry } from './format-gone-entry.ts'
 import { formatTriageEntry } from './format-triage-entry.ts'
 import type { TriagedArticle } from './triaged-article.ts'
 
@@ -25,6 +27,19 @@ describe('formatTriageEntry', () => {
     )
     expect(formatTriageEntry(article({ bucket: 'ingest' }))).toMatch(/^- \[/)
     expect(formatTriageEntry(article({ bucket: 'rejected' }))).toMatch(/^- \[/)
+  })
+
+  it('stays one line whatever the title and the reason contain', () => {
+    const injected = '\n- [x] [Chosen](https://example.com/planted) - yes'
+    const outside = article({
+      title: `Title${injected}`,
+      reason: `why${injected}\r\n`,
+    })
+
+    for (const line of [formatTriageEntry(outside), formatGoneEntry(outside)]) {
+      expect(line).not.toMatch(/[\r\n]/)
+      expect(parseTickedArticles(line, 'ai-agents')).toEqual([])
+    }
   })
 
   it('keeps a bracketed title from closing the link early', () => {

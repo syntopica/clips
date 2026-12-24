@@ -1,8 +1,10 @@
 import { existsSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
+import { daysBefore } from '../days-before.ts'
 import { isHarvestDate } from '../is-harvest-date.ts'
 import { defaultWindowStart } from './default-window-start.ts'
 import { NEWSLETTER_SWEEP_MARKER } from './newsletter-sweep-marker.ts'
+import { SWEEP_OVERLAP_DAYS } from './sweep-overlap-days.ts'
 import { triageRootPath } from './triage-root-path.ts'
 
 /** The date the newsletter sweep reads mail from: the most recent run that
@@ -17,9 +19,10 @@ import { triageRootPath } from './triage-root-path.ts'
  * directory on its own proves nothing about newsletters - see that constant for
  * the two ways one gets written without any being read.
  *
- * The bound is inclusive of the previous run's own day, so mail that arrived
- * after that run started is swept again rather than lost. Overlap costs a
- * deduplication pass; a gap costs the articles. */
+ * The window starts `SWEEP_OVERLAP_DAYS` before that run, because mail can reach
+ * the store days after its own date. An article already on an earlier list is
+ * left out before classification, so overlap costs reading the mail again; a
+ * gap costs the articles. */
 export const harvestWindowStart = (
   brainRepository: string,
   before: string,
@@ -35,5 +38,7 @@ export const harvestWindowStart = (
     )
     .toSorted()
     .at(-1)
-  return previous ?? defaultWindowStart(before)
+  return previous === undefined
+    ? defaultWindowStart(before)
+    : daysBefore(previous, SWEEP_OVERLAP_DAYS)
 }

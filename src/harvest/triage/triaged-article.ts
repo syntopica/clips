@@ -10,4 +10,6 @@ export type TriagedArticle = {
   bucket: TriageBucket
   topic: TriageTopicName
   reason: string
+  /** The user ticked it in an earlier list of the same day. */
+  ticked?: boolean
 }

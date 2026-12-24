@@ -3,16 +3,20 @@ import { collectNewsletterArticles } from './collect-newsletter-articles.ts'
 import { EMPTY_DIGEST_LINKS } from './empty-digest-links.ts'
 import type { HarvestedRun } from './harvested-run.ts'
 import { mergeHarvestedArticles } from './merge-harvested-articles.ts'
+import { isKnownArticle } from './newsletter/is-known-article.ts'
 import { wantsSource } from './wants-source.ts'
 
 /** Sweep the requested collectors and fold them into one deduplicated run.
  *
  * Neither collector throws - each reports its own failure and returns null - so
- * a source that is down costs its half of the run and the counts say so. */
+ * a source that is down costs its half of the run and the counts say so.
+ * Newsletter articles in `triagedKeys` are left out; the reading list is taken
+ * whole, as it always was. */
 export const collectHarvest = async (
   source: string | null,
   date: string,
   since: string,
+  triagedKeys: ReadonlySet<string>,
 ): Promise<HarvestedRun> => {
   const wantsNewsletter = wantsSource(source, 'newsletter')
   const digests = wantsNewsletter ? collectNewsletterArticles(since) : null
@@ -21,10 +25,16 @@ export const collectHarvest = async (
     : null
   const savedArticles = saved ?? []
   const digested = digests ?? EMPTY_DIGEST_LINKS
+  const unseen = digested.articles.filter(
+    (article) => !isKnownArticle(article.url, triagedKeys),
+  )
   return {
-    articles: mergeHarvestedArticles(digested.articles, savedArticles),
+    alreadyTriaged: digested.articles.length - unseen.length,
+    articles: mergeHarvestedArticles(unseen, savedArticles),
     emailCount: digested.emailCount,
     linkCount: digested.linkCount + savedArticles.length,
+    malformedLinks: digested.malformedLinks,
+    missingBodies: digested.missingBodies,
     newsletterSwept: wantsNewsletter && digests !== null,
     savedCount: savedArticles.length,
     senders: digested.senders,

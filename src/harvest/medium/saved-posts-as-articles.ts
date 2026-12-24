@@ -15,10 +15,12 @@ export const savedPostsAsArticles = (
   posts: readonly SavedPost[],
   fallbackDate: string,
 ): HarvestedArticle[] =>
-  posts.map((post) => ({
-    url: normalizeArticleUrl(post.url),
-    title: post.title,
-    firstSeen: post.firstPublishedAt?.slice(0, 10) ?? fallbackDate,
-    sender: 'medium-list',
-    count: 1,
-  }))
+  posts
+    .filter((post) => URL.canParse(post.url))
+    .map((post) => ({
+      url: normalizeArticleUrl(post.url),
+      title: post.title,
+      firstSeen: post.firstPublishedAt?.slice(0, 10) ?? fallbackDate,
+      sender: 'medium-list',
+      count: 1,
+    }))

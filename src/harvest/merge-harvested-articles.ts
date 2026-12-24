@@ -1,3 +1,4 @@
+import { articleKey } from './newsletter/article-key.ts'
 import type { HarvestedArticle } from './newsletter/harvested-article.ts'
 
 /** Fold both collectors into one deduplicated list.
@@ -9,12 +10,13 @@ import type { HarvestedArticle } from './newsletter/harvested-article.ts'
 export const mergeHarvestedArticles = (
   ...groups: readonly (readonly HarvestedArticle[])[]
 ): HarvestedArticle[] => {
-  const byUrl = new Map<string, HarvestedArticle>()
+  const byKey = new Map<string, HarvestedArticle>()
   for (const group of groups) {
     for (const article of group) {
-      const seen = byUrl.get(article.url)
+      const key = articleKey(article.url)
+      const seen = byKey.get(key)
       if (seen === undefined) {
-        byUrl.set(article.url, { ...article })
+        byKey.set(key, { ...article })
         continue
       }
       seen.count += article.count
@@ -22,7 +24,7 @@ export const mergeHarvestedArticles = (
       if (article.firstSeen < seen.firstSeen) seen.firstSeen = article.firstSeen
     }
   }
-  return [...byUrl.values()].toSorted((left, right) =>
+  return [...byKey.values()].toSorted((left, right) =>
     right.firstSeen.localeCompare(left.firstSeen),
   )
 }

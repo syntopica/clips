@@ -112,7 +112,7 @@ describe('collectDigestLinks', () => {
     expect(result.articles).toHaveLength(1)
     expect(result.articles[0]?.title).toBe('How to Serve 5 Models')
     expect(result.articles[0]?.url).toBe(
-      'vexa://digest.example/author/how-to-serve-5-models',
+      'vexa://digest.example/author/how-to-serve-5-models/2026-08-06',
     )
     expect(result.articles[0]?.sender).toBe(BODY_SENDER)
   })
@@ -137,6 +137,22 @@ describe('collectDigestLinks', () => {
     expect(result.articles).toHaveLength(1)
     expect(result.articles[0]?.count).toBe(3)
     expect(result.articles[0]?.firstSeen).toBe('2026-07-30')
+  })
+
+  it('keeps a subject that returns every week as an article each time', () => {
+    const result = collectDigestLinks({
+      readDigests: noDigests,
+      readBodyHeaders: (sender) =>
+        sender === BODY_SENDER
+          ? [
+              { date: '2026-08-06', subject: 'Weekly roundup' },
+              { date: '2026-08-13', subject: 'Weekly roundup' },
+            ]
+          : [],
+      senderShapes: SENDER_SHAPES,
+    })
+
+    expect(result.articles).toHaveLength(2)
   })
 
   it('never asks a body-content sender for digest bodies, nor the reverse', () => {

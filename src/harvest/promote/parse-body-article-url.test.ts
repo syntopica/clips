@@ -6,9 +6,27 @@ describe('parseBodyArticleUrl', () => {
   it('round-trips what bodyArticleUrl builds', () => {
     expect(
       parseBodyArticleUrl(
-        bodyArticleUrl('author@digest.example', 'The Missing Piece'),
+        bodyArticleUrl(
+          'author@digest.example',
+          'The Missing Piece',
+          '2026-08-06',
+        ),
       ),
-    ).toEqual({ sender: 'author@digest.example', slug: 'the-missing-piece' })
+    ).toEqual({
+      sender: 'author@digest.example',
+      slug: 'the-missing-piece',
+      date: '2026-08-06',
+    })
+  })
+
+  it('reads an address from before the day was part of it', () => {
+    expect(
+      parseBodyArticleUrl('vexa://digest.example/author/the-missing-piece'),
+    ).toEqual({
+      sender: 'author@digest.example',
+      slug: 'the-missing-piece',
+      date: null,
+    })
   })
 
   it('rejects an https URL', () => {

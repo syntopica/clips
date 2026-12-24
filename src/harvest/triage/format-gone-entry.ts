@@ -1,3 +1,4 @@
+import { collapseWhitespace } from '../newsletter/collapse-whitespace.ts'
 import { escapeMarkdownLinkText } from './escape-markdown-link-text.ts'
 import type { TriagedArticle } from './triaged-article.ts'
 
@@ -6,4 +7,4 @@ import type { TriagedArticle } from './triaged-article.ts'
  * rendering it here is what keeps promote from retrying a dead URL after a
  * harvest re-run. No checkbox: a tick on a dead article is not actionable. */
 export const formatGoneEntry = (article: TriagedArticle): string =>
-  `- [gone-410] [${escapeMarkdownLinkText(article.title)}](${article.url}) - ${article.reason}`
+  `- [gone-410] [${escapeMarkdownLinkText(article.title)}](${article.url}) - ${collapseWhitespace(article.reason)}`

@@ -5,12 +5,12 @@ import { collectHarvest } from './collect-harvest.ts'
 import { formatHarvestSummary } from './format-harvest-summary.ts'
 import { reportTriageGaps } from './report-triage-gaps.ts'
 import { classifyArticles } from './triage/classify-articles.ts'
-import { countExistingTriage } from './triage/count-existing-triage.ts'
+import { completesNewsletterSweep } from './triage/completes-newsletter-sweep.ts'
 import { harvestWindowStart } from './triage/harvest-window-start.ts'
 import { markNewsletterSweep } from './triage/mark-newsletter-sweep.ts'
 import { selectTriageRefiner } from './triage/select-triage-refiner.ts'
 import { selectTriageRunner } from './triage/select-triage-runner.ts'
-import { triageOutputPath } from './triage/triage-output-path.ts'
+import { triagedArticleKeys } from './triage/triaged-article-keys.ts'
 import { writeTriageOutput } from './triage/write-triage-output.ts'
 
 /** The sweep itself: collect, classify, write one dated triage run.
@@ -24,7 +24,12 @@ export const runHarvest = async (
   options: HarvestOptions,
 ): Promise<number> => {
   const since = options.since ?? harvestWindowStart(brainRepository, date)
-  const run = await collectHarvest(options.source, date, since)
+  // A given `--since` asks for that window again, so nothing is left out of it.
+  const triagedKeys =
+    options.since === null
+      ? triagedArticleKeys(brainRepository, date)
+      : new Set<string>()
+  const run = await collectHarvest(options.source, date, since, triagedKeys)
   process.stdout.write(formatHarvestSummary(date, run))
   process.stdout.write(`  mail since       ${since}\n`)
   process.stdout.write(`  saved articles   ${String(run.savedCount)}\n`)
@@ -33,22 +38,12 @@ export const runHarvest = async (
     return EXIT_CODE.success
   }
   if (run.articles.length === 0) {
+    if (run.alreadyTriaged > 0 && run.skipped === 0) {
+      process.stdout.write('nothing new since the earlier runs\n')
+      return EXIT_CODE.success
+    }
     process.stderr.write(
       'nothing harvested - every requested collector came back empty\n',
-    )
-    return EXIT_CODE.fatalLocal
-  }
-
-  // Writing is destructive: the dated directory is replaced, ticks and all. A
-  // run whose collectors partly failed must not quietly overwrite a fuller one
-  // that already answered the same day.
-  const directory = triageOutputPath(brainRepository, date)
-  const existing = countExistingTriage(directory)
-  if (existing > run.articles.length) {
-    process.stderr.write(
-      `refusing to overwrite: ${directory} already covers ${String(existing)} articles ` +
-        `and this run found only ${String(run.articles.length)}; fix the skipped collector ` +
-        'and rerun, or move that directory aside\n',
     )
     return EXIT_CODE.fatalLocal
   }
@@ -59,7 +54,7 @@ export const runHarvest = async (
     selectTriageRunner(triageRunner),
     selectTriageRefiner(configuredRunner('triageRefiner')),
   )
-  writeTriageOutput({
+  const directory = writeTriageOutput({
     brainRepository,
     date,
     emailCount: run.emailCount,
@@ -67,9 +62,8 @@ export const runHarvest = async (
     articles: triaged,
   })
   process.stdout.write(`  triage written   ${directory}\n`)
-  // Only a run that actually read newsletters may move the window; see
-  // NEWSLETTER_SWEEP_MARKER for what advancing it on the others would cost.
-  if (run.newsletterSwept) markNewsletterSweep(directory, since, run.emailCount)
+  if (completesNewsletterSweep(run, date))
+    markNewsletterSweep(directory, since, run.emailCount)
   return reportTriageGaps(triaged, run.skipped, triageRunner)
     ? EXIT_CODE.success
     : EXIT_CODE.fatalLocal

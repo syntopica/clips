@@ -21,9 +21,9 @@ import { VEXA_DIGEST_QUERY } from './newsletter/vexa-digest-query.ts'
  * The handle is read-only and carries a busy timeout because Vexa writes to
  * this file while the app runs and a bare read fails outright with `database is
  * locked (5)`. It closes in `finally`, which a generator also runs when the
- * consumer abandons it early. Empty bodies are dropped rather than passed on: a
- * message with no HTML part has no links to find, and letting it through would
- * inflate the email count the deduplication ratio is reported against. */
+ * consumer abandons it early. A message whose body the store does not have is
+ * passed on without one: it may arrive later, and dropping it here lost it once
+ * the window had moved past its date. */
 export function* readVexaDigests(
   sender: string,
   since: string,
@@ -40,10 +40,9 @@ export function* readVexaDigests(
       if (typeof row['date'] !== 'string' || typeof row['id'] !== 'string')
         continue
       const html = readVexaMessageHtml(row['id'])
-      if (html === '') continue
       yield {
         date: row['date'].slice(0, 10),
-        body: digestHtmlToMarkdown(html),
+        body: html === '' ? null : digestHtmlToMarkdown(html),
       }
     }
   } finally {

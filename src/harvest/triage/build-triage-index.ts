@@ -1,25 +1,33 @@
 import { countBucket } from './count-bucket.ts'
-import type { TriagedArticle } from './triaged-article.ts'
+import type { TriageIndexInput } from './triage-index-input.ts'
 import { triagedTopics } from './triaged-topics.ts'
 
 /** The README a triage run drops beside its topic files: what was harvested,
  * how much deduplication removed, and where to click next. The link count is
  * passed in rather than derived, because deduplication happens before
  * classification and the ratio is the number worth showing. */
-export const buildTriageIndex = (
-  date: string,
-  emailCount: number,
-  linkCount: number,
-  articles: readonly TriagedArticle[],
-): string => {
+export const buildTriageIndex = ({
+  date,
+  emailCount,
+  linkCount,
+  articles,
+  carried,
+}: TriageIndexInput): string => {
+  const harvested = articles.length - carried
   const removed =
-    linkCount === 0 ? 0 : Math.round(100 - (100 * articles.length) / linkCount)
+    linkCount === 0 ? 0 : Math.round(100 - (100 * harvested) / linkCount)
   const lines = [
     `# Newsletter triage - ${date}`,
     '',
-    `${String(articles.length)} unique articles from ${String(emailCount)} digest emails ` +
+    `${String(harvested)} unique articles from ${String(emailCount)} digest emails ` +
       `(${String(linkCount)} article links extracted, ${String(removed)}% removed by deduplication).`,
     '',
+    ...(carried === 0
+      ? []
+      : [
+          `${String(carried)} more were already on the list of an earlier run.`,
+          '',
+        ]),
     '| Bucket | Count |',
     '| --- | --- |',
     `| Ingest | ${String(countBucket(articles, 'ingest'))} |`,

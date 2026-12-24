@@ -40,6 +40,7 @@ export const promote = async (
   )
   process.stdout.write(formatSkippedArticles(ticked.length - fresh.length))
   if (fresh.length === 0) {
+    await recordPromoteOutcome(directory, ticked, [], new Date().toISOString())
     process.stdout.write('every ticked article is already in the clip store\n')
     return EXIT_CODE.success
   }
@@ -51,14 +52,16 @@ export const promote = async (
     clipsRepository,
     now: new Date(),
   })
+  // Every ticked article, not only the fresh ones: one that reached the store
+  // some other way is no longer outstanding.
   const outstanding = await recordPromoteOutcome(
     directory,
-    fresh,
+    ticked,
     failures,
     new Date().toISOString(),
   )
   process.stdout.write(`  clips written    ${String(written)}\n`)
-  process.stdout.write(formatPromoteFailures(outstanding))
+  process.stdout.write(formatPromoteFailures(outstanding, date))
   if (failures.length > 0) {
     process.stderr.write(
       `${String(failures.length)} of ${String(fresh.length)} articles could not be fetched\n`,

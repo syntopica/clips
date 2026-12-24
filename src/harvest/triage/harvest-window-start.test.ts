@@ -8,6 +8,8 @@ import { NEWSLETTER_SWEEP_MARKER } from './newsletter-sweep-marker.ts'
 
 /** The most recent run that read newsletters in every fixture. */
 const LAST_SWEEP = '2026-07-30'
+/** `SWEEP_OVERLAP_DAYS` before it, for mail that reached the store late. */
+const WINDOW_START = '2026-07-28'
 /** The date of the run being started. */
 const RUN_DATE = '2026-08-08'
 
@@ -30,7 +32,7 @@ describe('harvestWindowStart', () => {
       [LAST_SWEEP, true],
     ])
 
-    expect(harvestWindowStart(brain, RUN_DATE)).toBe(LAST_SWEEP)
+    expect(harvestWindowStart(brain, RUN_DATE)).toBe(WINDOW_START)
   })
 
   it('ignores a run that wrote triage without reading newsletters', () => {
@@ -42,7 +44,7 @@ describe('harvestWindowStart', () => {
       ['2026-08-06', false],
     ])
 
-    expect(harvestWindowStart(brain, RUN_DATE)).toBe(LAST_SWEEP)
+    expect(harvestWindowStart(brain, RUN_DATE)).toBe(WINDOW_START)
   })
 
   it('ignores a run dated on or after the one being started', () => {
@@ -51,7 +53,7 @@ describe('harvestWindowStart', () => {
       ['2026-09-01', true],
     ])
 
-    expect(harvestWindowStart(brain, RUN_DATE)).toBe(LAST_SWEEP)
+    expect(harvestWindowStart(brain, RUN_DATE)).toBe(WINDOW_START)
   })
 
   it('falls back to the bounded floor when nothing has swept yet', () => {

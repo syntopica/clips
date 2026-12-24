@@ -24,6 +24,16 @@ describe('mergeHarvestedArticles', () => {
     expect(merged[0]?.count).toBe(2)
   })
 
+  it('joins two addresses of one post', () => {
+    const merged = mergeHarvestedArticles(
+      [article({ url: 'https://blog.example.com/post-0123456789ab' })],
+      [article({ url: 'https://medium.com/@a/post-0123456789ab' })],
+    )
+
+    expect(merged).toHaveLength(1)
+    expect(merged[0]?.count).toBe(2)
+  })
+
   it('keeps the fuller title, since digest titles are truncated to the email width', () => {
     const merged = mergeHarvestedArticles(
       [article({ title: 'Every AI agent has a memory problem. Ask it a…' })],

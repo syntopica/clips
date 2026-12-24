@@ -1,5 +1,5 @@
-import { articleDedupKey } from '../newsletter/article-dedup-key.ts'
-import { normalizeArticleUrl } from '../newsletter/normalize-article-url.ts'
+import { articleKey } from '../newsletter/article-key.ts'
+import { isKnownArticle } from '../newsletter/is-known-article.ts'
 import type { TickedArticle } from './ticked-article.ts'
 
 /** The ticked articles that are not in the clip store yet, in tick order.
@@ -18,9 +18,8 @@ export const selectFreshArticles = (
   const seen = new Set(clippedKeys)
   const fresh: TickedArticle[] = []
   for (const article of ticked) {
-    const key = articleDedupKey(normalizeArticleUrl(article.url))
-    if (seen.has(key)) continue
-    seen.add(key)
+    if (isKnownArticle(article.url, seen)) continue
+    seen.add(articleKey(article.url))
     fresh.push(article)
   }
   return fresh
