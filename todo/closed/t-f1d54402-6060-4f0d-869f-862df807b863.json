@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-f1d54402-6060-4f0d-869f-862df807b863",
   "title": "The review gate does not recognise its own model when the page was written through the worker",
-  "state": "pending",
+  "state": "done",
   "category": "security",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found by code review on 2026-12-24.",
     "src/worker-synthesis/worker-author-model.ts:11-14 records the author as worker:<provider>/<model>. src/review/author-aware-reviewer.ts:22 and src/review/agy-reviewer.ts:35 compare that text with the bare model name, so they never match.",
@@ -18,5 +22,10 @@
   ],
   "done_when": [
     "Tests: an author recorded as worker:agy/<primary model> is sent to the second reviewer, and worker:unreported escalates."
+  ],
+  "closed": "2026-12-24",
+  "result": "The review gate does not recognise its own model when the page was written through the worker",
+  "evidence": [
+    "authorModelName reads worker:agy/<model>; author-aware-reviewer.test.ts sends worker:agy/<primary> to the second reviewer and agy-reviewer.test.ts escalates worker:unreported."
   ]
 }

@@ -1,6 +1,6 @@
 import type { HarvestedArticle } from '../newsletter/harvested-article.ts'
+import { batchVerdicts } from './batch-verdicts.ts'
 import { buildIndexedTriageBatches } from './build-indexed-triage-batches.ts'
-import { parseTriageVerdicts } from './parse-triage-verdicts.ts'
 import type { TriageRunner } from './triage-runner.ts'
 import type { TriageVerdict } from './triage-verdict.ts'
 
@@ -14,10 +14,9 @@ import type { TriageVerdict } from './triage-verdict.ts'
  * is the whole point: the expensive quota is spent on the uncertain tail rather
  * than on 1400 titles a cheap model already settled.
  *
- * A verdict for an index that was not in the uncertain set is dropped rather
- * than applied. It is the shape a hallucinated or injected id takes, and
- * accepting it would let the refiner overwrite a verdict nobody asked it to
- * revisit. */
+ * A verdict for an index the refiner's own batch did not carry is dropped
+ * rather than applied: accepting it would let the refiner overwrite a verdict
+ * nobody asked it to revisit, or one an earlier refiner batch just gave. */
 export const refineTriageVerdicts = async (
   articles: readonly HarvestedArticle[],
   verdicts: Map<number, TriageVerdict>,
@@ -32,12 +31,10 @@ export const refineTriageVerdicts = async (
   process.stderr.write(
     `refining ${String(uncertain.length)} of ${String(articles.length)} verdicts\n`,
   )
-  const eligible = new Set(uncertain.map((entry) => entry.index))
   const refined = new Map(verdicts)
   for (const batch of buildIndexedTriageBatches(uncertain)) {
-    for (const [id, verdict] of parseTriageVerdicts(await refiner.run(batch))) {
-      if (eligible.has(id)) refined.set(id, verdict)
-    }
+    for (const [id, verdict] of await batchVerdicts(refiner, batch))
+      refined.set(id, verdict)
   }
   return refined
 }

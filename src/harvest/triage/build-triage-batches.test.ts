@@ -6,7 +6,7 @@ import { TRIAGE_BATCH_SIZE } from './triage-batch-size.ts'
 describe('buildTriageBatches', () => {
   it('drops the trailing hex id from the slug words', () => {
     const [batch] = buildTriageBatches(harvestedArticles(1))
-    expect(batch).toBe('0\tTitle 0\tpost')
+    expect(batch?.text).toBe('0\tTitle 0\tpost')
   })
 
   it('splits at the batch size', () => {
@@ -22,9 +22,13 @@ describe('buildTriageBatches', () => {
     const [, second] = buildTriageBatches(
       harvestedArticles(TRIAGE_BATCH_SIZE + 2),
     )
-    expect(second?.split('\n')[0]).toBe(
+    expect(second?.text.split('\n')[0]).toBe(
       `${String(TRIAGE_BATCH_SIZE)}\tTitle ${String(TRIAGE_BATCH_SIZE)}\tpost`,
     )
+    expect([...(second?.ids ?? [])]).toEqual([
+      TRIAGE_BATCH_SIZE,
+      TRIAGE_BATCH_SIZE + 1,
+    ])
   })
 
   it('keeps a title with a tab or newline on one line', () => {
@@ -37,7 +41,7 @@ describe('buildTriageBatches', () => {
         count: 1,
       },
     ])
-    expect(batch).toBe('0\tBroken title second line\tpost')
+    expect(batch?.text).toBe('0\tBroken title second line\tpost')
   })
 
   it('carries the url slug so a boilerplate title still has a topic', () => {
@@ -50,7 +54,7 @@ describe('buildTriageBatches', () => {
         count: 1,
       },
     ])
-    expect(batch).toBe(
+    expect(batch?.text).toBe(
       '0\tMember only\tthe 7 ollama commands that separate hobbyists',
     )
   })

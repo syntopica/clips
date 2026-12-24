@@ -106,6 +106,29 @@ describe('classifyArticles', () => {
     expect(result[0]?.bucket).toBe('review')
   })
 
+  it('keeps the first batch when the second numbers its answer from 0', async () => {
+    const result = await classifyArticles(
+      harvestedArticles(TRIAGE_BATCH_SIZE + 1),
+      runner([verdicts([0, 1], 'rejected'), verdicts([0])]),
+      null,
+    )
+
+    expect(result[0]?.bucket).toBe('rejected')
+    expect(result[1]?.bucket).toBe('rejected')
+    expect(result[TRIAGE_BATCH_SIZE]?.bucket).toBe('review')
+  })
+
+  it('keeps a refined verdict when the next refiner batch starts from 0', async () => {
+    const result = await classifyArticles(
+      harvestedArticles(TRIAGE_BATCH_SIZE + 1),
+      runner([null, null]),
+      runner([verdicts([0], 'rejected'), verdicts([0])]),
+    )
+
+    expect(result[0]?.bucket).toBe('rejected')
+    expect(result[TRIAGE_BATCH_SIZE]?.bucket).toBe('review')
+  })
+
   it('refines only the verdicts the bulk pass left in review', async () => {
     const refined: string[] = []
     const result = await classifyArticles(

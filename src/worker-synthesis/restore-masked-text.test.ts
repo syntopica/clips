@@ -38,6 +38,36 @@ describe('restoreMaskedText', () => {
     ).toBe('Lee calls it Claude Code in 2026, a guide')
   })
 
+  it('prefers the exact sentence in the clip over a common phrase on the page', () => {
+    expect(
+      restoreMaskedText(
+        'The second tool was released in [REDACTED] with a new licence.',
+        'The first tool was released in 2024 by a lab.',
+        'The second tool was released in 2026 with a new licence.',
+      ),
+    ).toBe('The second tool was released in 2026 with a new licence.')
+  })
+
+  it('refuses when page and clip match equally well with different years', () => {
+    expect(
+      restoreMaskedText(
+        'The second tool was released in [REDACTED] with a new licence.',
+        'The second tool was released in 2024 with a new licence.',
+        'The second tool was released in 2026 with a new licence.',
+      ),
+    ).toBeNull()
+  })
+
+  it('refuses a one-sided match when another text matches the other side', () => {
+    expect(
+      restoreMaskedText(
+        'the editor was released in [REDACTED] under an open licence',
+        'the plugin was released in 2024 by a lab',
+        'version two came out in 2026 under an open licence',
+      ),
+    ).toBeNull()
+  })
+
   it('never restores a code or a key from the clip', () => {
     const clip = 'Your verification code is 483920 today, thanks'
     expect(

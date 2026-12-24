@@ -1,5 +1,6 @@
 import type { HarvestedArticle } from '../newsletter/harvested-article.ts'
 import { buildIndexedTriageBatches } from './build-indexed-triage-batches.ts'
+import type { TriageBatch } from './triage-batch.ts'
 
 /** Slice the whole harvest into TSV batches, each line
  * `<index><TAB><title><TAB><slug words>`. Every article's index is its position
@@ -8,7 +9,7 @@ import { buildIndexedTriageBatches } from './build-indexed-triage-batches.ts'
  * refinement pass reuses over a subset. */
 export const buildTriageBatches = (
   articles: readonly HarvestedArticle[],
-): string[] =>
+): TriageBatch[] =>
   buildIndexedTriageBatches(
     articles.map((article, index) => ({ index, article })),
   )

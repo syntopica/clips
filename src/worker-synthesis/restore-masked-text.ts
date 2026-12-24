@@ -1,6 +1,5 @@
 import { collapseWhitespace } from './collapse-whitespace.ts'
-import { maskedWord } from './masked-word.ts'
-import { maskedYear } from './masked-year.ts'
+import { maskedValue } from './masked-value.ts'
 import { REDACTION_MARK } from './redaction-mark.ts'
 
 /** A returned page with the transport's redaction marks turned back into the
@@ -24,14 +23,10 @@ export const restoreMaskedText = (
   const clip = collapseWhitespace(clipText)
   let text = first
   for (const after of rest) {
-    const context = [
+    const value = maskedValue(page, clip, [
       collapseWhitespace(text),
       collapseWhitespace(after),
-    ] as const
-    const value =
-      maskedWord(page, ...context) ??
-      maskedYear(page, ...context) ??
-      maskedYear(clip, ...context)
+    ])
     if (value === null) return null
     text += value + after
   }

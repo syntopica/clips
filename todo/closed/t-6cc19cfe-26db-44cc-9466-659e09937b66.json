@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-6cc19cfe-26db-44cc-9466-659e09937b66",
   "title": "The worker can put the wrong year into a wiki page",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found by code review on 2026-12-24.",
     "The worker transport masks years in the text it returns, and src/worker-synthesis/restore-masked-text.ts:31-34 fills them back in. It tries the committed page with every context window before it looks at the clip.",
@@ -20,5 +24,10 @@
   ],
   "done_when": [
     "A test with this page and clip restores 2026, and a test where page and clip match equally well with different years refuses the page."
+  ],
+  "closed": "2026-12-24",
+  "result": "The worker can put the wrong year into a wiki page",
+  "evidence": [
+    "restoreMaskedText asks page and clip together at each context length, longest first; restore-masked-text.test.ts restores 2026 for the page and clip in this task, and refuses when both match equally well with different years or when a one-sided match is contradicted. vitest, tsc and eslint pass."
   ]
 }

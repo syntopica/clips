@@ -1,6 +1,6 @@
 import type { HarvestedArticle } from '../newsletter/harvested-article.ts'
+import { batchVerdicts } from './batch-verdicts.ts'
 import { buildTriageBatches } from './build-triage-batches.ts'
-import { parseTriageVerdicts } from './parse-triage-verdicts.ts'
 import { refineTriageVerdicts } from './refine-triage-verdicts.ts'
 import type { TriageRunner } from './triage-runner.ts'
 import type { TriageVerdict } from './triage-verdict.ts'
@@ -13,10 +13,9 @@ import { UNCLASSIFIED_VERDICT } from './unclassified-verdict.ts'
  *
  * Batches run sequentially rather than in parallel: this is the cheap stage by
  * design and nothing is waiting on it, whereas six concurrent model processes
- * would compete for the quota the ingest pipeline needs. An id outside the
- * article range is dropped rather than trusted - it is the shape a hallucinated
- * or injected verdict takes, and the article it would have overwritten falls
- * through to `review` instead.
+ * would compete for the quota the ingest pipeline needs. A verdict for an
+ * article its batch did not carry is dropped rather than trusted; an article
+ * left without one falls through to `review` instead.
  * SPEC: docs/superpowers/specs/2026-07-29-newsletter-harvest-design.md */
 export const classifyArticles = async (
   articles: readonly HarvestedArticle[],
@@ -25,9 +24,8 @@ export const classifyArticles = async (
 ): Promise<TriagedArticle[]> => {
   const verdicts = new Map<number, TriageVerdict>()
   for (const batch of buildTriageBatches(articles)) {
-    for (const [id, verdict] of parseTriageVerdicts(await runner.run(batch))) {
-      if (id >= 0 && id < articles.length) verdicts.set(id, verdict)
-    }
+    for (const [id, verdict] of await batchVerdicts(runner, batch))
+      verdicts.set(id, verdict)
   }
   const settled =
     refiner === null

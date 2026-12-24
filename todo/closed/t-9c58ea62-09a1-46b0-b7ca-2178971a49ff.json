@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-9c58ea62-09a1-46b0-b7ca-2178971a49ff",
   "title": "Clip states are sent to the capture service even when mirroring is turned off",
-  "state": "pending",
+  "state": "done",
   "category": "security",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found by code review on 2026-12-24.",
     "The schema has `capture.mirror`, false by default. src/capture/mirroring-is-enabled.ts:15-20 never reads it: it looks only at the CAPTURE_MIRROR variable and treats a missing value as on.",
@@ -17,5 +21,10 @@
   ],
   "done_when": [
     "Tests show that no request is made with `mirror: false` or without the key, and that one is made with `mirror: true`."
+  ],
+  "closed": "2026-12-24",
+  "result": "Clip states are sent to the capture service even when mirroring is turned off",
+  "evidence": [
+    "mirroringIsEnabled returns capture.mirror from the loaded configuration; mirror-clip-state.test.ts shows no request with mirror false or without the key and one with mirror true. Instances that rely on mirroring must set mirror: true."
   ]
 }

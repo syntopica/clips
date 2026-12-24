@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-3d91dcf7-4571-4475-85dd-f5f6fc7cf063",
   "title": "A triage answer can overwrite the verdict of an article from another batch",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found by code review on 2026-12-24 and confirmed with a small script.",
     "src/harvest/triage/classify-articles.ts:29 accepts any id between 0 and the size of the whole harvest, not only the ids of the batch it just sent. When the model numbers its second batch from 0, those verdicts replace the ones of the first batch and the second batch stays unclassified. The script gave exactly that: the first articles took the second batch's bucket and reason.",
@@ -18,5 +22,10 @@
   ],
   "done_when": [
     "Tests for both files feed a second batch numbered from 0 and the first batch's verdicts do not change."
+  ],
+  "closed": "2026-12-24",
+  "result": "A triage answer can overwrite the verdict of an article from another batch",
+  "evidence": [
+    "classifyArticles and refineTriageVerdicts check each answer against the ids of its own batch; classify-articles.test.ts feeds both a second batch numbered from 0 and the first batch's verdicts stay. vitest, tsc and eslint pass."
   ]
 }

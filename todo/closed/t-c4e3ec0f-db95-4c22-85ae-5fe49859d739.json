@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-c4e3ec0f-db95-4c22-85ae-5fe49859d739",
   "title": "The fallback grader lets Codex grade pages Codex wrote",
-  "state": "pending",
+  "state": "done",
   "category": "security",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found by code review on 2026-12-24.",
     "src/grade/grade-with-fallback.ts:36 starts Codex without looking at `author`; the author is only used on line 38, after Codex has run out of credits. src/grade/select-grade-runner.ts:53 returns this runner before the check that refuses the tiers that wrote the batch.",
@@ -17,5 +21,10 @@
   ],
   "done_when": [
     "Tests with a Codex author and with an unrecognised author show that runCodexGrade is not called."
+  ],
+  "closed": "2026-12-24",
+  "result": "The fallback grader lets Codex grade pages Codex wrote",
+  "evidence": [
+    "gradeWithFallback skips codex when modelsThatWroteBatch includes it; grade-with-fallback.test.ts shows runCodexGrade is not called for a codex author or an unrecognised one. The manual transport no longer throws as unknown."
   ]
 }
