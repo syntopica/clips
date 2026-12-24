@@ -1,0 +1,22 @@
+{
+  "tadu": 2,
+  "id": "t-0017b4ce-175b-429e-a6f9-ed63febcd226",
+  "title": "Shell and Python tools read the configuration file directly and miss defaults and local settings",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24.",
+    "tools/daily/daily.sh:72 loads syntopica.config.json with a line of Python and reads `clips.archive` from it. That key is optional with a default. When an instance leaves it out, the line fails with KeyError, the script goes on with an empty path (it runs without `set -e`), commits no captures and reports 0 pending clips.",
+    "A value set in syntopica.local.json is ignored, so the job then works on another directory than the engine does.",
+    "tools/chatgpt/run.sh:31 and tools/chatgpt/keeper.sh:29 read `brain.sources` in the same way, and tools/bootstrap/brain_engine_on_path.py:36 reads the engine path; those three at least stop or explain why.",
+    "Next step: get the resolved paths from the configuration reader the engine already has, for example a small command that prints them, and use it in every script."
+  ],
+  "done_when": [
+    "The daily job works with `clips.archive` left out and with it set only in syntopica.local.json."
+  ]
+}

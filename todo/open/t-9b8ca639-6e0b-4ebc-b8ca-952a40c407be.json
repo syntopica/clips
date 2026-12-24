@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-9b8ca639-6e0b-4ebc-b8ca-952a40c407be",
+  "title": "The same article captured twice is saved twice when both are drained together",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24.",
+    "src/commands/drain.ts builds the set of saved articles once, and src/commands/drain-captures.ts:19-25 passes that same set for every capture without adding the ones it has just written.",
+    "Sharing one article twice before a drain therefore creates two pending clips and two synthesis runs. In a later drain the second capture would have been recognised. This was found by reading; whether the capture service already removes duplicates was not checked.",
+    "Next step: add the key of each saved article to the set inside the loop."
+  ],
+  "done_when": [
+    "A test drains two captures of one article and gets one clip and one `already clipped`."
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "tadu": 2,
+  "id": "t-f9dda13c-7586-4acd-b252-1f49d0b1ccce",
+  "title": "After ingest recovers a published branch, the next run refuses to start",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24.",
+    "src/commands/recover-ingest-branches.ts:35-47 pushes an approved branch to origin/main but never moves the local main forward. The normal path does that in src/publish/publish-committed-clip.ts:29-30.",
+    "A probe showed the result: recovery reports `publication resumed`, and the next src/preflight/preflight-repository.ts check answers `main differs from origin/main; pull or push first`. Unless another clip is published in the same run, every later unattended run stops there until someone pulls by hand.",
+    "In the same run the recovered clip is reported as stopped, because its ledger is not in the local checkout yet.",
+    "Next step: after a successful recovery push, fetch and fast-forward as publishCommittedClip does. The existing recovery test checks only the origin."
+  ],
+  "done_when": [
+    "A test runs the recovery and then the preflight, and the preflight passes."
+  ]
+}

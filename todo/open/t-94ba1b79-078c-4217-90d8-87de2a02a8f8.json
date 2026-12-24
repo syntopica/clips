@@ -1,0 +1,22 @@
+{
+  "tadu": 2,
+  "id": "t-94ba1b79-078c-4217-90d8-87de2a02a8f8",
+  "title": "A worker job that is still waiting sends its clip to needs-claude",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24.",
+    "src/worker/await-worker-result.ts:48-56 returns null when the job is parked behind a quota limit or still queued after 45 minutes, and its message says a rerun collects it. src/worker-synthesis/worker-synthesis-port-on-queue.ts:65-71 turns that into a failure with neither `interrupted` nor `exhausted`, so src/worker-synthesis/writing-failure-result.ts:18 and src/worker-synthesis/selection-refusal-result.ts:18 escalate the clip.",
+    "The clip is moved out of pending and pushed, so no rerun collects the job. While the limit lasts, every clip in the queue can be moved this way, one after another. A probe with a fake coordinator confirmed the result of the port.",
+    "After a manual requeue on another day the writing prompt has a new date (src/worker-synthesis/worker-synthesizer.ts), so its key changes and the work is paid for again.",
+    "Next step: read the job state when there is no result. Return `interrupted` for a job that has not ended, and `exhausted` for a parked one so the run stops."
+  ],
+  "done_when": [
+    "Tests with a queued job and with a parked job show that the clip stays pending, and that a parked job stops the run."
+  ]
+}

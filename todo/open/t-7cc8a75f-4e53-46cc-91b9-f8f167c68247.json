@@ -1,0 +1,22 @@
+{
+  "tadu": 2,
+  "id": "t-7cc8a75f-4e53-46cc-91b9-f8f167c68247",
+  "title": "Clips pull empties the inbox of clips that never reached the archive's origin",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24.",
+    "src/inbox/collect-inbox.ts:19-22 counts a clip as already archived when a directory with its name exists in the archive checkout (src/inbox/archived-clip-names.ts), whether or not it was ever committed or pushed. src/inbox/collect-inbox.ts:30-37 then removes the clip from the inbox and pushes that removal.",
+    "Two throwaway repositories proved it. In the first, a hook refused the archive commit, so the clips were only staged; the next `clips pull` printed `0 collected, 2 already archived; inbox empty`, exited 0 and pushed the deletion while the archive's origin had neither clip. In the second, a copy had stopped part-way and left only a truncated index.md; the next pull also emptied the inbox and exited 0.",
+    "The full text is then only in the inbox repository's git history, and nothing tells the user to look there. src/preflight/preflight-pending-clips.ts:19-26 does not flag clips that are staged but not committed.",
+    "Next step: treat a clip as archived only when its files are in the archive's origin/main and match the inbox copy. Copy any other clip again, or stop and name it."
+  ],
+  "done_when": [
+    "A test in which the first archive commit fails, and one with a partly copied clip, show that the inbox keeps the clips until the archive's origin has them."
+  ]
+}

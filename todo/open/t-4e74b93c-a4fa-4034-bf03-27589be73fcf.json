@@ -1,0 +1,22 @@
+{
+  "tadu": 2,
+  "id": "t-4e74b93c-a4fa-4034-bf03-27589be73fcf",
+  "title": "A clip refused four times by review stops every later worker ingest run",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24.",
+    "src/worker/submit-worker-job.ts:18-31 has four keys for the same content and throws `worker job retries exhausted for this content` when they are used up. src/commands/ingest-clips.ts has no catch around one clip, so the error ends the whole run.",
+    "The selection prompt (src/worker-synthesis/worker-selection-prompt.ts) contains only the clip, the index and the directories, so it is identical on every run until the index changes. A clip refused by the automatic reviewer stays pending and uses one key per run. The fifth run stops there, one short of the limit in src/rejections/max-rejections.ts that would have parked it, and the clips behind it are never processed.",
+    "src/synthesis/retry-empty-synthesis.ts and src/synthesis/retry-removed-sections.ts run the selection again, so a run that needs them uses two keys. An answer discarded for exceeding the local window also uses one each run. A probe with a fake coordinator confirmed that the fifth submission throws.",
+    "Next step: catch the error for the single clip and go on with the next one, and include the number of recorded rejections in the key of a repeated synthesis."
+  ],
+  "done_when": [
+    "A test with four used keys shows that the clip is reported and the next clip is still processed, and that a fifth attempt after a rejection gets a new key."
+  ]
+}

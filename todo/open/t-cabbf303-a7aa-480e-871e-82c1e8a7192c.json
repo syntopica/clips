@@ -1,0 +1,22 @@
+{
+  "tadu": 2,
+  "id": "t-cabbf303-a7aa-480e-871e-82c1e8a7192c",
+  "title": "Quota messages from agy are missed when it exits normally, so the fallback does not start",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24.",
+    "src/agy/run-agy-synthesis.ts:79-87 returns an empty stderrTail whenever there is a last message, and src/harvest/triage/unwrap-agy-response.ts returns the `response` text even when the envelope says `status: error`. src/grade/run-agy-grade.ts:105-109 does the same for grading.",
+    "When agy reports its spent quota inside the envelope and exits 0, src/agy/synthesize-with-fallback.ts:29 sees no quota message and does not try the second model. The clip is escalated with the quota text as its reason.",
+    "A probe with a fake agy command confirmed this. The shape of the envelope comes from the fixture in src/grade/agy-failure-tail.test.ts:27, not from a live run.",
+    "Next step: treat `status: error` as a failed run and put its text in stderrTail."
+  ],
+  "done_when": [
+    "Tests with an error envelope and exit code 0 show that synthesis and grading both move to the fallback."
+  ]
+}

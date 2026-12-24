@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-8091517a-58df-4ab4-ac82-5032ac0bef09",
+  "title": "An article title can make triage believe that Codex is out of credits",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24.",
+    "src/harvest/triage/run-codex-triage-batch.ts:75 looks for the credit pattern in the output even when the answer is valid, and src/harvest/triage/run-triage-with-fallback.ts:23 and src/harvest/triage/run-refine-with-fallback.ts:15 act on it.",
+    "A harvested article whose title repeats that wording, for example one about running out of credits, can discard a good answer and move the rest of the run to the other model. The titles come from outside. Found by reading.",
+    "Next step: check the pattern only when there is no valid answer, and only against the error output."
+  ],
+  "done_when": [
+    "A test with a valid answer that contains the credit wording keeps the answer and stays on Codex."
+  ]
+}

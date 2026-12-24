@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-123dd762-8b81-40c4-ad28-678126cb8a80",
+  "title": "The configured browser is checked by doctor but not used to render pages",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24.",
+    "src/capture/headless-browser-path.ts:16-23 uses the CLIPS_HEADLESS_BROWSER variable or one fixed macOS path, and ignores `browser.executable`. That key is read only in src/doctor/doctor-executables.ts:23.",
+    "On a machine whose browser is somewhere else, doctor reports the configured browser as found, while captures that need rendering fail or use a different browser. Checked by reading.",
+    "Next step: use the configured executable after the variable, and keep the fixed path for when it is null."
+  ],
+  "done_when": [
+    "A test with `browser.executable` set shows that this path is the one started."
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "tadu": 2,
+  "id": "t-8114e820-f0ba-43cb-850e-29da623e28b3",
+  "title": "A review job that did not finish parks the clip as if a reviewer had escalated it",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24.",
+    "src/review/worker-reviewer.ts:40-41 returns `claude` for every failure and drops the `interrupted` and `exhausted` marks that the port sets.",
+    "When the review loses its executor, is still waiting, or its answer is discarded for size, the clip goes to needs-claude as AUTO_REVIEWER_ESCALATED and the finished draft is not published. Synthesis leaves the clip pending in the same situations. Checked by reading.",
+    "Not publishing is right. What is wrong is that a temporary failure of the queue needs a person to requeue the clip.",
+    "Next step: give the reviewer an outcome that leaves the clip pending without recording a rejection, and use it for those two marks."
+  ],
+  "done_when": [
+    "Tests with a lost executor and with an exhausted ladder during review show that the clip stays pending and no rejection is recorded."
+  ]
+}

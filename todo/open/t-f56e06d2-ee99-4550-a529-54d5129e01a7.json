@@ -1,0 +1,22 @@
+{
+  "tadu": 2,
+  "id": "t-f56e06d2-ee99-4550-a529-54d5129e01a7",
+  "title": "Two processes can both take over the same stale lock",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24.",
+    "src/lock/acquire-lock.ts:35-46 reads the owner, decides that the lock is stale and then removes the directory without checking that it is still the one it read. A second process that made the same decision can remove the lock the first one has just created.",
+    "A probe started two processes against one stale lock: in 5 of 25 rounds both ended up holding it. Two runs could then write and push to the same repositories.",
+    "By reading: src/lock/process-start-time.ts:18-20 treats any `ps` failure as `the process does not exist`, so a live lock can be taken over when `ps` cannot be started.",
+    "Next step: rename the stale directory to a unique name before removing it, and let only the process whose rename succeeded continue. Treat only exit code 1 from `ps` as a dead process."
+  ],
+  "done_when": [
+    "A test with several processes on one stale lock shows that exactly one takes it, and a failing `ps` leaves the lock in place."
+  ]
+}

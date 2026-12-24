@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-9c58ea62-09a1-46b0-b7ca-2178971a49ff",
+  "title": "Clip states are sent to the capture service even when mirroring is turned off",
+  "state": "pending",
+  "category": "security",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24.",
+    "The schema has `capture.mirror`, false by default. src/capture/mirroring-is-enabled.ts:15-20 never reads it: it looks only at the CAPTURE_MIRROR variable and treats a missing value as on.",
+    "config.captureMirror is used only in src/doctor/doctor-credentials.ts:8. An instance that sets a capture origin and leaves `mirror: false` therefore sends the state of its clips to that service on each move, although its configuration says it is off. Checked by reading.",
+    "Next step: read the value from the loaded configuration, which already applies CAPTURE_MIRROR on top in src/config/override-capture-mirror.ts. Set `mirror: true` in instances that depend on mirroring before releasing the change, or their updates stop without a message."
+  ],
+  "done_when": [
+    "Tests show that no request is made with `mirror: false` or without the key, and that one is made with `mirror: true`."
+  ]
+}

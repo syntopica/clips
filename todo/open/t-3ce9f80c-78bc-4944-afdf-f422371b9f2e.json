@@ -1,0 +1,22 @@
+{
+  "tadu": 2,
+  "id": "t-3ce9f80c-78bc-4944-afdf-f422371b9f2e",
+  "title": "The documentation says read-only passes never get tools, but grading large pages does",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24.",
+    "README.md, under Untrusted text, says no read-only pass is given permission to run tools. src/grade/run-agy-grade.ts:76-83 uses src/grade/agy-file-grade-args.ts when the evidence is over the size limit, and those arguments include `--dangerously-skip-permissions`.",
+    "The code comment records this as an accepted risk, including that text inside a clip could make the model read and send other files. A reader of the README is told the opposite. CLAUDE.md states the same rule for contributors.",
+    "src/sandbox/read-boundary-decision.ts:22 also still says codex runs under `workspace-write`, while src/codex/codex-exec-arguments.ts:18 passes `danger-full-access`.",
+    "Next step: describe the exception in the README and correct the comment, or make large grades refuse unless the instance turns them on."
+  ],
+  "done_when": [
+    "The README, the comment and the arguments that are really used agree."
+  ]
+}

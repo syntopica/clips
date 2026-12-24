@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-8e71d413-8578-43c8-ad90-7d1465f8fea1",
+  "title": "One failed request to the worker ends the whole ingest run",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24.",
+    "src/worker/worker-request.ts throws on a timeout or a refused request, and the loop in src/worker/await-worker-result.ts, which can poll every 10 seconds for 45 minutes, does not try again. Nothing in src/commands/ingest-clips.ts catches it.",
+    "A restart of the coordinator, or one slow answer, therefore stops an unattended run, and the remaining clips wait for the next one. The job itself is not lost. The comment on src/worker-synthesis/worker-synthesizer.ts says every failure is returned as a result. Checked by reading.",
+    "Next step: retry network errors and 5xx answers inside the polling loop until its deadline, and return the clip as interrupted after that."
+  ],
+  "done_when": [
+    "A test in which one status request fails shows that the run collects the result on the next poll."
+  ]
+}

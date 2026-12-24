@@ -1,0 +1,22 @@
+{
+  "tadu": 2,
+  "id": "t-e103da93-423a-42d1-a256-5f21bbd2e61e",
+  "title": "Worker synthesis sends pages from the sensitive directories to the model",
+  "state": "pending",
+  "category": "security",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24.",
+    "src/grade/sensitive-page-directories.ts lists the page directories that may never be transmitted, and only grading and review use the list. src/worker-synthesis/read-shown-pages.ts:24-31 checks only that a page is inside a configured directory, so a page under one of those directories goes whole into the writing prompt.",
+    "The selection model chooses the page, and text inside a captured article can influence that choice. The review gate refuses the diff of such a page, but by then the page has already been sent. A correction run uses the same function.",
+    "docs/boundary-decision.md says never to hand a private page to a transport, and that the engine refuses these directories ahead of every other check. docs/worker-synthesis-contract.md says the prompt carries the wiki's index and pages, and leaves the choice of executor to the privacy class of the queue. The two documents need one answer. Checked by reading.",
+    "Next step: drop pages in the sensitive directories in readShownPages and escalate the clip when none is left. Decide as well whether the index lines and page names of those directories may be sent."
+  ],
+  "done_when": [
+    "A test in which the selection names a page in a sensitive directory shows that no prompt contains its text."
+  ]
+}

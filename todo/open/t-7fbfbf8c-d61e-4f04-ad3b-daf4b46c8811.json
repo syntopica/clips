@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-7fbfbf8c-d61e-4f04-ad3b-daf4b46c8811",
+  "title": "When a model runs out of quota, a manual ingest parks every remaining clip",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24.",
+    "src/commands/ingest-clips.ts:60 stops the run when a synthesis is marked `exhausted`, but only the worker path sets that mark. src/codex/codex-synthesizer.ts:24-33, src/agy/agy-synthesizer.ts:60-76 and src/cursor/cursor-synthesizer.ts:59-69 report a quota or credit refusal as an ordinary escalation.",
+    "Each clip left in the queue is then tried, refused and moved to needs-claude with a commit and a push. Every one has to be requeued by hand. The daily script stops after five failures in a row; a manual `clips ingest` has no limit.",
+    "Next step: return `exhausted: true` when the transport's error matches the quota patterns the engine already has."
+  ],
+  "done_when": [
+    "A test with a quota refusal shows that the run stops and the remaining clips stay pending, for all three transports."
+  ]
+}

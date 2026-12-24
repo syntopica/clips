@@ -1,0 +1,22 @@
+{
+  "tadu": 2,
+  "id": "t-fb759bdb-2989-4f8e-ad9e-af76826ca7e4",
+  "title": "Reconciling cited clips starts without the checks ingest makes, and can publish half of the move",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24.",
+    "src/commands/reconcile-cited.ts:50-69 pushes the ledgers to the wiki first and then moves the clips, but nothing runs the checks in src/commands/run-ingest-preflight-checks.ts beforehand.",
+    "Probe 1: one cited clip had never been committed to the archive, which is how `clips drain` and `clips harvest --promote` leave new clips. The ledgers were pushed, then `git mv` failed with `source directory is empty` and exit 1. Another clip's move stayed staged and uncommitted. A second run said `0 to reconcile` and exited 0, so nothing repairs it.",
+    "Probe 2: the wiki checkout was on another branch. src/reconcile/publish-cited-ledgers.ts:17-51 committed the ledgers there, the push of `main` changed nothing and succeeded, and the command reported the clips as reconciled. The archive then had the clips under processed/ while the wiki's origin had no ledger.",
+    "Next step: call runIngestPreflightChecks before the first write, and check that every candidate directory is tracked before any ledger is published."
+  ],
+  "done_when": [
+    "Tests with an uncommitted clip and with the wiki on another branch show that the command stops before it writes to either repository."
+  ]
+}

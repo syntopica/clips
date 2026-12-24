@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-050fe723-5297-4af3-ad0f-905be4b09961",
+  "title": "Small configuration gaps: a private page named in an error, and tests skipped in a worktree",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24.",
+    "The error in src/capture/read-capture-token.ts:14-16 tells the user to look in a wiki page that exists only in one instance. CLAUDE.md does not allow instance data in the engine.",
+    "tests/brain_engine_path.py looks only for sibling directories and ignores BRAIN_ENGINE_ROOT, although lefthook.yml sets that variable for the JavaScript gate because worktrees have no sibling. The Python tests that need the reader are then skipped without failing the gate.",
+    "Next step: make the message name the setting instead of a page, honour BRAIN_ENGINE_ROOT in the helper and set it for the Python gate."
+  ],
+  "done_when": [
+    "The message names no instance page, and the Python tests run from a worktree when BRAIN_ENGINE_ROOT is set."
+  ]
+}

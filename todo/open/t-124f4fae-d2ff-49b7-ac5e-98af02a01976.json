@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-124f4fae-d2ff-49b7-ac5e-98af02a01976",
+  "title": "Doctor says ingest is ready to publish when ingest would refuse to start",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24.",
+    "src/doctor/doctor-ingest-readiness.ts:15-35 only checks that HEAD and origin/main resolve. src/preflight/preflight-repository.ts also needs the checkout to be on main and equal to origin/main.",
+    "With the wiki on another branch, or one commit ahead, doctor prints `ingest: ready to publish` and the next `clips ingest` stops. The README says doctor turns to ready once both repositories are on `main` with an `origin/main` they equal. Checked by reading.",
+    "Next step: compare the branch and the two commits in doctor as well, without fetching, and name the repository that differs."
+  ],
+  "done_when": [
+    "Tests with a wrong branch and with a local commit ahead show that doctor does not report ready."
+  ]
+}

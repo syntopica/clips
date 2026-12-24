@@ -1,0 +1,23 @@
+{
+  "tadu": 2,
+  "id": "t-9230cd04-23d1-46db-beb2-80f3ec5e2d5a",
+  "title": "Several commands accept options and then ignore them, --dry-run included",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24.",
+    "src/cli/parse-options.ts:13-57 accepts every flag for every command, and src/cli/run-unlocked-write-command.ts:20-55 passes on only some of them.",
+    "`clips pull --dry-run` collects the clips and pushes both repositories (line 23; proved with throwaway repositories, both origins changed). `clips requeue --clip X --dry-run` moves the clip and pushes it (line 27, by reading).",
+    "`clips ingest --limit 1` works on the whole queue, and `clips reconcile --cited --clip X` reconciles every cited clip (both proved by probe).",
+    "`clips ingest --clip \"\"`, which is what an unset shell variable gives, matches every clip because src/commands/matches-clip-filter.ts:13 uses startsWith. A two-character prefix such as `01` matches almost every clip too.",
+    "Next step: keep a table of the flags each command supports, refuse any other flag with a clear message, and refuse an empty or very short --clip value."
+  ],
+  "done_when": [
+    "A test for each command shows that an unsupported flag is refused before anything is read or written, and that `--clip \"\"` is refused."
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-39d1ba56-c389-4e76-90da-e7707b30e5dc",
+  "title": "Codex running out of credits with exit code 0 does not start the grading fallback",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24.",
+    "src/grade/run-codex-grade.ts:46-51 drops stderr when the command succeeds. The comment at src/harvest/triage/run-codex-triage-batch.ts:66-67 records that codex can exit 0 after it runs out of credits.",
+    "In that case the page is reported as one that could not be graded, and the fallback that exists for this situation is not used. Found by reading.",
+    "Next step: keep the end of stderr when there is no usable message, as the triage runner does."
+  ],
+  "done_when": [
+    "A test with exit code 0, no message and a credit error on stderr shows that the fallback runs."
+  ]
+}

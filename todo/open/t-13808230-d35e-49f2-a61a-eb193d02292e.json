@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-13808230-d35e-49f2-a61a-eb193d02292e",
+  "title": "The daily job never commits new captures when the archive is its own repository",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24.",
+    "tools/daily/daily.sh:88-110 runs `git ls-files`, `git add`, commit and push in the data repository. README.md, under Publishing, describes the archive as a separate repository.",
+    "With that layout, git in the data repository lists nothing inside the nested archive, so the job finds no new captures and reports no problem. The clips stay uncommitted, and `clips ingest` later refuses or skips them. A probe with a nested repository returned an empty list.",
+    "Next step: find the repository of the archive directory with `git -C <archive> rev-parse --show-toplevel` and run these commands there."
+  ],
+  "done_when": [
+    "A run against an archive with its own repository commits and pushes the new clips there."
+  ]
+}
