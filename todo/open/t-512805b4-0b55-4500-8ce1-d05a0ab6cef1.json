@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-512805b4-0b55-4500-8ce1-d05a0ab6cef1",
   "title": "The audit leaves out ledgers and pages it cannot read, and says nothing",
-  "state": "pending",
+  "state": "in_progress",
   "category": "general",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found by code review on 2026-12-24.",
     "src/audit/collect-ledger-findings.ts:18-20 only looks at ledgers that parse, so a corrupt ledger produces no finding. src/audit/pages-with-text.ts, src/audit/collect-page-findings.ts and src/audit/find-unreadable-sources.ts skip a page that cannot be read, and the comment in the first one says the caller should report it, but none does. src/audit/wiki-pages.ts turns any directory error into an empty list, not only a missing directory.",

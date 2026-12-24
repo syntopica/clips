@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-55673577-af4c-4d88-889d-535b239394bf",
   "title": "Any failed push of the clip archive is treated as a moved remote, and the local commit is discarded",
-  "state": "pending",
+  "state": "in_progress",
   "category": "general",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "related": [
     "t-d737b23d-972c-44d3-a7a6-4b315b21f87f"
   ],

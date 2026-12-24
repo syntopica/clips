@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-22470cba-35b8-433d-9d80-7baffd0a1248",
   "title": "The safety documents and the help text describe older behaviour",
-  "state": "pending",
+  "state": "in_progress",
   "category": "general",
   "type": "chore",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found by code review on 2026-12-24.",
     "docs/boundary-decision.md:30 says that a human reads every diff before it is committed. `--auto-review` approves diffs without a person (src/cli/select-reviewer.ts, src/review/agy-reviewer.ts). Someone who accepts the documented risk of an unsandboxed model relies on that sentence.",

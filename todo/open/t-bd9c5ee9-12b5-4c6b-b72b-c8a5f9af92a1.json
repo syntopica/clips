@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-bd9c5ee9-12b5-4c6b-b72b-c8a5f9af92a1",
   "title": "Boilerplate slug matching by substring silently drops real articles",
-  "state": "pending",
+  "state": "in_progress",
   "category": "general",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found and verified by code review on 2026-12-24. Lines refer to commit 2f45037.",
     "Where: src/harvest/newsletter/is-boilerplate-link.ts:16.",

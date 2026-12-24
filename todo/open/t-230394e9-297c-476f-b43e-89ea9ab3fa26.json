@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-230394e9-297c-476f-b43e-89ea9ab3fa26",
   "title": "A clip that literally contains the redaction mark cannot be quoted into a page",
-  "state": "pending",
+  "state": "in_progress",
   "category": "general",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found and verified by code review on 2026-12-24. Lines refer to commit 2f45037.",
     "Where: src/worker-synthesis/masked-value.ts:23.",

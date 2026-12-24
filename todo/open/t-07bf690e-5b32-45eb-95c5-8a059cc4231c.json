@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-07bf690e-5b32-45eb-95c5-8a059cc4231c",
   "title": "Small gaps in the page checks: repeated headings, nested pages and who wrote a rejection",
-  "state": "pending",
+  "state": "in_progress",
   "category": "general",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found by code review on 2026-12-24.",
     "src/validation/removed-section-failure.ts:36-39 compares headings as a set. When a page has two sections with the same heading (for example 'Examples' under two topics), a draft can remove one and the check passes. Compare counts.",

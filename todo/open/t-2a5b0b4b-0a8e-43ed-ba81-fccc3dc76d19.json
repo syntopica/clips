@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-2a5b0b4b-0a8e-43ed-ba81-fccc3dc76d19",
   "title": "Each unfinished review re-runs synthesis and uses up one of its four retry keys",
-  "state": "pending",
+  "state": "in_progress",
   "category": "general",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found and verified by code review on 2026-12-24. Lines refer to commit 2f45037.",
     "Where: src/commands/leave-unreviewed-clip.ts:18.",

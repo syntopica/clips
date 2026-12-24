@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-c8493749-694e-47ed-b0f6-16003c43819a",
   "title": "Session and chat converters can keep an old copy or skip a good one",
-  "state": "pending",
+  "state": "in_progress",
   "category": "general",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found by code review on 2026-12-24.",
     "tools/sessions/convert_antigravity.py:46-47 uses the file's modification time as the creation date, and tools/sessions/write_page.py puts that date in the file name. A session continued on another day is written again under a new name and the old page stays.",

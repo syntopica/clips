@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-6baa7ce4-ba48-4f91-bde3-b4fd112d3ccb",
   "title": "The backup branch of a rejected push is never cleaned up and blocks the next retry for that clip",
-  "state": "pending",
+  "state": "in_progress",
   "category": "general",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found by code review on 2026-12-24. Reproduced with throwaway repositories.",
     "src/publish/publish-branch.ts:30-35 creates `ingest/<clip_id>-orig` when the first push is rejected, and line 56 deletes it only when the second push succeeds.",

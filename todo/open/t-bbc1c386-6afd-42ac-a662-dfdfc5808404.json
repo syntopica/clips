@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-bbc1c386-6afd-42ac-a662-dfdfc5808404",
   "title": "An invalid drain limit is reported as an invalid command, without naming the limit",
-  "state": "pending",
+  "state": "in_progress",
   "category": "general",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found by code review on 2026-12-24 and confirmed by running the command.",
     "`clips drain --limit abc` and `clips drain --limit 0` print `Invalid clips command or options; run clips --help` and exit 1. src/capture/drain-limit.ts:14 throws `--limit must be a positive integer: abc`, but src/cli/run-cli.ts:10-13 replaces the text of every error that is not a configuration error.",

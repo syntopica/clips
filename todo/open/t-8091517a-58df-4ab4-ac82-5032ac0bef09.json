@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-8091517a-58df-4ab4-ac82-5032ac0bef09",
   "title": "An article title can make triage believe that Codex is out of credits",
-  "state": "pending",
+  "state": "in_progress",
   "category": "general",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found by code review on 2026-12-24.",
     "src/harvest/triage/run-codex-triage-batch.ts:75 looks for the credit pattern in the output even when the answer is valid, and src/harvest/triage/run-triage-with-fallback.ts:23 and src/harvest/triage/run-refine-with-fallback.ts:15 act on it.",

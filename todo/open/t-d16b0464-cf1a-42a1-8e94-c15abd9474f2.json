@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-d16b0464-cf1a-42a1-8e94-c15abd9474f2",
   "title": "The quote check reads only the first clip of an article",
-  "state": "pending",
+  "state": "in_progress",
   "category": "general",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found and verified by code review on 2026-12-24. Lines refer to commit 2f45037.",
     "Where: src/audit/source-text-for-ref.ts:33.",

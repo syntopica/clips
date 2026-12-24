@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-41d1b978-72d2-4f68-874b-0e7844798a71",
   "title": "A Codex out-of-credits refusal can be cut from the tail that the grading fallback reads, so grading never switches",
-  "state": "pending",
+  "state": "in_progress",
   "category": "general",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "related": [
     "t-39d1ba56-c389-4e76-90da-e7707b30e5dc"
   ],

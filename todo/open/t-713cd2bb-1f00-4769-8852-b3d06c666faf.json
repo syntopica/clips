@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-713cd2bb-1f00-4769-8852-b3d06c666faf",
   "title": "Draining in fixed slices can split an emoji and corrupt the exported text",
-  "state": "pending",
+  "state": "in_progress",
   "category": "general",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found and verified by code review on 2026-12-24. Lines refer to commit 2f45037.",
     "Where: tools/chatgpt/drain.sh:49.",

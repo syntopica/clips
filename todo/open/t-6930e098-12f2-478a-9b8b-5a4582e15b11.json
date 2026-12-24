@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-6930e098-12f2-478a-9b8b-5a4582e15b11",
   "title": "One network error kills a purge worker, hides the error and can leave the purge state stuck",
-  "state": "pending",
+  "state": "in_progress",
   "category": "general",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found and verified by code review on 2026-12-24. Lines refer to commit 2f45037.",
     "Where: tools/chatgpt/purge/remove-conversation.browser.js:9.",

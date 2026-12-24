@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-ceb4e307-8425-4b35-87ca-e17a5c9194f8",
   "title": "A refused ledger commit in reconcile --cited leaves ledger files that later runs count as done",
-  "state": "pending",
+  "state": "in_progress",
   "category": "general",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found and verified by code review on 2026-12-24. Lines refer to commit 2f45037.",
     "Where: src/reconcile/publish-cited-ledgers.ts:30 and partition-unledgered-candidates.ts:15.",

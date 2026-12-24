@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-36495814-4b0b-47b2-ab35-a320555e374f",
   "title": "Conversations continued after their triage are never triaged again",
-  "state": "pending",
+  "state": "in_progress",
   "category": "sources",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "tools/chatgpt/triage.py treats a page as done when its conversation is in index.jsonl. Since 2026-12-24 the export fetches a continued conversation again and replaces its page, so the verdict in the index can describe an older text.",
     "Next step: keep the page's updated time in the index record and triage again when the page is newer."

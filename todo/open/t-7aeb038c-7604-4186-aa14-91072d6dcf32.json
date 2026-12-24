@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-7aeb038c-7604-4186-aa14-91072d6dcf32",
   "title": "The export keeper aborts a rebase that another session has in progress",
-  "state": "pending",
+  "state": "in_progress",
   "category": "general",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found and verified by code review on 2026-12-24. Lines refer to commit 2f45037.",
     "Where: tools/chatgpt/keeper.sh:127.",

@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-6eb11ebd-646c-4584-9321-c198c4de821b",
   "title": "A truncated image is recorded as saved and never fetched again",
-  "state": "pending",
+  "state": "in_progress",
   "category": "general",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found and verified by code review on 2026-12-24. Lines refer to commit 2f45037.",
     "Where: tools/capture/capture_backfill_assets_fetch.py:21.",

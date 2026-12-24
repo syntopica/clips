@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-19154ceb-0fec-435e-b164-cbf98c960b27",
   "title": "Relative and protocol-relative image addresses are silently skipped by the backfill",
-  "state": "pending",
+  "state": "in_progress",
   "category": "general",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found and verified by code review on 2026-12-24. Lines refer to commit 2f45037.",
     "Where: tools/capture/asset_urls.py:33.",

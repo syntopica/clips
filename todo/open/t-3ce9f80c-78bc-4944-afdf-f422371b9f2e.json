@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-3ce9f80c-78bc-4944-afdf-f422371b9f2e",
   "title": "The documentation says read-only passes never get tools, but grading large pages does",
-  "state": "pending",
+  "state": "in_progress",
   "category": "general",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found by code review on 2026-12-24.",
     "README.md, under Untrusted text, says no read-only pass is given permission to run tools. src/grade/run-agy-grade.ts:76-83 uses src/grade/agy-file-grade-args.ts when the evidence is over the size limit, and those arguments include `--dangerously-skip-permissions`.",

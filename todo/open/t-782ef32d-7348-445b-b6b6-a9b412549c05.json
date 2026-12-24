@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-782ef32d-7348-445b-b6b6-a9b412549c05",
   "title": "A new page linked from a reviewed page makes the engine edit that page, and validation then rejects the clip",
-  "state": "pending",
+  "state": "in_progress",
   "category": "general",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found and verified by code review on 2026-12-24. Lines refer to commit 2f45037.",
     "Where: src/worker-synthesis/link-new-pages.ts:41.",

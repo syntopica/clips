@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-aa020085-16e0-40f7-a0e0-d8bf5925816f",
   "title": "The sweep marker advances although the classifier gave no verdict, so later runs never classify those articles",
-  "state": "pending",
+  "state": "in_progress",
   "category": "general",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "related": [
     "t-3157ec74-7920-4a4f-8c90-37e036885a00"
   ],

@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-e303eecf-0cfe-4969-b364-03b2a36c1ce7",
   "title": "Requeue says nothing was pushed, but leaves the move committed on whatever branch the archive is on",
-  "state": "pending",
+  "state": "in_progress",
   "category": "general",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found by code review on 2026-12-24 and confirmed with a small script.",
     "src/commands/requeue-matching-clip.ts:33 moves the clip without checking the archive checkout first. src/reconcile/requeue-clip.ts:31-42 commits the move, and only then src/reconcile/push-clips-repository.ts:20-24 finds that the checkout is not on main and stops with 'is on <branch>, not main; nothing was pushed'.",

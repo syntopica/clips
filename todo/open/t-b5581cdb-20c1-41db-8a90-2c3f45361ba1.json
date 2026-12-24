@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-b5581cdb-20c1-41db-8a90-2c3f45361ba1",
   "title": "The retry command printed after a failed --capture-all promote does not retry the failed entries",
-  "state": "pending",
+  "state": "in_progress",
   "category": "general",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found and verified by code review on 2026-12-24. Lines refer to commit 2f45037.",
     "Where: src/harvest/promote/format-promote-failures.ts:19.",

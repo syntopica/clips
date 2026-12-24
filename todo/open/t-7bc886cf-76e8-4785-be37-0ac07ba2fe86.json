@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-7bc886cf-76e8-4785-be37-0ac07ba2fe86",
   "title": "purge.sh --limit N never gets past the first N conversations",
-  "state": "pending",
+  "state": "in_progress",
   "category": "general",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found and verified by code review on 2026-12-24. Lines refer to commit 2f45037.",
     "Where: tools/chatgpt/purge.sh:105.",

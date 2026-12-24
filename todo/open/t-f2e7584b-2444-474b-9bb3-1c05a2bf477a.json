@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-f2e7584b-2444-474b-9bb3-1c05a2bf477a",
   "title": "A 200 response that is not an image is recorded as a saved image",
-  "state": "pending",
+  "state": "in_progress",
   "category": "general",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found and verified by code review on 2026-12-24. Lines refer to commit 2f45037.",
     "Where: tools/capture/capture_backfill_assets_fetch.py:24.",

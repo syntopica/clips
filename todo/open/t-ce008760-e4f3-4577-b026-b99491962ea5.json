@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-ce008760-e4f3-4577-b026-b99491962ea5",
   "title": "A rejected cited-ledger push can leave the shared wiki checkout mid-rebase or with conflict markers",
-  "state": "pending",
+  "state": "in_progress",
   "category": "general",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found and verified by code review on 2026-12-24. Lines refer to commit 2f45037.",
     "Where: src/reconcile/publish-cited-ledgers.ts:36-46.",

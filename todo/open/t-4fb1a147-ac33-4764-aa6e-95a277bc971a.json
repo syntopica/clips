@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-4fb1a147-ac33-4764-aa6e-95a277bc971a",
   "title": "The gate lets a synthesis delete recorded contradictions",
-  "state": "pending",
+  "state": "in_progress",
   "category": "general",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found and verified by code review on 2026-12-24. Lines refer to commit 2f45037.",
     "Where: src/validation/change-failure.ts:42.",

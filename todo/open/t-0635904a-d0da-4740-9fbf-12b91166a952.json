@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-0635904a-d0da-4740-9fbf-12b91166a952",
   "title": "The daily job uses up its clip allowance when ingest refuses the whole run with exit 3 or exit 1",
-  "state": "pending",
+  "state": "in_progress",
   "category": "general",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found and verified by code review on 2026-12-24. Lines refer to commit 2f45037.",
     "Where: tools/daily/daily.sh:183.",

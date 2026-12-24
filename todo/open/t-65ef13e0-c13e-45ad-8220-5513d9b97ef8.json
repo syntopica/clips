@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-65ef13e0-c13e-45ad-8220-5513d9b97ef8",
   "title": "A formatter failure while rewriting claim markers has no supported way back",
-  "state": "pending",
+  "state": "in_progress",
   "category": "general",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found by code review on 2026-12-24.",
     "src/commands/rewrite-claim-markers.ts:50-54 sends the clip to needs-claude with CLAIM_REWRITE_FAILED. That code is not in src/reconcile/retryable-failure-codes.ts, so `clips requeue` refuses the clip.",

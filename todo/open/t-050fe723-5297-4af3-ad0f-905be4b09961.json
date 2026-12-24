@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-050fe723-5297-4af3-ad0f-905be4b09961",
   "title": "Small configuration gaps: a private page named in an error, and tests skipped in a worktree",
-  "state": "pending",
+  "state": "in_progress",
   "category": "general",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found by code review on 2026-12-24.",
     "The error in src/capture/read-capture-token.ts:14-16 tells the user to look in a wiki page that exists only in one instance. CLAUDE.md does not allow instance data in the engine.",

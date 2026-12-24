@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-64697c9d-2aa1-4879-8a1f-de32336c987d",
   "title": "Triage runner values the schema accepts fail only after the harvest has collected",
-  "state": "pending",
+  "state": "in_progress",
   "category": "general",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found and verified by code review on 2026-12-24. Lines refer to commit 2f45037.",
     "Where: src/harvest/run-harvest.ts:54.",

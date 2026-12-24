@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-d60e1902-e1c6-4230-a9db-816dc0790785",
   "title": "Standalone grade assumes worker synthesis was always written by the local tier",
-  "state": "pending",
+  "state": "in_progress",
   "category": "general",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found and verified by code review on 2026-12-24. Lines refer to commit 2f45037.",
     "Where: src/grade/synthesis-model-names.ts:28.",

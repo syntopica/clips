@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-05847f1c-0073-4fba-841f-530188959082",
   "title": "A synthesis or review job left waiting that later expires sends its clip to needs-claude",
-  "state": "pending",
+  "state": "in_progress",
   "category": "general",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "related": [
     "t-94ba1b79-078c-4217-90d8-87de2a02a8f8"
   ],

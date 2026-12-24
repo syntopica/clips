@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-612c127c-0db0-4818-ac01-39ef42b24569",
   "title": "The keeper and the daily job commit on whatever branch the data checkout is on, and the keeper then rebases that branch",
-  "state": "pending",
+  "state": "in_progress",
   "category": "general",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found and verified by code review on 2026-12-24. Lines refer to commit 2f45037.",
     "Where: tools/chatgpt/keeper.sh:124 and tools/daily/daily.sh:148.",

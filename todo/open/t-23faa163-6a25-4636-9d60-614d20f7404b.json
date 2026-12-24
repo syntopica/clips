@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-23faa163-6a25-4636-9d60-614d20f7404b",
   "title": "A misspelled sender shape in the newsletter config is silently treated as body-content",
-  "state": "pending",
+  "state": "in_progress",
   "category": "general",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found and verified by code review on 2026-12-24. Lines refer to commit 2f45037.",
     "Where: src/harvest/newsletter/newsletter-sender-shapes.ts:14.",

@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-d6dd0452-afbb-46cd-ada8-6b6c4976fd1e",
   "title": "A contradictions value written as plain text on the key line is not read, so it is lost on merge and reported as none",
-  "state": "pending",
+  "state": "in_progress",
   "category": "general",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found and verified by code review on 2026-12-24. Lines refer to commit 2f45037.",
     "Where: src/audit/frontmatter-list-lines.ts:18 and src/worker-synthesis/merge-frontmatter.ts:17.",

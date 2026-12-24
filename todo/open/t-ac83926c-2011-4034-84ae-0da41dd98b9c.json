@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-ac83926c-2011-4034-84ae-0da41dd98b9c",
   "title": "A failed job submission in worker triage or refine aborts the whole harvest and discards verdicts already received",
-  "state": "pending",
+  "state": "in_progress",
   "category": "general",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found and verified by code review on 2026-12-24. Lines refer to commit 2f45037.",
     "Where: src/harvest/triage/run-triage-worker.ts:45 and run-refine-worker.ts:37.",

@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-c93ed5e8-1ead-4e7e-bc85-11dbd444a9ec",
   "title": "A change of account or workspace on a resume can mark every queued conversation unfetchable",
-  "state": "pending",
+  "state": "in_progress",
   "category": "general",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found and verified by code review on 2026-12-24. Lines refer to commit 2f45037.",
     "Where: tools/chatgpt/record_unfetchable.py:30.",

@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-e3a47b24-40f9-4310-836d-71b540f163b5",
   "title": "The inline agy grading prompt exceeds the Linux per-argument limit well below the advertised ceiling",
-  "state": "pending",
+  "state": "in_progress",
   "category": "general",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found and verified by code review on 2026-12-24. Lines refer to commit 2f45037.",
     "Where: src/grade/agy-grade-args.ts:31.",

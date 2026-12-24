@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-89073d87-6498-472c-9b4f-70c141ecf507",
   "title": "Concurrent drain or harvest promotion runs clip the same article twice",
-  "state": "pending",
+  "state": "in_progress",
   "category": "general",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "related": [
     "t-9b8ca639-6e0b-4ebc-b8ca-952a40c407be"
   ],

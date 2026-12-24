@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-67906d6b-020d-4bbc-b85f-6ad423472ddc",
   "title": "Configuration and doctor accept page directories that every wiki command rejects",
-  "state": "pending",
+  "state": "in_progress",
   "category": "general",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found and verified by code review on 2026-12-24. Lines refer to commit 2f45037.",
     "Where: src/config/load-syntopica-config.ts:49.",

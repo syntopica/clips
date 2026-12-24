@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-25c6258b-47ec-4cd9-bb7e-5c0d2db8873e",
   "title": "The daily job autostash pull can leave conflict markers in another session files and still report success",
-  "state": "pending",
+  "state": "in_progress",
   "category": "general",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "related": [
     "t-87b6f04b-25bb-4297-84c5-b2c6978c0e65"
   ],
