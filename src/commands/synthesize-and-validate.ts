@@ -1,13 +1,9 @@
 import { resolveCommit } from '../git/resolve-commit.ts'
-import { beginReadObservation } from '../reads/begin-read-observation.ts'
-import { finishReadObservation } from '../reads/finish-read-observation.ts'
 import { routeToNeedsClaude } from '../reconcile/route-to-needs-claude.ts'
-import { clipRunOf } from '../runs/clip-run-of.ts'
-import { recordClipRun } from '../runs/record-clip-run.ts'
 import { validateSynthesis } from '../validation/validate-synthesis.ts'
 import type { ClipOutcomeResult } from './clip-outcome-result.ts'
 import { deriveWorktreePages } from './derive-worktree-pages.ts'
-import { runSynthesizer } from './run-synthesizer.ts'
+import { observeSynthesis } from './observe-synthesis.ts'
 import type { SynthesizeAndValidateInput } from './synthesize-and-validate-input.ts'
 import type { SynthesizedPagesResult } from './synthesized-pages-result.ts'
 
@@ -15,28 +11,13 @@ import type { SynthesizedPagesResult } from './synthesized-pages-result.ts'
  * and derive from it. Returns the path set the reviewer sees and the committer
  * stages, or the clip's outcome when synthesis was skipped, escalated, or
  * anything failed - in which case the clip has already been routed and the
- * brain is untouched.
- *
- * The read observation brackets the synthesizer alone, and it has to: every
- * step below this one reads the whole worktree itself - validation walks each
- * page for its wikilinks, the map generator reads every `summary:` - so a
- * snapshot taken any later would report the CLI's own reads as the model's. */
+ * brain is untouched. */
 export const synthesizeAndValidate = async (
   input: SynthesizeAndValidateInput,
 ): Promise<SynthesizedPagesResult | ClipOutcomeResult> => {
   const { repositories, clip, worktree } = input
-  const clipId = clip.metadata.clip_id
   const base = await resolveCommit(worktree, 'HEAD')
-  const observation = await beginReadObservation(worktree)
-  const startedAt = new Date()
-  const synthesis = await runSynthesizer(input)
-  const finishedAt = new Date()
-  const pagesRead = await finishReadObservation(worktree, observation)
-  await recordClipRun(
-    repositories.brain,
-    clipId,
-    clipRunOf(synthesis, startedAt, finishedAt),
-  )
+  const { synthesis, pagesRead } = await observeSynthesis(input)
   if (synthesis.exhausted === true) return { outcome: 'exhausted' }
   if (synthesis.skipped) return { outcome: 'skipped' }
   if (synthesis.needsClaude) {

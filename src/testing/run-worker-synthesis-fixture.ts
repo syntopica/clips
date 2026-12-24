@@ -1,5 +1,6 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import type { DraftCorrection } from '../synthesis/draft-correction.ts'
 import type { WorkerSynthesisPort } from '../worker-synthesis/worker-synthesis-port.ts'
 import { workerSynthesizer } from '../worker-synthesis/worker-synthesizer.ts'
 import { temporaryDir } from './temporary-dir.ts'
@@ -10,6 +11,7 @@ import type { WorkerSynthesisFixture } from './worker-synthesis-fixture.ts'
 export const runWorkerSynthesisFixture = async (
   port: WorkerSynthesisPort,
   guidance = '',
+  correction?: DraftCorrection,
 ): Promise<WorkerSynthesisFixture> => {
   const clip = temporaryDir('worker-clip-')
   writeFileSync(join(clip, 'index.md'), '---\nurl: https://x\n---\nBody.\n')
@@ -22,6 +24,7 @@ export const runWorkerSynthesisFixture = async (
     clipDirectory: clip,
     worktree,
     guidance,
+    ...(correction === undefined ? {} : { correction }),
   })
   return { result, worktree }
 }

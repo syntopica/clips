@@ -1,13 +1,14 @@
 import type { ClipOutcome } from './clip-outcome.ts'
 import { nonApplyReviewOutcome } from './non-apply-review-outcome.ts'
 import { publishAndGradeClip } from './publish-and-grade-clip.ts'
-import { reviewClipDiff } from './review-clip-diff.ts'
+import { reviewWithCorrection } from './review-with-correction.ts'
 import { synthesizeAndValidate } from './synthesize-and-validate.ts'
 import type { SynthesizeReviewAndPublishClipInput } from './synthesize-review-and-publish-clip-input.ts'
 
 /** Steps 6-8 of the pipeline for one clip routed synthesis-candidate:
  * synthesize in the given worktree, validate every change hard, derive the
- * root map from what survived, and put the result in front of the reviewer.
+ * root map from what survived, and put the result in front of the reviewer,
+ * whose automatic refusal gets one correction before it counts.
  * Approval hands off to publishAndGradeClip, which reads the published page
  * rather than the worktree; every other exit leaves the brain untouched.
  *
@@ -32,13 +33,9 @@ export const synthesizeReviewAndPublishClip = async (
     guidance: input.guidance,
   })
   if ('outcome' in synthesized) return synthesized.outcome
-  const { verdict, reason } = await reviewClipDiff({
-    worktree,
-    clip,
-    paths: synthesized.paths,
-    reviewer: dependencies.reviewer,
-    authorModel: synthesized.identity.model,
-  })
+  const reviewed = await reviewWithCorrection(input, synthesized)
+  if ('outcome' in reviewed) return reviewed.outcome
+  const { pages, verdict, reason } = reviewed
   const outcome = await nonApplyReviewOutcome({
     clipsRepository: repositories.clips,
     clip,
@@ -52,11 +49,11 @@ export const synthesizeReviewAndPublishClip = async (
     clip,
     {
       worktree,
-      validatedPaths: synthesized.paths,
+      validatedPaths: pages.paths,
       baseSha,
       clipRepoCommit,
-      pagesRead: synthesized.pagesRead,
-      identity: synthesized.identity,
+      pagesRead: pages.pagesRead,
+      identity: pages.identity,
     },
     dependencies,
   )

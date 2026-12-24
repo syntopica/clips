@@ -7,12 +7,14 @@ import type { SynthesizeAndValidateInput } from './synthesize-and-validate-input
 export const runSynthesizer = async (
   input: SynthesizeAndValidateInput,
 ): Promise<SynthesisResult> => {
-  const { repositories, clip, worktree, synthesizer, guidance } = input
+  const { repositories, clip, worktree, synthesizer, guidance, correction } =
+    input
   try {
     return await synthesizer.synthesize({
       clipDirectory: clip.directory,
       worktree,
       guidance,
+      ...(correction === undefined ? {} : { correction }),
     })
   } finally {
     await clearApprovedPublish(repositories.brain, clip.metadata.clip_id)

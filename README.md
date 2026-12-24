@@ -24,7 +24,9 @@ screen         a bulk model reads the text and says what is worth a run
 ingest         a synthesizer writes pages in a worktree; a validator refuses
    |             anything outside the configured page directories, refuses a
    |             page marked reviewed, and refuses a created page nothing links
-   v             to; a person approves the diff
+   |             to; a person or a second model approves the diff, and a draft
+   |             that model refuses goes back to its author once, with the
+   v             reason, before the refusal is recorded
 grade          a second model, never the one that wrote the page, checks every
                claim against the clips the page cites
 ```

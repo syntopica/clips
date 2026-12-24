@@ -64,6 +64,24 @@ describe('retryRemovedSections', () => {
     expect(inner.inputs).toHaveLength(1)
   })
 
+  it('never discards a draft that is being corrected', async () => {
+    const inner = recording()
+    const discarded: string[] = []
+    await retryRemovedSections(
+      inner,
+      async () => Promise.resolve('x'),
+      async (worktree) => {
+        discarded.push(worktree)
+        return Promise.resolve()
+      },
+    ).synthesize({
+      ...input,
+      correction: { author: 'worker:agy/x', pages: ['topics/a.md'] },
+    })
+    expect(inner.inputs).toHaveLength(1)
+    expect(discarded).toEqual([])
+  })
+
   it('never repeats an escalation', async () => {
     const inner = recording(true)
     await retryRemovedSections(

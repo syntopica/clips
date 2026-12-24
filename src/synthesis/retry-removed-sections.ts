@@ -11,7 +11,9 @@ import type { Synthesizer } from './synthesizer.ts'
  * restate or contradict it, and duplicate claims get past the validator. So
  * the worktree is reset and the model writes again, and the validator judges
  * the second draft exactly as it would have the first. One retry, not a loop;
- * an escalation or a skip is a verdict and is never repeated. */
+ * an escalation or a skip is a verdict and is never repeated. A correction is
+ * not retried either: resetting the worktree would discard the draft it is
+ * correcting. */
 export const retryRemovedSections = (
   inner: Synthesizer,
   refusal: (worktree: string) => Promise<string | null>,
@@ -19,7 +21,8 @@ export const retryRemovedSections = (
 ): Synthesizer => ({
   synthesize: async (input) => {
     const first = await inner.synthesize(input)
-    if (first.needsClaude || first.skipped) return first
+    if (first.needsClaude || first.skipped || input.correction !== undefined)
+      return first
     const why = await refusal(input.worktree)
     if (why === null) return first
     process.stderr.write(

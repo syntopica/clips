@@ -2,8 +2,9 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { repositoryPageDirectories } from '../layout/repository-page-directories.ts'
 import type { Synthesizer } from '../synthesis/synthesizer.ts'
-import { runWorkerSelection } from './run-worker-selection.ts'
+import { authorPinnedPort } from './author-pinned-port.ts'
 import { runWorkerWriting } from './run-worker-writing.ts'
+import { selectWorkerPages } from './select-worker-pages.ts'
 import { selectionRefusalResult } from './selection-refusal-result.ts'
 import { trackWorkerJobIds } from './track-worker-job-ids.ts'
 import { workerAuthorModel } from './worker-author-model.ts'
@@ -27,6 +28,9 @@ import type { WorkerSynthesisPort } from './worker-synthesis-port.ts'
  * lost leave it pending. The validator and the human review gate still stand
  * after a success.
  *
+ * A correction skips the first pass - the pages are the refused draft's own -
+ * and may only be answered by the provider that wrote the draft.
+ *
  * Every job the run submitted is named on the result, failures included, so
  * the clip's run history can link to them.
  *
@@ -35,8 +39,8 @@ export const workerSynthesizer = (
   port: WorkerSynthesisPort,
   today: () => string = () => new Date().toISOString().slice(0, 10),
 ): Synthesizer => ({
-  synthesize: async ({ clipDirectory, worktree, guidance }) => {
-    const tracked = trackWorkerJobIds(port)
+  synthesize: async ({ clipDirectory, worktree, guidance, correction }) => {
+    const tracked = trackWorkerJobIds(authorPinnedPort(port, correction))
     const unsent = {
       model: workerAuthorModel(null),
       promptSha256: '',
@@ -52,11 +56,10 @@ export const workerSynthesizer = (
         workerJobIds: [],
       }
     const directories = repositoryPageDirectories()
-    const selection = await runWorkerSelection(
+    const selection = await selectWorkerPages(
       tracked.port,
-      clipText,
-      worktree,
-      directories,
+      { clipText, worktree, directories },
+      correction,
     )
     if ('refusal' in selection) {
       const identity = {
