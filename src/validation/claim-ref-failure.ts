@@ -1,6 +1,7 @@
 import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { pageSources } from '../audit/page-sources.ts'
+import { completeNumberedSources } from '../citations/complete-numbered-sources.ts'
 import { pageClaimRefs } from '../citations/page-claim-refs.ts'
 import { resolveNewSourceMarker } from '../citations/resolve-new-source-marker.ts'
 import { unresolvedClaimRefs } from '../citations/unresolved-claim-refs.ts'
@@ -25,7 +26,8 @@ import { readPageText } from './read-page-text.ts'
  * The substitution happens here rather than in a pass of its own because this
  * is the step that already reads every page and knows what a marker must mean,
  * and because `pagePathFailure` has run before it in the same chain - so the
- * path is known safe before anything is written back.
+ * path is known safe before anything is written back. A numbered `## Sources`
+ * list gets the entry for that source in the same write.
  *
  * A page whose file has already disqualified itself - a symlink, a binary, an
  * oversized blob - is left to `pageContentFailure`, which runs after this in the
@@ -36,7 +38,7 @@ export const claimRefFailure = async (
 ): Promise<string | null> => {
   const result = await readPageText(worktree, path)
   if (!result.ok) return null
-  const text = resolveNewSourceMarker(result.text)
+  const text = completeNumberedSources(resolveNewSourceMarker(result.text))
   if (text !== result.text) await writeFile(join(worktree, path), text)
   const unresolved = unresolvedClaimRefs(pageClaimRefs(text), pageSources(text))
   return unresolved.length === 0
