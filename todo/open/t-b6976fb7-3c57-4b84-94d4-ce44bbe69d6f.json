@@ -1,0 +1,22 @@
+{
+  "tadu": 2,
+  "id": "t-b6976fb7-3c57-4b84-94d4-ce44bbe69d6f",
+  "title": "A failed request to the web archive is recorded as an article that cannot be recovered",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24 and confirmed with a small script.",
+    "tools/capture/wayback_snapshot.py:24-25 returns None for any error: no network, a timeout, or too many requests. None also means that the archive has no copy, so tools/capture/recover_gone.py:86-94 prints LOST, counts the article as unrecoverable and stores that.",
+    "It also erases good results. recover_gone.py asks again for every address on every run and writes the row with INSERT OR REPLACE (tools/capture/sql/recover-gone-1.sql). Case tried: the first run stored the address of a copy, the second got 'too many requests', and the stored address was gone, together with the original first_seen date.",
+    "The help text of recover_gone.py says that a future run does not repeat the attempt, and that --fetch downloads the copy (line 20). The code does neither.",
+    "Next step: let request errors reach recover_gone.py, leave the stored row as it was when one happens, and count it apart from the articles that have no copy."
+  ],
+  "done_when": [
+    "A test stores a copy, makes the next request fail, and finds the same address and first_seen in the table, with the failure reported apart."
+  ]
+}

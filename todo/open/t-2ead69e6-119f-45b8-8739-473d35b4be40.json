@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-2ead69e6-119f-45b8-8739-473d35b4be40",
+  "title": "The bulk screening tool hides why the model did not answer, and succeeds with nothing screened",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24 and confirmed with a stand-in for the model command.",
+    "tools/capture/capture_screen_pending_run_agy.py:46-47 returns None when the command fails and drops its error text. tools/capture/screen.py:86-90 counts the batch as unanswered and calls the next one, and line 120 always returns 0.",
+    "Case tried: 30 clips and a command that always ends with 'quota exceeded'. All three batches were called, the output says 'unanswered 30' without the reason, an empty result file was left in classifications, and the exit code was 0.",
+    "Next step: print the error text of the first failure, stop after a batch that fails because of the command itself, and return a non-zero code when no clip got a verdict."
+  ],
+  "done_when": [
+    "A test with a command that always fails shows its error text, no result file and a non-zero exit code."
+  ]
+}

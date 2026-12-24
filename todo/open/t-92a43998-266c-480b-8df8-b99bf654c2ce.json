@@ -17,7 +17,8 @@
     "tools/capture/record_reading.py:93 does not know which articles a batch had. It calls tools/capture/select_batch.py:25-32 again, which takes the current members of the bucket, sorted by address, and cuts them by position.",
     "If a harvest or another classification adds or removes one article in between, every position after it moves. Articles that were never in a batch get the verdict 'read in full, nothing kept', and articles that were read lose their result.",
     "The comment in select_batch.py calls the selection repeatable, but it only is while the bucket does not change.",
-    "Next step: write the addresses of each batch to a file when it is read, and record verdicts from that file."
+    "Next step: write the addresses of each batch to a file when it is read, and record verdicts from that file.",
+    "The same wrong verdict appears without any change in the lists. tools/capture/read_batch.py:70-71 leaves out an article whose index.md is not where the URL index says, for example because the clip was published and moved since the last rebuild. tools/capture/record_reading.py:89 still counts it in the batch, and line 110 records it as read in full with nothing kept. A small script confirmed it. The file of addresses from the next step must hold only the articles that were really written to the batch."
   ],
   "done_when": [
     "A test adds an article to the bucket after the reading, and the recorded verdicts are only for the articles that were read."
