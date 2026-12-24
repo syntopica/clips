@@ -31,10 +31,12 @@ pre-push:
     2-gate-js:
       # `codeality ship` pushes from a worktree in a cache directory: point the
       # ingest suites at the brain checkout beside the main one, or they skip
-      # and coverage drops below its floor.
-      run: BRAIN_ENGINE_ROOT="$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")/../brain" pnpm check:ci
+      # and coverage drops below its floor. The variables a hook inherits are
+      # dropped as in pre-commit: git sets GIT_DIR when it pushes from a linked
+      # worktree, and the fixtures of both suites would write into this one.
+      run: BRAIN_ENGINE_ROOT="$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")/../brain" env -u GIT_DIR -u GIT_INDEX_FILE -u GIT_WORK_TREE -u GIT_PREFIX pnpm check:ci
     3-gate-py:
-      run: uv run --python 3.13 --all-extras codeality-py gate
+      run: env -u GIT_DIR -u GIT_INDEX_FILE -u GIT_WORK_TREE -u GIT_PREFIX uv run --python 3.13 --all-extras codeality-py gate
 
 commit-msg:
   commands:
