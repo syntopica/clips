@@ -13,6 +13,10 @@ Usage:
 
     bucket   ingest | review | rejected | unknown
     offset   how many to skip, so successive batches do not overlap
+
+Beside the output file it leaves `<bucket>-b<n>-articles.json`, the addresses
+the batch really holds. `record_reading.py` records verdicts for those alone, so
+write the batch into the directory the findings go to.
 """
 
 import sys
@@ -38,10 +42,12 @@ __all__ = [
 
 
 if TYPE_CHECKING:
+    from tools.capture.batch_articles_path import batch_articles_path
     from tools.capture.default_capture_archive import default_capture_archive
     from tools.capture.latest_verdicts import latest_verdicts
     from tools.capture.select_batch import select_batch as select
 else:
+    from batch_articles_path import batch_articles_path
     from default_capture_archive import default_capture_archive
     from latest_verdicts import latest_verdicts
     from select_batch import select_batch as select
@@ -65,19 +71,27 @@ def main() -> int:
     repo = default_capture_archive()
     chosen = select(repo, bucket, offset, count)
     parts = []
+    articles = []
+    without_text = 0
     for url, clip_dir in chosen:
         body_path = repo / clip_dir / "index.md"
-        if not body_path.exists():
+        text = body_path.read_text(errors="ignore") if body_path.exists() else ""
+        if not text.strip():
+            without_text += 1
             continue
-        text = body_path.read_text(errors="ignore")
         # Truncation is per-article rather than per-batch so a long piece cannot
         # crowd out the ones after it; the opening is where a technical article
         # states what it did.
         if len(text) > MAX_ARTICLE_CHARS:
             text = text[:MAX_ARTICLE_CHARS] + "\n\n[truncated]"
         parts.append(f"===== ARTICLE {url}\n{text}")
+        articles.append(url)
+    listed = batch_articles_path(output.parent, bucket, offset // count + 1)
+    listed.write_text(json.dumps(articles, indent=2, ensure_ascii=False) + "\n")
     output.write_text("\n\n".join(parts))
     print(f"{len(parts)} articles, {output.stat().st_size / 1e6:.1f} MB -> {output}")
+    if without_text:
+        print(f"  {without_text} left out: no text on disk")
     return 0
 
 

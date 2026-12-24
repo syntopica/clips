@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-7b772fb2-d57e-4323-b4d5-a165fd90b75f",
   "title": "The ChatGPT export never fetches messages added later, and the purge then deletes them from the account",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found by code review on 2026-12-24.",
     "tools/chatgpt/queue.py:34-45 counts a conversation as exported when a page with its id exists. It does not compare the update time in the index with the exported copy. The index itself is only listed when the file is missing (tools/chatgpt/run.sh:120-128), so conversations started after the first listing are not found either, and tools/chatgpt/keeper.sh:145 says 'export complete; nothing left to fetch'.",
@@ -19,5 +23,10 @@
   ],
   "done_when": [
     "Tests: an index entry newer than its exported copy is queued for export and withheld from the purge; an empty queue does not start a full fetch."
+  ],
+  "closed": "2026-12-24",
+  "result": "The ChatGPT export never fetches messages added later, and the purge then deletes them from the account",
+  "evidence": [
+    "queue.py queues a conversation whose listed update time is newer than its page, run.sh lists the account at the start of each export, the keeper only trusts an index listed since it started, and the purge lists the account first and withholds whatever is newer than its copy, unlisted or undated. An injected empty queue fetches nothing. The page scripts run in node against a stand-in account (test_chatgpt_page_scripts.py), run.sh and keeper.sh against a stand-in browser; 127 ChatGPT tests pass. Not tried against the real service."
   ]
 }

@@ -18,9 +18,8 @@ load_sql = partial(read_sql, directory=Path(__file__).parent)
 def select_batch(repo: Path, bucket: str, offset: int, count: int) -> list[tuple[str, str]]:
     """The batch's (url, clip_dir) pairs: one bucket, ordered by URL, then sliced.
 
-    Deterministic on purpose - `record_reading.py` reconstructs a batch's
-    membership by calling this with the same arguments rather than by reading a
-    manifest.
+    The same arguments give the same batch only while the bucket does not change,
+    so nothing may call this again to learn what an earlier batch held.
     """
     connection = sqlite3.connect(repo / "url-index.sqlite3")
     verdicts = latest_verdicts(repo)

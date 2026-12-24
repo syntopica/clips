@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-92a43998-266c-480b-8df8-b99bf654c2ce",
   "title": "Articles nobody read can be recorded as read when the lists change between reading and recording",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "related": [
     "t-b50faf12-cf61-4d8a-a639-694a0aacad91"
   ],
@@ -21,5 +25,10 @@
   ],
   "done_when": [
     "A test adds an article to the bucket after the reading, and the recorded verdicts are only for the articles that were read."
+  ],
+  "closed": "2026-12-24",
+  "result": "Articles nobody read can be recorded as read when the lists change between reading and recording",
+  "evidence": [
+    "Recording reads the batch's own articles list instead of selecting the bucket again. test_an_article_added_after_the_reading_gets_no_verdict adds an article that sorts first after the reading, and only the two articles read get verdicts."
   ]
 }

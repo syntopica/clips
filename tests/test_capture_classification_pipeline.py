@@ -1,9 +1,7 @@
-"""Verdicts: importing them from triage markdown, selecting a batch, recording a reading pass.
+"""Verdicts: importing them from triage markdown and selecting a batch to read.
 
 The failure this covers is the one the import already had once - a second line
-shape in the triage files silently dropped every rejected entry - plus the
-determinism `record_reading.py` leans on to reconstruct a batch it kept no
-manifest for.
+shape in the triage files silently dropped every rejected entry.
 """
 
 import json
@@ -279,62 +277,3 @@ def test_drops_from_reads_a_url_and_its_reason(record_reading, tmp_path) -> None
         "https://a/2": "marketing, no method",
         "https://a/3": "em dash also works",
     }
-
-
-def test_recording_a_reading_pass_writes_both_the_keeps_and_the_drops(
-    record_reading, tmp_path, monkeypatch, capsys
-) -> None:
-    repo = _batch_repo(tmp_path)
-    findings_dir = tmp_path / "findings"
-    findings_dir.mkdir()
-    (findings_dir / "ingest-b1-findings.md").write_text(
-        "### https://a/1\n\n- What is worth keeping: the eval harness\n"
-    )
-    (findings_dir / "ingest-b1-dropped.md").write_text("- https://a/2 - marketing, no method\n")
-    monkeypatch.setattr(record_reading, "default_capture_archive", lambda: repo)
-    monkeypatch.setattr(
-        record_reading.sys,
-        "argv",
-        ["record_reading.py", "ingest", "2", str(findings_dir), "2026-08-10"],
-    )
-
-    assert record_reading.main() == 0
-
-    rows = [
-        json.loads(line)
-        for line in (repo / "classifications" / "2026-08-10" / "full-text-read-ingest.jsonl")
-        .read_text()
-        .splitlines()
-    ]
-    assert {row["normalized_url"]: row["bucket"] for row in rows} == {
-        "https://a/1": "ingest",
-        "https://a/2": "read-no-value",
-    }
-    assert "1 kept, 1 dropped" in capsys.readouterr().out
-
-
-def test_a_drop_with_no_recorded_reason_is_counted_rather_than_hidden(
-    record_reading, tmp_path, monkeypatch, capsys
-) -> None:
-    repo = _batch_repo(tmp_path)
-    findings_dir = tmp_path / "findings"
-    findings_dir.mkdir()
-    (findings_dir / "ingest-b1-findings.md").write_text("### https://a/1\n\n- kept it\n")
-    monkeypatch.setattr(record_reading, "default_capture_archive", lambda: repo)
-    monkeypatch.setattr(
-        record_reading.sys,
-        "argv",
-        ["record_reading.py", "ingest", "2", str(findings_dir), "2026-08-10"],
-    )
-
-    assert record_reading.main() == 0
-
-    rows = [
-        json.loads(line)
-        for line in (repo / "classifications" / "2026-08-10" / "full-text-read-ingest.jsonl")
-        .read_text()
-        .splitlines()
-    ]
-    dropped = next(row for row in rows if row["bucket"] == "read-no-value")
-    assert dropped["reason"] == "read in full, nothing kept (reason not recorded)"
-    assert "1 drops carry no recorded reason" in capsys.readouterr().out
