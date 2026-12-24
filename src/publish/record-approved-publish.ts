@@ -1,5 +1,5 @@
 import { runGitOrThrow } from '../git/run-git-or-throw.ts'
-import { approvedPublishRef } from './approved-publish-ref.ts'
+import { approveCommit } from './approve-commit.ts'
 
 /** Records what is staged as the publication the reviewer approved. Only the
  * publisher may call it: the staged index is not evidence by itself, because a
@@ -15,9 +15,5 @@ export const recordApprovedPublish = async (
     ...['commit-tree', tree, '-p', 'HEAD'],
     ...['-m', message],
   ])
-  await runGitOrThrow(worktree, [
-    'update-ref',
-    approvedPublishRef(clipId),
-    commit,
-  ])
+  await approveCommit(worktree, clipId, commit)
 }

@@ -1,5 +1,7 @@
 import { GitFailedError } from '../git/git-failed-error.ts'
+import { resolveCommit } from '../git/resolve-commit.ts'
 import { runGit } from '../git/run-git.ts'
+import { approveCommit } from './approve-commit.ts'
 import { ingestBranchName } from './ingest-branch-name.ts'
 
 /** SPEC:399-414: push ingest/<clip_id> to main; on rejection fetch, rebuild
@@ -41,6 +43,11 @@ export const publishBranch = async (
         `the original commit is kept on ${branch}-orig`,
     )
   }
+  await approveCommit(
+    brainRepository,
+    clipId,
+    await resolveCommit(worktree, 'HEAD'),
+  )
   const second = await push()
   if (second.exitCode !== 0) {
     throw new Error(

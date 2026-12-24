@@ -3,9 +3,7 @@ import { commitStagedChanges } from '../git/commit-staged-changes.ts'
 import { GitCommitFailedError } from '../git/git-commit-failed-error.ts'
 import { instanceCommitMessage } from '../git/instance-commit-message.ts'
 import { resolveCommit } from '../git/resolve-commit.ts'
-import { runGitOrThrow } from '../git/run-git-or-throw.ts'
 import type { PageGrader } from '../grade/page-grader.ts'
-import { approvedPublishRef } from '../publish/approved-publish-ref.ts'
 import { findRefusedPublish } from '../publish/find-refused-publish.ts'
 import { publishCommittedClip } from '../publish/publish-committed-clip.ts'
 import { rebaseRefusedPublish } from '../publish/rebase-refused-publish.ts'
@@ -52,11 +50,6 @@ export const resumeRefusedPublish = async (
     throw error
   }
   try {
-    await runGitOrThrow(repositories.brain, [
-      'update-ref',
-      '-d',
-      approvedPublishRef(clipId),
-    ])
     const commitSha = await resolveCommit(worktree, 'HEAD')
     await publishCommittedClip(repositories, clip, worktree, commitSha)
     await gradeCreatedPages(

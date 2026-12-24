@@ -12,8 +12,8 @@ import { ingestDraftRef } from './ingest-draft-ref.ts'
  * the worktree is clean, or when one commit cannot hold everything in it and
  * the checkout has to stay.
  *
- * The branch must not move: recoverIngestBranches pushes any ingest branch
- * ahead of origin/main, which would publish a draft the reviewer refused. So
+ * The branch must not move: recoverIngestBranches reads an ingest branch ahead
+ * of origin/main as a publication to resume, and a refused draft is not one. So
  * the commit is built with write-tree and commit-tree, and only the draft ref
  * points at it. A kept worktree is a full instance checkout (2.4 GiB on
  * 2026-10-28) holding a one-to-three file diff; once the diff is a commit the
