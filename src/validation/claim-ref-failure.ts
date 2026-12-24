@@ -1,6 +1,7 @@
 import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { pageSources } from '../audit/page-sources.ts'
+import { addsSource } from '../citations/adds-source.ts'
 import { citesNewSource } from '../citations/cites-new-source.ts'
 import { completeNumberedSources } from '../citations/complete-numbered-sources.ts'
 import { groupedClaimRefs } from '../citations/grouped-claim-refs.ts'
@@ -33,9 +34,9 @@ import { readPageText } from './read-page-text.ts'
  * list gets the entry for that source in the same write.
  *
  * A page that adds no source has nothing for the marker to mean. Resolved all
- * the same, it credited the claim to whichever article stood last in the list. One that
- * lists an article a second time did add an entry, and that entry is the right
- * one.
+ * the same, it credited the claim to whichever article stood last in the list.
+ * `resolveListedSource` has run before, so a page that already listed the clip
+ * no longer carries the marker here.
  *
  * A bracket grouping several markers is refused only when this change wrote it:
  * a page that already had one can still be updated, and the audit names it.
@@ -56,15 +57,8 @@ export const claimRefFailure = async (
   )
   if (grouped.length > 0)
     return `${grouped.join(', ')} groups several markers in one bracket, which nothing can check: write one bracket each, [S1] [S2]`
-  if (citesNewSource(result.text)) {
-    const before = pageSources(committed)
-    const after = pageSources(result.text)
-    if (
-      after.length <= before.length &&
-      after.every((source) => before.includes(source))
-    )
-      return '[SNEW] names a source the page never added: append this clip to sources:, or cite the entry the page already has by its number'
-  }
+  if (citesNewSource(result.text) && !addsSource(committed, result.text))
+    return '[SNEW] names a source the page never added: append this clip to sources:, or cite the entry the page already has by its number'
   const text = completeNumberedSources(resolveNewSourceMarker(result.text))
   if (text !== result.text) await writeFile(join(worktree, path), text)
   const unresolved = unresolvedClaimRefs(pageClaimRefs(text), pageSources(text))

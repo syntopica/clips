@@ -9,7 +9,7 @@ import { readVexaBodyArticle } from './read-vexa-body-article.ts'
 import { writeClip } from './write-clip.ts'
 
 /** Promote one body-content article: the email is the article, so nothing is
- * fetched - the newest matching body comes out of Vexa's local store, goes
+ * fetched - the body its address names comes out of Vexa's local store, goes
  * through the same general extraction the drain uses, and the raw HTML becomes
  * `source.html`.
  *

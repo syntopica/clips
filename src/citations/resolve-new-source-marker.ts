@@ -1,4 +1,5 @@
 import { pageSources } from '../audit/page-sources.ts'
+import { outsideCode } from './outside-code.ts'
 
 /** Replace every `[SNEW]` in a page with the position of its last `sources:`
  * entry, and return the rewritten text.
@@ -27,12 +28,19 @@ import { pageSources } from '../audit/page-sources.ts'
  * bracketed form was resolved until 2026-09-11, when a clip cited `[S24]` in
  * its claims and left `- SNEW -` in the list underneath. Both spellings are
  * the same marker, so both resolve; the bare one is anchored to the start of a
- * list line, because `SNEW` loose in prose is not a citation. */
-export const resolveNewSourceMarker = (page: string): string => {
-  const count = pageSources(page).length
-  if (count === 0) return page
-  const marker = `S${String(count)}`
-  return page
-    .replaceAll('[SNEW]', `[${marker}]`)
-    .replace(/^- SNEW\b/gm, `- ${marker}`)
+ * list line, because `SNEW` loose in prose is not a citation.
+ *
+ * `position` is for a page that already had the source, where the last entry
+ * is another one. */
+export const resolveNewSourceMarker = (
+  page: string,
+  position = pageSources(page).length,
+): string => {
+  if (position === 0) return page
+  const marker = `S${String(position)}`
+  return outsideCode(page, (text) =>
+    text
+      .replaceAll('[SNEW]', `[${marker}]`)
+      .replace(/^- SNEW\b/u, `- ${marker}`),
+  )
 }

@@ -16,6 +16,7 @@ describe('bodyArticleUrl', () => {
     expect(parseBodyArticleUrl(first)).toEqual({
       sender: 'a@digest.example',
       slug: bodySubjectSlug('週刊ニュース'),
+      text: null,
       date: SENT,
     })
   })

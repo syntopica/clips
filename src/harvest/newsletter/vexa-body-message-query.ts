@@ -6,9 +6,7 @@
  * instruction, and the mail deletion pass may have trashed the message between
  * tick and fetch. The body survives in Vexa until the upstream expunge.
  *
- * Newest first because sender+slug identity resolves resends and re-used
- * subjects to the latest body - the resend case is the one measured (OpenAI,
- * one announcement, three sends).
+ * Newest first, which `selectBodyMessage` counts on.
  *
  * Parameter: the lowercased sender address. */
 export const VEXA_BODY_MESSAGE_QUERY = `

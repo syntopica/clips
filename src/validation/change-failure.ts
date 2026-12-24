@@ -3,11 +3,11 @@ import { contestedRetainedFailure } from './contested-retained-failure.ts'
 import { contradictionsRetainedFailure } from './contradictions-retained-failure.ts'
 import { pageContentFailure } from './page-content-failure.ts'
 import { pagePathFailure } from './page-path-failure.ts'
+import { personFieldFailure } from './person-field-failure.ts'
 import { removedSectionFailure } from './removed-section-failure.ts'
 import { reviewedPageFailure } from './reviewed-page-failure.ts'
 import { sourceEntryFailure } from './source-entry-failure.ts'
 import { sourcesAppendOnlyFailure } from './sources-append-only-failure.ts'
-import { verificationFieldFailure } from './verification-field-failure.ts'
 import type { WorktreeChange } from './worktree-change.ts'
 
 /** Null when this change may be committed; otherwise why not. One rule set for
@@ -44,7 +44,7 @@ export const changeFailure = async (
   pagePathFailure(change.path) ??
   (await reviewedPageFailure(worktree, change)) ??
   (await pageContentFailure(worktree, change.path)) ??
-  (await verificationFieldFailure(worktree, change.path)) ??
+  (await personFieldFailure(worktree, change.path)) ??
   (await sourceEntryFailure(worktree, change.path)) ??
   (await claimRefFailure(worktree, change.path)) ??
   (await sourcesAppendOnlyFailure(worktree, change)) ??

@@ -29,7 +29,12 @@ export const synthesizeAndValidate = async (
     })
     return { outcome: 'needs-claude' }
   }
-  const validation = await validateSynthesis(repositories.brain, worktree, base)
+  const validation = await validateSynthesis(
+    repositories.brain,
+    worktree,
+    base,
+    clip.metadata.url,
+  )
   if (!validation.ok) {
     await routeToNeedsClaude(repositories.clips, clip, {
       stage: 'validation',

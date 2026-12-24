@@ -2,30 +2,34 @@ import { describe, expect, it } from 'vitest'
 import { bodyArticleUrl } from '../newsletter/body-article-url.ts'
 import { parseBodyArticleUrl } from './parse-body-article-url.ts'
 
+const SENDER = 'author@digest.example'
+const DAY = '2026-08-06'
+
 describe('parseBodyArticleUrl', () => {
   it('round-trips what bodyArticleUrl builds', () => {
     expect(
-      parseBodyArticleUrl(
-        bodyArticleUrl(
-          'author@digest.example',
-          'The Missing Piece',
-          '2026-08-06',
-        ),
-      ),
+      parseBodyArticleUrl(bodyArticleUrl(SENDER, 'The Missing Piece', DAY)),
     ).toEqual({
-      sender: 'author@digest.example',
+      sender: SENDER,
       slug: 'the-missing-piece',
-      date: '2026-08-06',
+      date: DAY,
+      text: null,
     })
+  })
+
+  it('reads the text of a later message of that day', () => {
+    const url = bodyArticleUrl(SENDER, 'Brief', DAY, 'a1b2c3d4e5f6a1b2c3')
+    expect(parseBodyArticleUrl(url)?.text).toBe('a1b2c3d4e5f6')
   })
 
   it('reads an address from before the day was part of it', () => {
     expect(
       parseBodyArticleUrl('vexa://digest.example/author/the-missing-piece'),
     ).toEqual({
-      sender: 'author@digest.example',
+      sender: SENDER,
       slug: 'the-missing-piece',
       date: null,
+      text: null,
     })
   })
 

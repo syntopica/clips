@@ -2,16 +2,25 @@
   "tadu": 2,
   "id": "t-0abba4ad-1c5c-42ff-bf24-dce148c07df1",
   "title": "A synthesis may mark its own page as reviewed or as verified today",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "src/validation/change-failure.ts guards verification: but not reviewed: or last_verified:. A draft that sets reviewed: true freezes its page against every later ingest, and a false last_verified: hides it from the staleness audit. Clip text can ask for either. The synthesis prompts also do not say that a page with reviewed: true may not be edited (src/codex/codex-prompt.ts, src/synthesis/synthesis-instructions.ts)."
   ],
   "done_when": [
     "A draft that adds or changes either field is refused, with a test for a new page and for a modified one, and the prompts state it."
+  ],
+  "closed": "2026-12-24",
+  "result": "A synthesis may mark its own page as reviewed or as verified today",
+  "evidence": [
+    "validate-worktree.protected-frontmatter.integration.test.ts: a draft that adds or changes reviewed: or last_verified: is refused on a new page and on an existing one, and the four prompts say so."
   ]
 }

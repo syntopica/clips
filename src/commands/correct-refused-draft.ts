@@ -54,6 +54,7 @@ export const correctRefusedDraft = async (
     repositories.brain,
     worktree,
     baseSha,
+    clip.metadata.url,
   )
   if (!validation.ok) return null
   const derived = await deriveWorktreePages(

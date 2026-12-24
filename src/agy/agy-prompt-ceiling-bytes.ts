@@ -1,3 +1,5 @@
+import { argumentCeilingBytes } from '../grade/argument-ceiling-bytes.ts'
+
 /** How large a synthesis prompt this transport may be handed, in bytes.
  *
  * agy has no working-directory flag and, told to read a path, either skims it
@@ -14,7 +16,12 @@
  * measure different things - a set of evidence files there, one prompt string
  * here.
  *
+ * Linux passes no single argument over 128 KiB, so there that is the ceiling.
+ *
  * codex has no equivalent ceiling: `codexPrompt` hands it the clip's path and
  * it reads the file itself, so an oversized clip is a context question there
  * and not a spawn one. That is why the refusal names codex as the remedy. */
-export const AGY_PROMPT_CEILING_BYTES = 512 * 1024
+export const AGY_PROMPT_CEILING_BYTES = Math.min(
+  512 * 1024,
+  argumentCeilingBytes(),
+)

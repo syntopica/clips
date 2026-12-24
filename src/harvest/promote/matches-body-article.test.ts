@@ -5,6 +5,7 @@ const location = {
   sender: 'a@digest.example',
   slug: 'weekly-roundup',
   date: '2026-08-06',
+  text: null,
 }
 
 describe('matchesBodyArticle', () => {

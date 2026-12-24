@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { textUpTo } from '../grade/text-up-to.ts'
 import type { WorkerSelection } from './worker-selection.ts'
 
 /** The selection answer, or null when it is not JSON of that shape. The
@@ -15,7 +16,7 @@ export const parseWorkerSelection = (text: string): WorkerSelection | null => {
     .object({
       pages: z.array(z.string()).max(2),
       needs_claude: z.boolean(),
-      reason: z.string().max(2000),
+      reason: textUpTo(2000),
     })
     .safeParse(parsed)
   return result.success ? result.data : null

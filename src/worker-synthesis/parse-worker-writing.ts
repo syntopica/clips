@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { textUpTo } from '../grade/text-up-to.ts'
 import type { WorkerWriting } from './worker-writing.ts'
 
 /** The writing answer, or null when it is not JSON of that shape. */
@@ -21,7 +22,7 @@ export const parseWorkerWriting = (text: string): WorkerWriting | null => {
         )
         .max(3),
       needs_claude: z.boolean(),
-      reason: z.string().max(2000),
+      reason: textUpTo(2000),
     })
     .safeParse(parsed)
   return result.success ? result.data : null

@@ -8,11 +8,13 @@ import { PAGE } from './validate-worktree-fixture-page.ts'
 import { write } from './validate-worktree-fixture-write.ts'
 
 /** What the gate says about what `draft` left in a fresh worktree. */
+const CLIP_URL = 'https://example.com/clip'
+
 const verdict = async (draft: (root: string) => void): Promise<string> => {
   const root = newBrain()
   const base = git(root, 'rev-parse', 'HEAD').trim()
   draft(root)
-  const result = await validateSynthesis(BRAIN, root, base)
+  const result = await validateSynthesis(BRAIN, root, base, CLIP_URL)
   return result.ok ? 'ok' : result.failure.reason
 }
 
@@ -51,7 +53,7 @@ describe('validateSynthesis on repeated headings and nested pages', () => {
     git(root, 'commit', '-qm', 'page')
     write(root, PAGE_PATH, `${PAGE}${examples}\n## Other\n`)
     const base = git(root, 'rev-parse', 'HEAD').trim()
-    expect(await validateSynthesis(BRAIN, root, base)).toMatchObject({
+    expect(await validateSynthesis(BRAIN, root, base, CLIP_URL)).toMatchObject({
       failure: {
         reason: expect.stringContaining('removes 1 section(s)') as string,
       },
@@ -65,7 +67,7 @@ describe('validateSynthesis on repeated headings and nested pages', () => {
     git(root, 'commit', '-qm', 'hub')
     write(root, 'projects/new.md', PAGE)
     const base = git(root, 'rev-parse', 'HEAD').trim()
-    expect(await validateSynthesis(BRAIN, root, base)).toEqual({
+    expect(await validateSynthesis(BRAIN, root, base, CLIP_URL)).toEqual({
       ok: true,
       paths: ['projects/new.md'],
     })

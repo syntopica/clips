@@ -118,7 +118,9 @@ describe('agySynthesizer', () => {
 
     expect(result.needsClaude).toBe(true)
     expect(result.pagesTouched).toEqual([])
-    expect(result.reason).toContain('512 KB argv ceiling')
+    expect(result.reason).toContain(
+      `${String(Math.round(AGY_PROMPT_CEILING_BYTES / 1024))} KB argv ceiling`,
+    )
     expect(result.reason).toContain('CLIPS_SYNTHESIS_RUNNER=codex')
   })
 

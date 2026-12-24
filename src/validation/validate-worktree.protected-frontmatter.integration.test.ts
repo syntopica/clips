@@ -59,6 +59,24 @@ describe('validateWorktree: recorded contradictions', () => {
   })
 })
 
+describe('validateWorktree: the marks of a person', () => {
+  it.each(['reviewed: true\n', 'last_verified: 2027-01-05\n'])(
+    'refuses a new page or an edit that adds %j',
+    async (field) => {
+      expect(await verdict(null, pageWith(field))).toContain('only a person')
+      expect(await verdict(PAGE, pageWith(field))).toContain('only a person')
+    },
+  )
+
+  it('refuses a moved verification date and accepts one left alone', async () => {
+    const committed = pageWith('last_verified: 2027-01-05\n')
+    expect(
+      await verdict(committed, pageWith('last_verified: 2027-02-05\n')),
+    ).toContain('last_verified:')
+    expect(await verdict(committed, `${committed}\nMore.\n`)).toBe('ok')
+  })
+})
+
 describe('validateWorktree: the verification field', () => {
   const FIELD = 'verification:'
   const EXEMPT = 'verification: exempt\n'

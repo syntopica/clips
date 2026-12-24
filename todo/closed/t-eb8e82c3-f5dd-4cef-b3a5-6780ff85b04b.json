@@ -2,16 +2,25 @@
   "tadu": 2,
   "id": "t-eb8e82c3-f5dd-4cef-b3a5-6780ff85b04b",
   "title": "Two messages with one sender, subject and day share one address",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "src/harvest/newsletter/body-article-url.ts builds the address from sender, subject and day. Two different messages of one day get the same address and only one is offered; matchesBodyArticle then takes the newest. Related: a resend is offered again when the first message was moved to the trash (vexa-body-header-query.ts leaves it out) or came more than RESEND_DAYS earlier."
   ],
   "done_when": [
     "A test with two different messages of one day offers both and promotes each with its own text."
+  ],
+  "closed": "2026-12-24",
+  "result": "Two messages with one sender, subject and day share one address",
+  "evidence": [
+    "body-message-links.test.ts and select-body-message.test.ts: two different messages of one day are offered and promoted each with its own text. A resend whose first message was moved to the trash is still offered again: a duplicate candidate, not a lost one."
   ]
 }

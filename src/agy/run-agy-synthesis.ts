@@ -1,11 +1,11 @@
-import { mkdtemp, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
+import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { CODEX_OUTPUT_SCHEMA } from '../codex/codex-output-schema.ts'
 import type { CodexRunner } from '../codex/codex-runner.ts'
 import { agyFailureTail } from '../grade/agy-failure-tail.ts'
 import { isCommandOutput } from '../grade/is-command-output.ts'
 import { unwrapAgyResponse } from '../harvest/triage/unwrap-agy-response.ts'
+import { withScratchDirectory } from '../harvest/with-scratch-directory.ts'
 import { parseAgyUsage } from '../runs/parse-agy-usage.ts'
 import { runAgy } from './run-agy.ts'
 
@@ -41,29 +41,33 @@ import { runAgy } from './run-agy.ts'
  * minutes, SIGKILL, matching the codex runner. */
 export const agySynthesisRunner = (model: string): CodexRunner => ({
   run: async (worktree, prompt) => {
-    const scratch = await mkdtemp(join(tmpdir(), 'agy-ingest-'))
-    const schemaPath = join(scratch, 'output-schema.json')
-    await writeFile(schemaPath, JSON.stringify(CODEX_OUTPUT_SCHEMA))
-    const result = await runAgy(
-      [
-        '-p',
-        prompt,
-        '--add-dir',
-        worktree,
-        '--model',
-        model,
-        '--mode',
-        'accept-edits',
-        '--dangerously-skip-permissions',
-        '--disable-slash-commands',
-        '--json-schema',
-        schemaPath,
-        '--output-format',
-        'json',
-        '--print-timeout',
-        '20m',
-      ],
-      20 * 60 * 1000,
+    const result = await withScratchDirectory(
+      'agy-ingest-',
+      async (scratch) => {
+        const schemaPath = join(scratch, 'output-schema.json')
+        await writeFile(schemaPath, JSON.stringify(CODEX_OUTPUT_SCHEMA))
+        return runAgy(
+          [
+            '-p',
+            prompt,
+            '--add-dir',
+            worktree,
+            '--model',
+            model,
+            '--mode',
+            'accept-edits',
+            '--dangerously-skip-permissions',
+            '--disable-slash-commands',
+            '--json-schema',
+            schemaPath,
+            '--output-format',
+            'json',
+            '--print-timeout',
+            '20m',
+          ],
+          20 * 60 * 1000,
+        )
+      },
     )
     if (!isCommandOutput(result))
       return {

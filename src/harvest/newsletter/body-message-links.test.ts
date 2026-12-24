@@ -86,4 +86,17 @@ describe('bodyMessageLinks', () => {
       ]),
     ).toHaveLength(2)
   })
+
+  it('gives two messages of one day an address each', () => {
+    const mail = [
+      message(FIRST_DAY, 'a1b2c3d4e5f6a1b2c3'),
+      message(FIRST_DAY, 'f6e5d4c3b2a1f6e5d4'),
+      message('2027-01-06', 'f6e5d4c3b2a1f6e5d4'),
+    ]
+
+    expect(offeredBySweeps(mail, DAYS)).toEqual([
+      'vexa://digest.example/daily/daily-brief/2027-01-05',
+      'vexa://digest.example/daily/daily-brief/2027-01-05/f6e5d4c3b2a1',
+    ])
+  })
 })
