@@ -26,6 +26,10 @@ def convert_codex(
         for obj in iter_jsonl(path):
             ts = obj.get("timestamp", "")
             if obj.get("type") == "session_meta":
+                # A subagent's log starts with its own record and then repeats
+                # its parent's. Taking the last one gave both the same file.
+                if "cwd" in meta:
+                    continue
                 payload = obj.get("payload") or {}
                 sid = payload.get("id") or sid
                 meta["created"] = payload.get("timestamp") or ts

@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-a2ebea1c-ded8-4af3-a13b-42b22e3f53a3",
   "title": "One malformed link in a newsletter stops the whole newsletter collector, that day and every day after",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found by code review on 2026-12-24 and confirmed with a small script.",
     "src/harvest/newsletter/normalize-article-url.ts:16 calls new URL on every markdown link of a digest, before anything decides whether the link is an article. src/harvest/newsletter/extract-digest-links.ts:20 and src/harvest/newsletter/heading-levels.ts:19 do not catch the error.",
@@ -18,5 +22,10 @@
   ],
   "done_when": [
     "A test with one valid digest and one digest with `https://[unsub]/x` returns the articles of the valid one."
+  ],
+  "closed": "2026-12-24",
+  "result": "One malformed link in a newsletter stops the whole newsletter collector, that day and every day after",
+  "evidence": [
+    "Links that no URL parser accepts are skipped in both readers and counted in the harvest summary. collect-digest-links.unreadable.test.ts reads a good digest beside each of the three bad addresses and keeps its article."
   ]
 }

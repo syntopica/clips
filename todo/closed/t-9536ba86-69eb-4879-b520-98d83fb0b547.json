@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-9536ba86-69eb-4879-b520-98d83fb0b547",
   "title": "Newsletters that arrive in the mail archive late are never harvested",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found by code review on 2026-12-24.",
     "src/harvest/run-harvest.ts:72 marks the newsletter sweep as done whenever the collector ran, even when it read 0 emails. The next run starts at the date of the last mark (src/harvest/triage/harvest-window-start.ts:29-38). If the mail archive had not synced yet, or a message body had not been downloaded, those emails are dated before the new start and no later run looks at them.",
@@ -17,5 +21,10 @@
   ],
   "done_when": [
     "Tests: a sweep with 0 emails, or with an empty-body message, does not advance the window, and the skipped count is printed."
+  ],
+  "closed": "2026-12-24",
+  "result": "Newsletters that arrive in the mail archive late are never harvested",
+  "evidence": [
+    "The window does not move after a sweep with no mail or with a message whose body is missing (for a week at most), starts two days before the last sweep, and leaves out newsletter articles an earlier run gave a verdict on. The number of messages without a body is printed. Covered by completes-newsletter-sweep.test.ts, harvest-window-start.test.ts and run-harvest.integration.test.ts."
   ]
 }

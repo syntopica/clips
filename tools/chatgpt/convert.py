@@ -141,8 +141,8 @@ def main() -> int:
     print(f"{empty} rendered with no visible message")
     if failed:
         print(f"{len(failed)} could not be fetched:", file=sys.stderr)
-        for identifier, error in list(failed.items())[:20]:
-            print(f"  {identifier}: {error}", file=sys.stderr)
+        for identifier, reason in list(failed.items())[:20]:
+            print(f"  {identifier}: {reason}", file=sys.stderr)
         return 2
     return 0
 

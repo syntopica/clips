@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-f328d575-cdb7-4d2e-ad86-d5170880c6d1",
   "title": "A second harvest on the same date replaces the list of the first, and its newsletter articles are never offered again",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "related": [
     "t-5f0e5dc9-a080-4c95-9fb6-a5e0b43cc1d3"
   ],
@@ -22,5 +26,10 @@
   ],
   "done_when": [
     "A test runs the harvest with newsletters and then with only saved articles on the same date, and the newsletter entries and ticks are still there."
+  ],
+  "closed": "2026-12-24",
+  "result": "A second harvest on the same date replaces the list of the first, and its newsletter articles are never offered again",
+  "evidence": [
+    "A second run on one date merges with the list on disk and keeps ticks and gone markers. run-harvest.integration.test.ts runs newsletters, ticks one, runs only the reading list and finds every newsletter article and the tick."
   ]
 }

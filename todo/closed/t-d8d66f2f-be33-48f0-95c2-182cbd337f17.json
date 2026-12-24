@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-d8d66f2f-be33-48f0-95c2-182cbd337f17",
   "title": "A line break in a title or a model's reason breaks the triage list and can add entries to it",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found by code review on 2026-12-24 and confirmed with a small script.",
     "src/harvest/triage/format-triage-entry.ts:9-10 and src/harvest/triage/format-gone-entry.ts:9 write article.reason as it came from the model. src/harvest/medium/saved-posts-as-articles.ts:20 passes the post title unchanged. Neither removes line breaks.",
@@ -17,5 +21,10 @@
   ],
   "done_when": [
     "A test with line breaks in the title and in the reason still produces exactly one line."
+  ],
+  "closed": "2026-12-24",
+  "result": "A line break in a title or a model's reason breaks the triage list and can add entries to it",
+  "evidence": [
+    "Runs of white space in titles and reasons become one space in both formatters; format-triage-entry.test.ts tries a planted entry in each."
   ]
 }
