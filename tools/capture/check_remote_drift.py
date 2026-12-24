@@ -102,14 +102,6 @@ __all__ = [
 
 import time
 
-CAPTURE_CLI = (
-    Path(__file__).parents[1]
-    / "clips"
-    / "src"
-    / "harvest"
-    / "article"
-    / "capture-medium-article-cli.ts"
-)
 DEFAULT_LIMIT = 5
 MEDIUM_HOSTS = ("medium.com", ".medium.com")
 # `https://host/path` splits into ["https:", "", "host", ...], so the host is
@@ -173,7 +165,8 @@ def main() -> int:
         f"\n{counts['unchanged']} unchanged, {counts['drifted']} drifted, "
         f"{counts['failed']} could not be fetched"
     )
-    return 0
+    # Every fetch failing is a broken transport, not a result about the articles.
+    return 1 if counts["failed"] == len(selected) else 0
 
 
 if __name__ == "__main__":

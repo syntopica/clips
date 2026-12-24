@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-320dd306-a030-4bba-b789-f4fbc29ac5d4",
   "title": "The capture service is told old states because the URL index does not follow clip moves",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found by code review on 2026-12-24.",
     "tools/capture/state_for.py works out the state from clip_dir in the URL index. Publishing moves the clip from pending to processed with git mv, and only tools/capture/rebuild.py refreshes the index; nothing in the pipeline runs it after a move.",
@@ -18,5 +22,10 @@
   ],
   "done_when": [
     "Tests: a clip moved to processed is pushed as ingested without a manual rebuild, and a rebuilt row keeps its capture date."
+  ],
+  "closed": "2026-12-24",
+  "result": "The capture service is told old states because the URL index does not follow clip moves",
+  "evidence": [
+    "The push rebuilds the index first, and rebuild reads clipped_at. Test: test_a_clip_that_moved_since_the_last_rebuild_is_pushed_as_ingested."
   ]
 }

@@ -9,7 +9,7 @@ diagram in the archive becomes a broken link, which makes the retention
 guarantee in SCHEMA.md true for text and false for figures.
 
 This walks the existing clips, fetches what they reference, writes the bytes to
-`assets/<sha256>.<ext>`, rewrites `source.html` to point at them, and records
+`assets/<sha256>.<ext>`, writes `source.local.html` pointing at them, and records
 one row per asset in the url index - including the failures, because a 404 today
 is evidence about how long these links survive.
 

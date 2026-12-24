@@ -44,7 +44,9 @@ def rebuild(repo: Path) -> None:
                 str(clip_dir.relative_to(repo)),
                 metadata.get("content_sha256") or metadata.get("contentSha256"),
                 metadata.get("title"),
-                metadata.get("captured_at") or metadata.get("capturedAt"),
+                metadata.get("clipped_at")
+                or metadata.get("captured_at")
+                or metadata.get("capturedAt"),
                 "captured",
             )
         )

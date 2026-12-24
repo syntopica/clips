@@ -210,6 +210,20 @@ def test_main_with_refetch_counts_each_outcome(drift, tmp_path, monkeypatch, cap
     assert "1 unchanged, 1 drifted, 0 could not be fetched" in capsys.readouterr().out
 
 
+def test_the_medium_capture_command_exists() -> None:
+    assert load_capture_module("medium_capture_cli").medium_capture_cli().is_file()
+
+
+def test_main_fails_when_no_article_could_be_fetched(drift, tmp_path, monkeypatch) -> None:
+    def refuse(url):
+        raise RuntimeError("403")
+
+    _clip(tmp_path, "a")
+    monkeypatch.setattr(drift, "remote_body_sha", refuse)
+    monkeypatch.setattr(drift.sys, "argv", ["check_remote_drift.py", "--refetch", str(tmp_path)])
+    assert drift.main() == 1
+
+
 def test_main_narrows_to_one_clip_with_the_clip_flag(drift, tmp_path, monkeypatch, capsys) -> None:
     _clip(tmp_path, "alpha")
     _clip(tmp_path, "beta")

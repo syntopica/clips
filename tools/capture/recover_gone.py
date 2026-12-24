@@ -14,10 +14,11 @@ loss, and knowing that is worth the request.
 
 Reads the `[gone-410]` markers out of the triage files, queries the Wayback
 availability API, and writes the result into the url index's `unavailable`
-table so a future run does not repeat the attempt.
+table. A run asks about every address again, because the archive can gain a
+copy later, and keeps a copy an earlier run found.
 
 Usage:
-    recover_gone.py [--fetch]     query availability; --fetch also downloads
+    recover_gone.py
 """
 
 import sys
@@ -26,6 +27,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
+import http.client
 import json
 import urllib.error
 import urllib.parse
@@ -79,9 +81,14 @@ def main() -> int:
         return 0
     connection = connect(default_capture_archive())
     now = datetime.now(UTC).isoformat()
-    recovered = lost = 0
+    recovered = lost = failed = 0
     for url in urls:
-        snapshot = wayback_snapshot(url)
+        try:
+            snapshot = wayback_snapshot(url)
+        except (OSError, http.client.HTTPException, ValueError) as error:
+            failed += 1
+            print(f"FAILED    {url}\n          {error}")
+            continue
         connection.execute(
             load_sql("recover-gone-1"),
             (url, 410, now, now, snapshot),
@@ -93,8 +100,11 @@ def main() -> int:
             lost += 1
             print(f"LOST      {url}")
     connection.commit()
-    print(f"\n{len(urls)} gone urls: {recovered} in the archive, {lost} unrecoverable")
-    return 0
+    print(
+        f"\n{len(urls)} gone urls: {recovered} in the archive, {lost} unrecoverable, "
+        f"{failed} not answered"
+    )
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":

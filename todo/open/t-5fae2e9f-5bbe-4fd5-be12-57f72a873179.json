@@ -7,5 +7,8 @@
   "type": "chore",
   "priority": "normal",
   "kind": "task",
-  "created": "2026-12-24"
+  "created": "2026-12-24",
+  "notes": [
+    "Checked on 2026-12-24: the image step works again for new promotions. What is left is to run tools/capture/backfill_assets.py, on the machine that holds the archive, over the clips promoted since the engine was split out. source.html is no longer rewritten by it."
+  ]
 }

@@ -49,7 +49,9 @@ def test_a_clip_without_a_clip_id_line_is_unknown(write_audit, tmp_path) -> None
     assert write_audit.clip_id({"clip_dir": "clips/pending/a"}, tmp_path) == "unknown"
 
 
-def _run(write_audit, tmp_path, monkeypatch, mapped: list[dict], verdicts: list[dict]) -> Path:
+def _run(
+    write_audit, tmp_path, monkeypatch, mapped: list[dict], verdicts: list[dict], textless=()
+) -> Path:
     data = tmp_path / "instance/data"
     if not (data / "syntopica.config.json").exists():
         data = make_data_directory(tmp_path / "instance")
@@ -57,6 +59,12 @@ def _run(write_audit, tmp_path, monkeypatch, mapped: list[dict], verdicts: list[
     work = tmp_path / "work"
     work.mkdir(exist_ok=True)
     _verdicts(work, verdicts)
+    sent = [
+        row
+        for row in mapped
+        if not row["in_wiki"] and row["bucket"] != "uncaptured" and row["id"] not in textless
+    ]
+    (work / "candidates.jsonl").write_text("".join(json.dumps(row) + "\n" for row in sent))
     out = tmp_path / "audit.md"
     argv = [
         "write_audit.py",
@@ -122,25 +130,26 @@ def test_the_never_captured_rows_are_listed_for_completeness(
     assert "[title c](https://medium.com/@a/c)" in text
 
 
-def test_the_never_captured_prose_still_says_thirteen(write_audit, tmp_path, monkeypatch) -> None:
-    """Today's behaviour, and a defect: the paragraph is frozen to one harvest.
-
-    The heading and the list are computed, but the sentence under them hardcodes
-    the 2026-07-29 shape - "Six share one author and all thirteen" - so any other
-    harvest renders a count that contradicts its own heading. Recorded, not fixed.
-    """
+def test_the_report_says_nothing_the_data_does_not(write_audit, tmp_path, monkeypatch) -> None:
     mapped = [_judged("a"), _judged("c", bucket="uncaptured", clip_dir="")]
     text = _run(write_audit, tmp_path, monkeypatch, mapped, [_verdict("a")]).read_text()
-    assert "## The 1 that were never captured" in text
-    assert "all thirteen are micro-SaaS idea listicles" in text
+    assert "thirteen" not in text
+    assert "inside the band" not in text
+    assert "1 keeps against 0 skips (100% kept)" in text
 
 
-def test_a_run_with_nothing_to_judge_divides_by_zero(write_audit, tmp_path, monkeypatch) -> None:
-    """Today's behaviour, and a defect: the keep percentage is unguarded.
+def test_a_run_with_nothing_to_judge_still_writes_its_record(
+    write_audit, tmp_path, monkeypatch
+) -> None:
+    out = _run(write_audit, tmp_path, monkeypatch, [_judged("b", in_wiki=True)], [])
+    assert "0 keeps against 0 skips (0% kept)" in out.read_text()
 
-    A harvest whose Review entries are all already cited or never captured has
-    no verdicts, the id check passes on two empty sets, and the render dies in
-    `100 * len(keeps) / len(verdicts)`. Recorded, not fixed.
-    """
-    with pytest.raises(ZeroDivisionError):
-        _run(write_audit, tmp_path, monkeypatch, [_judged("b", in_wiki=True)], [])
+
+def test_a_clip_that_had_no_text_is_listed_as_not_judged(
+    write_audit, tmp_path, monkeypatch
+) -> None:
+    mapped = [_judged("a"), _judged("b")]
+    out = _run(write_audit, tmp_path, monkeypatch, mapped, [_verdict("a")], textless={"b"})
+    text = out.read_text()
+    assert "## The 1 that were not judged" in text
+    assert "[title b](https://medium.com/@a/b)" in text

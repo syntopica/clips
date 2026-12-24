@@ -56,6 +56,7 @@ __all__ = [
 ]
 
 import argparse
+import http.client
 import json
 import os
 import urllib.error
@@ -78,6 +79,7 @@ if TYPE_CHECKING:
     from tools.capture.call import call
     from tools.capture.clipped_at import clipped_at
     from tools.capture.push import push as _push
+    from tools.capture.rebuild import rebuild
     from tools.capture.rows_to_push import rows_to_push
     from tools.capture.service import Service
     from tools.capture.state_for import state_for
@@ -85,6 +87,7 @@ else:
     from call import call
     from clipped_at import clipped_at
     from push import push as _push
+    from rebuild import rebuild
     from rows_to_push import rows_to_push
     from service import Service
     from state_for import state_for
@@ -118,6 +121,9 @@ def main() -> int:
         return 2
 
     service = Service(origin, token)
+    # Publishing moves a clip and nothing else follows it: an old index would
+    # tell the service that an ingested clip is still waiting.
+    rebuild(repo)
     rows = rows_to_push(repo, args.limit)
     counts = {"pushed": 0, "skipped": 0, "failed": 0}
     for url, clip_dir in rows:
@@ -132,7 +138,8 @@ def main() -> int:
         try:
             push(service, repo, url, clip_dir, state)
             counts["pushed"] += 1
-        except (urllib.error.URLError, json.JSONDecodeError, ValueError) as error:
+        # OSError holds URLError and a timeout; a dropped connection is neither.
+        except (OSError, http.client.HTTPException, ValueError) as error:
             counts["failed"] += 1
             print(f"failed: {url}: {error}", file=sys.stderr)
 

@@ -12,6 +12,7 @@ export type DoctorCode =
   | 'archive_remotes_uninspectable'
   | 'archive_remotes_unresolvable'
   | 'archive_public_remote'
+  | 'ingest_out_of_step'
   | 'ingest_publication_unconfigured'
   | 'api_unsupported'
   | 'executables_missing'

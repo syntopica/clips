@@ -1,0 +1,89 @@
+import { spawn } from 'node:child_process'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { hostname } from 'node:os'
+import { join } from 'node:path'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { temporaryDir } from '../testing/temporary-dir.ts'
+import { writeTestFiles } from '../testing/write-test-files.ts'
+import { acquireLock } from './acquire-lock.ts'
+import { LockHeldError } from './lock-held-error.ts'
+import { releaseLock } from './release-lock.ts'
+import { takeOverStaleLock } from './take-over-stale-lock.ts'
+
+const owner = (pid: number, processStartTime = 'Mon Jan  1 00:00:00 2024') =>
+  JSON.stringify({
+    pid,
+    hostname: hostname(),
+    startedAt: '2024-01-01T00:00:00Z',
+    processStartTime,
+    command: 'clips ingest',
+  })
+
+const locked = (text: string): string => {
+  const repository = temporaryDir('clips-lock-')
+  writeTestFiles(repository, { '.ingest/lock/owner.json': text })
+  return repository
+}
+
+/** Above any pid the kernel hands out. */
+const DEAD = 2 ** 30
+
+afterEach(() => {
+  vi.unstubAllEnvs()
+})
+
+describe('acquireLock', () => {
+  it('gives a stale lock to exactly one of several processes', async () => {
+    const repository = locked(owner(DEAD))
+    const start = join(repository, 'start')
+    const program = `
+      import { existsSync } from 'node:fs'
+      import { acquireLock } from ${JSON.stringify(new URL('acquire-lock.ts', import.meta.url).href)}
+      while (!existsSync(${JSON.stringify(start)}));
+      await acquireLock(${JSON.stringify(repository)}).then(
+        () => { process.stdout.write('held') }, () => {})`
+    const runs = Array.from({ length: 4 }, async () => {
+      const child = spawn(process.execPath, [
+        '--input-type=module',
+        '--eval',
+        program,
+      ])
+      let output = ''
+      child.stdout.on('data', (chunk) => (output += String(chunk)))
+      return new Promise<string>((resolve) => {
+        child.on('close', () => {
+          resolve(output)
+        })
+      })
+    })
+    setTimeout(() => {
+      writeFileSync(start, '')
+    }, 500)
+    expect((await Promise.all(runs)).filter((text) => text === 'held')).toEqual(
+      ['held'],
+    )
+  })
+
+  it('leaves a lock alone that changed hands since it was read', async () => {
+    const repository = locked(owner(process.pid))
+    const directory = join(repository, '.ingest/lock')
+    expect(await takeOverStaleLock(directory, owner(DEAD))).toBe(false)
+    expect(readFileSync(join(directory, 'owner.json'), 'utf8')).toBe(
+      owner(process.pid),
+    )
+  })
+
+  it('keeps a lock whose owner ps cannot tell about', async () => {
+    const repository = locked(owner(DEAD))
+    vi.stubEnv('PATH', repository)
+    await expect(acquireLock(repository)).rejects.toThrow(LockHeldError)
+  })
+
+  it('is free again after its release', async () => {
+    const repository = locked(owner(DEAD))
+    await acquireLock(repository)
+    await expect(acquireLock(repository)).rejects.toThrow(LockHeldError)
+    await releaseLock(repository)
+    expect(existsSync(join(repository, '.ingest/lock'))).toBe(false)
+  })
+})

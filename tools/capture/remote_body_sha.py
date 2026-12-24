@@ -4,16 +4,13 @@ import hashlib
 import json
 import subprocess
 import time
-from pathlib import Path
+from typing import TYPE_CHECKING
 
-CAPTURE_CLI = (
-    Path(__file__).parents[1]
-    / "clips"
-    / "src"
-    / "harvest"
-    / "article"
-    / "capture-medium-article-cli.ts"
-)
+if TYPE_CHECKING:
+    from tools.capture.medium_capture_cli import medium_capture_cli
+else:
+    from medium_capture_cli import medium_capture_cli
+
 
 RETRY_PAUSE_SECONDS = 20
 
@@ -29,7 +26,7 @@ def remote_body_sha(url: str) -> str:
         if attempt:
             time.sleep(RETRY_PAUSE_SECONDS)
         result = subprocess.run(
-            ["node", str(CAPTURE_CLI), url],
+            ["node", str(medium_capture_cli()), url],
             capture_output=True,
             text=True,
             timeout=180,
@@ -38,4 +35,4 @@ def remote_body_sha(url: str) -> str:
         if result.returncode == 0:
             body = json.loads(result.stdout)["article"]["body"]
             return hashlib.sha256(body.encode("utf-8")).hexdigest()
-    raise RuntimeError(result.stderr.strip().splitlines()[-1] or "fetch failed")
+    raise RuntimeError((result.stderr.strip() or "fetch failed").splitlines()[-1])

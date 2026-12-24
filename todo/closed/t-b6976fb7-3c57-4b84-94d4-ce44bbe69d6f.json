@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-b6976fb7-3c57-4b84-94d4-ce44bbe69d6f",
   "title": "A failed request to the web archive is recorded as an article that cannot be recovered",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found by code review on 2026-12-24 and confirmed with a small script.",
     "tools/capture/wayback_snapshot.py:24-25 returns None for any error: no network, a timeout, or too many requests. None also means that the archive has no copy, so tools/capture/recover_gone.py:86-94 prints LOST, counts the article as unrecoverable and stores that.",
@@ -18,5 +22,10 @@
   ],
   "done_when": [
     "A test stores a copy, makes the next request fail, and finds the same address and first_seen in the table, with the failure reported apart."
+  ],
+  "closed": "2026-12-24",
+  "result": "A failed request to the web archive is recorded as an article that cannot be recovered",
+  "evidence": [
+    "A failed request raises, is counted apart and leaves the stored row; an upsert keeps first_seen and the copy found before. Test: test_a_failed_request_keeps_the_copy_an_earlier_run_found."
   ]
 }

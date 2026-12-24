@@ -22,7 +22,7 @@ def asset_urls(html: str) -> list[str]:
     for tag in IMG_TAG.findall(html):
         srcset = SRCSET_ATTR.search(tag)
         chosen = largest_srcset_candidate(srcset.group(1)) if srcset else None
-        if not chosen:
+        if not chosen or not chosen.startswith("http"):
             src = SRC_ATTR.search(tag)
             chosen = src.group(1) if src else None
         if chosen:

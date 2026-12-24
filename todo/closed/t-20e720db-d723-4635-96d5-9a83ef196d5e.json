@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-20e720db-d723-4635-96d5-9a83ef196d5e",
   "title": "The review pass report contains fixed conclusions from its first run, and one missing clip stops it",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found by code review on 2026-12-24.",
     "tools/review-pass/audit_lines.py:44-51 and 89-97 print sentences that were true for one run, whatever the data says: the keep rate is 'inside the band it was given', 'Six share one author and all thirteen are micro-SaaS idea listicles'. With other data the report states things nobody checked.",
@@ -18,5 +22,10 @@
   ],
   "done_when": [
     "Tests: a report with other counts has no sentence about thirteen articles, and a candidate without index.md is listed as not judged."
+  ],
+  "closed": "2026-12-24",
+  "result": "The review pass report contains fixed conclusions from its first run, and one missing clip stops it",
+  "evidence": [
+    "The fixed sentences are gone, entries without text are listed as not judged, and run-pass.sh skips a batch only when its answer has every id. Tests: test_review_pass_audit.py, test_review_pass_batch_is_judged.py."
   ]
 }

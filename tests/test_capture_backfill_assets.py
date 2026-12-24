@@ -43,6 +43,17 @@ def test_largest_srcset_candidate_is_none_for_an_empty_attribute(backfill) -> No
     assert backfill.largest_srcset_candidate("  ,  ") is None
 
 
+def test_an_address_with_commas_in_a_srcset_stays_whole(backfill) -> None:
+    wide = "https://cdn/w_1400,h_700/a.jpg"
+    srcset = f"https://cdn/w_320,h_160/a.jpg 320w,{wide} 1400w, https://cdn/b.jpg"
+    assert backfill.asset_urls(f'<img srcset="{srcset}">') == [wide]
+
+
+def test_a_relative_srcset_falls_back_to_the_src(backfill) -> None:
+    html = '<img src="https://cdn/a.jpg" srcset="/a-2x.jpg 2x">'
+    assert backfill.asset_urls(html) == ["https://cdn/a.jpg"]
+
+
 def test_asset_urls_prefers_the_srcset_over_the_src(backfill) -> None:
     html = '<img src="https://cdn/small.jpg" srcset="https://cdn/big.jpg 2000w">'
     assert backfill.asset_urls(html) == ["https://cdn/big.jpg"]
@@ -113,7 +124,9 @@ def test_a_fetched_asset_is_stored_under_its_hash_and_the_markup_rewritten(
     digest = hashlib.sha256(body).hexdigest()
     assert result == {"clip": "a", "ok": 1, "failed": 0}
     assert (clip / "assets" / f"{digest}.png").read_bytes() == body
-    assert f"assets/{digest}.png" in (clip / "source.html").read_text()
+    assert f"assets/{digest}.png" in (clip / "source.local.html").read_text()
+    # A ledger hashes this file.
+    assert (clip / "source.html").read_text() == '<img src="https://cdn/i.png">'
     manifest = json.loads((clip / "assets.json").read_text())
     assert manifest["source"] == "backfill"
     assert manifest["assets"]["https://cdn/i.png"]["sha256"] == digest
@@ -147,6 +160,36 @@ def test_markup_is_left_alone_when_every_fetch_failed(
     clip = write_clip(tmp_path, "clips/pending/a", files={"source.html": markup})
     backfill.backfill_clip(clip, connection, dry_run=False)
     assert (clip / "source.html").read_text() == markup
+    assert not (clip / "source.local.html").exists()
+
+
+def test_addresses_that_share_a_beginning_each_get_their_own_file(
+    backfill, tmp_path, connection, monkeypatch
+) -> None:
+    monkeypatch.setattr(backfill, "fetch", lambda url: (url.encode(), "ok", "image/png"))
+    urls = ["https://cdn/a.png", "https://cdn/a.png?w=800"]
+    markup = "".join(f'<img src="{url}">' for url in urls) + "https://cdn/a.png?w=9"
+    clip = write_clip(tmp_path, "clips/pending/a", files={"source.html": markup})
+    backfill.backfill_clip(clip, connection, dry_run=False)
+    first, second = (f"assets/{hashlib.sha256(url.encode()).hexdigest()}.png" for url in urls)
+    assert (clip / "source.local.html").read_text() == (
+        f'<img src="{first}"><img src="{second}">https://cdn/a.png?w=9'
+    )
+
+
+def test_a_second_backfill_fetches_only_what_failed_and_keeps_the_rest(
+    backfill, tmp_path, connection, monkeypatch
+) -> None:
+    markup = '<img src="https://cdn/a.png"><img src="https://cdn/b.png">'
+    clip = write_clip(tmp_path, "clips/pending/a", files={"source.html": markup})
+    answers = {"https://cdn/a.png": (b"a", "ok", "image/png")}
+    monkeypatch.setattr(backfill, "fetch", lambda url: answers.get(url, (None, "http-503", None)))
+    backfill.backfill_clip(clip, connection, dry_run=False)
+    answers = {"https://cdn/b.png": (b"b", "ok", "image/png")}
+    assert backfill.backfill_clip(clip, connection, dry_run=False)["ok"] == 1
+    assets = json.loads((clip / "assets.json").read_text())["assets"]
+    assert {entry["status"] for entry in assets.values()} == {"ok"}
+    assert "cdn" not in (clip / "source.local.html").read_text()
 
 
 def test_the_escaped_form_of_a_url_is_rewritten_too(
@@ -159,7 +202,7 @@ def test_the_escaped_form_of_a_url_is_rewritten_too(
         files={"source.html": '<img src="https://cdn/i.png?w=1&amp;q=2">'},
     )
     backfill.backfill_clip(clip, connection, dry_run=False)
-    assert "cdn" not in (clip / "source.html").read_text()
+    assert "cdn" not in (clip / "source.local.html").read_text()
 
 
 def test_pending_lists_only_clips_with_no_manifest(backfill, tmp_path) -> None:

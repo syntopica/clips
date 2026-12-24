@@ -1,7 +1,6 @@
 """Backfill clip: extracted from backfill_assets.py."""
 
 import hashlib
-import html as html_module
 import json
 import sqlite3
 from collections.abc import Callable
@@ -15,11 +14,15 @@ if TYPE_CHECKING:
     from tools.capture.clip_result import ClipResult
     from tools.capture.extension_for import extension_for
     from tools.capture.load_sql import load_sql as read_sql
+    from tools.capture.recorded_assets import recorded_assets
+    from tools.capture.with_local_images import with_local_images
 else:
     from asset_urls import asset_urls
     from clip_result import ClipResult
     from extension_for import extension_for
     from load_sql import load_sql as read_sql
+    from recorded_assets import recorded_assets
+    from with_local_images import with_local_images
 
 load_sql = partial(read_sql, directory=Path(__file__).parent)
 
@@ -31,7 +34,10 @@ def backfill_clip(
     *,
     get_fetch: Callable[[], Callable[..., tuple[bytes | None, str, str | None]]],
 ) -> ClipResult:
-    """Fetch one clip's assets, rewrite its markup, and record every outcome.
+    """Fetch one clip's assets and record every outcome.
+
+    `source.html` stays as captured: its bytes are in the content hash a ledger
+    keeps, so the markup that points at the local images is a file of its own.
 
     A clip with no `source.html` is skipped rather than failed, and a fetch that
     came back empty still gets an `assets` row: a 404 is evidence about how long
@@ -41,16 +47,15 @@ def backfill_clip(
     html_path = clip_dir / "source.html"
     if not html_path.exists():
         return {"clip": clip_dir.name, "skipped": "no source.html"}
-    html = html_path.read_text(errors="ignore")
-    urls = asset_urls(html)
+    html = html_path.read_text(encoding="utf-8", errors="ignore")
+    manifest = recorded_assets(clip_dir)
+    urls = [url for url in asset_urls(html) if manifest.get(url, {}).get("status") != "ok"]
     capture_id = clip_dir.name
     if dry_run:
         return {"clip": capture_id, "would_fetch": len(urls)}
 
     assets_dir = clip_dir / "assets"
     assets_dir.mkdir(exist_ok=True)
-    manifest: dict[str, dict[str, str | int]] = {}
-    rewritten = html
     ok = failed = 0
     for url in urls:
         body, status, content_type = fetch(url)
@@ -67,12 +72,6 @@ def backfill_clip(
                 "sha256": digest,
                 "bytes": len(body),
             }
-            # Replace both the raw and the escaped form: the markup holds the
-            # escaped one, but a page can carry either.
-            local = f"assets/{name}"
-            rewritten = rewritten.replace(url, local).replace(
-                html_module.escape(url, quote=False), local
-            )
             ok += 1
         entry = manifest[url]
         connection.execute(
@@ -94,9 +93,13 @@ def backfill_clip(
             },
             indent=2,
         )
-        + "\n"
+        + "\n",
+        encoding="utf-8",
     )
     if ok:
-        html_path.write_text(rewritten)
+        files = {url: str(entry["file"]) for url, entry in manifest.items() if "file" in entry}
+        (clip_dir / "source.local.html").write_text(
+            with_local_images(html, files), encoding="utf-8"
+        )
     connection.commit()
     return {"clip": capture_id, "ok": ok, "failed": failed}

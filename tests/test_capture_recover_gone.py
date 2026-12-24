@@ -81,12 +81,13 @@ def test_wayback_snapshot_is_none_when_the_snapshot_is_not_available(recover, mo
     assert recover.wayback_snapshot("https://medium.com/@a/gone") is None
 
 
-def test_wayback_snapshot_swallows_a_transport_failure(recover, monkeypatch) -> None:
+def test_wayback_snapshot_does_not_hide_a_transport_failure(recover, monkeypatch) -> None:
     def refuse(request, timeout=None):
         raise TimeoutError("archive.org did not answer")
 
     monkeypatch.setattr(recover.urllib.request, "urlopen", refuse)
-    assert recover.wayback_snapshot("https://medium.com/@a/gone") is None
+    with pytest.raises(TimeoutError):
+        recover.wayback_snapshot("https://medium.com/@a/gone")
 
 
 def test_main_says_so_when_no_markers_exist(recover, tmp_path, monkeypatch, capsys) -> None:
@@ -137,3 +138,30 @@ def test_every_gone_url_is_stamped_with_the_410_it_returned(recover, tmp_path, m
     ).fetchone()
     assert status == 410
     assert first_seen == last_tried
+
+
+def test_a_failed_request_keeps_the_copy_an_earlier_run_found(
+    recover, tmp_path, monkeypatch, capsys
+) -> None:
+    triage = _triage(tmp_path, "- [gone-410] [A](https://a/x) - removed\n")
+    monkeypatch.setattr(recover, "default_triage_directory", lambda: triage)
+    monkeypatch.setattr(recover, "default_capture_archive", lambda: tmp_path)
+    monkeypatch.setattr(recover, "wayback_snapshot", lambda url: "https://web.archive/x")
+    assert recover.main() == 0
+    connection = load_capture_module("url_index").connect(tmp_path)
+    stored = connection.execute(load_sql("capture_recover_gone/select-unavailable")).fetchall()
+
+    def refuse(url):
+        raise TimeoutError("too many requests")
+
+    monkeypatch.setattr(recover, "wayback_snapshot", refuse)
+    assert recover.main() == 1
+    assert (
+        connection.execute(load_sql("capture_recover_gone/select-unavailable")).fetchall() == stored
+    )
+    assert "0 unrecoverable, 1 not answered" in capsys.readouterr().out
+
+    monkeypatch.setattr(recover, "wayback_snapshot", lambda url: None)
+    recover.main()
+    (again,) = connection.execute(load_sql("capture_recover_gone/select-unavailable")).fetchall()
+    assert (again[2], again[4]) == (stored[0][2], "https://web.archive/x")

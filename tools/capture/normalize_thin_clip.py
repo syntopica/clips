@@ -129,14 +129,6 @@ import re
 CROCKFORD = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
 TOOL_VERSION = "0.1.0"
 CLIP_SOURCE = "ios-shortcut"
-CAPTURE_CLI = (
-    Path(__file__).parents[1]
-    / "clips"
-    / "src"
-    / "harvest"
-    / "article"
-    / "capture-medium-article-cli.ts"
-)
 # `(?!//)` is load-bearing: the leaked URL sits on its own continuation line and
 # `https:` is a perfectly good key pattern, so without it the URL is read as a
 # new field and the `url` value is left holding only the Shortcuts label.

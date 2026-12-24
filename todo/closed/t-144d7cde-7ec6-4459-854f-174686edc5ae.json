@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-144d7cde-7ec6-4459-854f-174686edc5ae",
   "title": "One slow answer from the capture service stops the publishing of the whole URL index",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found by code review on 2026-12-24 and confirmed with a local test server.",
     "tools/capture/push_index_to_service.py:135 counts a failed row and goes on, but it only catches URLError, JSONDecodeError and ValueError. When the service accepts the request and then answers too late or closes the connection, tools/capture/call.py:27 raises TimeoutError or RemoteDisconnected, and neither is one of those.",
@@ -18,5 +22,10 @@
   ],
   "done_when": [
     "A test with a row that times out and a row whose connection is closed shows both counted as failed, the rows after them sent, and exit code 1."
+  ],
+  "closed": "2026-12-24",
+  "result": "One slow answer from the capture service stops the publishing of the whole URL index",
+  "evidence": [
+    "OSError and HTTPException count the row as failed. Test: test_a_slow_or_dropped_answer_costs_one_row."
   ]
 }

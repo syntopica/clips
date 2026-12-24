@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-bc946c42-826e-408c-9b81-de80b4474852",
   "title": "Backfilling images rewrites files that count as immutable, and can damage addresses that share a beginning",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found by code review on 2026-12-24.",
     "tools/capture/backfill_clip.py:100-101 writes source.html again with local image paths. src/clips/immutable-clip-files.ts includes that file in the content hash a ledger keeps, so a backfill over clips that are already ingested makes them all look changed since they were read.",
@@ -19,5 +23,10 @@
   ],
   "done_when": [
     "Tests: the content hash is the same before and after a backfill, two addresses that share a beginning are both right, and an address with commas is downloaded."
+  ],
+  "closed": "2026-12-24",
+  "result": "Backfilling images rewrites files that count as immutable, and can damage addresses that share a beginning",
+  "evidence": [
+    "source.html stays as captured and source.local.html points at the images; addresses are replaced whole, longest first; srcset is split as HTML defines it; a second backfill starts from assets.json. Tests in test_capture_backfill_assets.py."
   ]
 }

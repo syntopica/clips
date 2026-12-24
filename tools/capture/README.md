@@ -68,8 +68,9 @@ Design:
 ## Asset backfill
 
 `backfill_assets.py` fetches what a captured page references, writes it to
-`assets/<sha256>.<ext>`, rewrites `source.html` to point locally, and records
-every asset — successes and failures — in the index.
+`assets/<sha256>.<ext>`, writes `source.local.html` pointing at them
+(`source.html` stays as captured, because a ledger hashes it), and records every
+asset — successes and failures — in the index.
 
     uv run python tools/capture/backfill_assets.py --dry-run --all
     uv run python tools/capture/backfill_assets.py --all [--limit N]

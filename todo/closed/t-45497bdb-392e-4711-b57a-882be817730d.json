@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-45497bdb-392e-4711-b57a-882be817730d",
   "title": "The quote audit does not check quotations that continue on another line",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found by code review on 2026-12-24 and confirmed with a small script.",
     "src/audit/page-quoted-claims.ts:25-34 works line by line. A quotation that wraps, or whose marker is on the following line, is not counted and not reported. The wiki's pages wrap their lines, so this is a common shape.",
@@ -17,5 +21,10 @@
   ],
   "done_when": [
     "A test with a quotation over two lines, and one with its marker on the next line, both return the claim."
+  ],
+  "closed": "2026-12-24",
+  "result": "The quote audit does not check quotations that continue on another line",
+  "evidence": [
+    "Quotations are looked for in whole paragraphs and list items (prose-blocks.ts); a paragraph with an odd number of quote marks is read line by line. Tests in page-quoted-claims.test.ts."
   ]
 }

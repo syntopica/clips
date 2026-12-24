@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-f56e06d2-ee99-4550-a529-54d5129e01a7",
   "title": "Two processes can both take over the same stale lock",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found by code review on 2026-12-24.",
     "src/lock/acquire-lock.ts:35-46 reads the owner, decides that the lock is stale and then removes the directory without checking that it is still the one it read. A second process that made the same decision can remove the lock the first one has just created.",
@@ -18,5 +22,10 @@
   ],
   "done_when": [
     "A test with several processes on one stale lock shows that exactly one takes it, and a failing `ps` leaves the lock in place."
+  ],
+  "closed": "2026-12-24",
+  "result": "Two processes can both take over the same stale lock",
+  "evidence": [
+    "A stale lock is taken over with one mkdir named after its dead owner, and the owner is read again afterwards; only exit 1 with no error text from ps means a dead process. Test: four processes on one stale lock, exactly one holds it."
   ]
 }

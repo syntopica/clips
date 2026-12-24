@@ -31,6 +31,7 @@ entrypoint = [
   "tools/chatgpt/queue.py",
   "tools/chatgpt/triage.py",
   "tools/daily/pending_clip_ids.py",
+  "tools/review-pass/batch_is_judged.py",
   "tools/review-pass/build_batches.py",
   "tools/review-pass/extract_review_entries.py",
   "tools/review-pass/map_to_clips.py",

@@ -2,22 +2,14 @@
 
 import json
 import subprocess
-from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
+    from tools.capture.medium_capture_cli import medium_capture_cli
     from tools.capture.thin_clip_error import ThinClipError
 else:
+    from medium_capture_cli import medium_capture_cli
     from thin_clip_error import ThinClipError
-
-CAPTURE_CLI = (
-    Path(__file__).parents[1]
-    / "clips"
-    / "src"
-    / "harvest"
-    / "article"
-    / "capture-medium-article-cli.ts"
-)
 
 
 def capture_article(url: str) -> dict[str, Any]:
@@ -30,7 +22,7 @@ def capture_article(url: str) -> dict[str, Any]:
     Cloudflare rejects Node's and curl's TLS fingerprints and accepts Python's.
     """
     result = subprocess.run(
-        ["node", str(CAPTURE_CLI), url],
+        ["node", str(medium_capture_cli()), url],
         capture_output=True,
         text=True,
         timeout=180,

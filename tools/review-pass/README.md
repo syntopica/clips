@@ -32,8 +32,8 @@ python3 tools/review-pass/write_audit.py "$work" "$work/review-mapped.jsonl" \
 ```
 
 Step 4 is the only one that costs anything: one `codex exec` per batch of 40. It
-is resumable - a batch whose verdict file is already non-empty is skipped - so a
-failed run costs only what failed. Step 5 refuses to write unless every
+is resumable - a batch whose verdict file answers all of its ids is skipped - so
+a failed run costs only what failed. Step 5 refuses to write unless every
 candidate has exactly one verdict and no verdict names an id that was never
 sent, which is what makes the shortlist's completeness checkable rather than
 assumed.

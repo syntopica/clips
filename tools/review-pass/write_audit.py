@@ -4,7 +4,7 @@ Usage: write_audit.py <work-directory> <review-mapped.jsonl> <out.md>
                       <harvest-date> <audit-date>
 
 Reads every verdict file the pass produced and refuses to write unless the ids
-line up with the candidates exactly - a batch that silently dropped entries
+line up with the candidates that were sent exactly - a batch that silently dropped entries
 would otherwise become a shortlist that looks complete.
 """
 
@@ -61,9 +61,17 @@ def main(argv: list[str]) -> int:
         for verdict in json.loads(produced.read_text())["verdicts"]:
             verdicts[verdict["id"]] = verdict
 
-    candidates = {
-        row["id"]: row for row in mapped if not row["in_wiki"] and row["bucket"] != "uncaptured"
+    sent = {
+        json.loads(line)["id"]
+        for line in (work / "candidates.jsonl").read_text().splitlines()
+        if line
     }
+    candidates = {row["id"]: row for row in mapped if row["id"] in sent}
+    unjudged = [
+        row
+        for row in mapped
+        if row["id"] not in sent and not row["in_wiki"] and row["bucket"] != "uncaptured"
+    ]
     if set(verdicts) != set(candidates):
         missing = sorted(set(candidates) - set(verdicts))
         invented = sorted(set(verdicts) - set(candidates))
@@ -96,6 +104,7 @@ def main(argv: list[str]) -> int:
         scores,
         harvest_date,
         audit_date,
+        unjudged,
     )
     out.write_text("\n".join(lines) + "\n")
     print(f"wrote {out}: {len(keeps)} keeps, {len(uncaptured)} never captured")

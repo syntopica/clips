@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-124f4fae-d2ff-49b7-ac5e-98af02a01976",
   "title": "Doctor says ingest is ready to publish when ingest would refuse to start",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found by code review on 2026-12-24.",
     "src/doctor/doctor-ingest-readiness.ts:15-35 only checks that HEAD and origin/main resolve. src/preflight/preflight-repository.ts also needs the checkout to be on main and equal to origin/main.",
@@ -17,5 +21,10 @@
   ],
   "done_when": [
     "Tests with a wrong branch and with a local commit ahead show that doctor does not report ready."
+  ],
+  "closed": "2026-12-24",
+  "result": "Doctor says ingest is ready to publish when ingest would refuse to start",
+  "evidence": [
+    "doctor reports ingest_out_of_step and names the repository when it is not on main or main differs from origin/main. Test: another branch or a commit ahead is not ready."
   ]
 }

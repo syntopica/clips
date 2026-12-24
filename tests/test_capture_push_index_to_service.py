@@ -7,6 +7,7 @@ it itself.
 """
 
 import json
+from http.client import RemoteDisconnected
 
 import pytest
 
@@ -160,13 +161,8 @@ def test_a_dry_run_needs_no_token_and_makes_no_request(
 
     monkeypatch.delenv("CAPTURE_TOKEN", raising=False)
     monkeypatch.setattr(push_module, "call", refuse)
-    _index(
-        tmp_path,
-        [
-            ("https://a", "clips/pending/a", "2026-07-01"),
-            ("https://b", "clips/quarantine/b", "2026-07-02"),
-        ],
-    )
+    write_clip(tmp_path, "clips/pending/a", {"url": "https://a"})
+    write_clip(tmp_path, "clips/quarantine/b", {"url": "https://b"})
     monkeypatch.setattr(
         push_module.sys,
         "argv",
@@ -183,7 +179,7 @@ def test_main_reports_a_failed_row_and_exits_non_zero(
     monkeypatch.setattr(
         push_module, "call", lambda *a: (_ for _ in ()).throw(json.JSONDecodeError("bad", "", 0))
     )
-    _index(tmp_path, [("https://a", "clips/pending/a", "2026-07-01")])
+    write_clip(tmp_path, "clips/pending/a", {"url": "https://a"})
     monkeypatch.setattr(
         push_module.sys,
         "argv",
@@ -193,3 +189,44 @@ def test_main_reports_a_failed_row_and_exits_non_zero(
     captured = capsys.readouterr()
     assert "failed: https://a" in captured.err
     assert "pushed 0, skipped 0, failed 1 of 1" in captured.out
+
+
+def _push_all(push_module, tmp_path, monkeypatch, answer) -> int:
+    monkeypatch.setenv("CAPTURE_TOKEN", "not-a-real-token")
+    monkeypatch.setattr(push_module, "call", answer)
+    monkeypatch.setattr(
+        push_module.sys,
+        "argv",
+        ["push.py", "--repo", str(tmp_path), "--origin", "https://capture.example"],
+    )
+    return push_module.main()
+
+
+def test_a_clip_that_moved_since_the_last_rebuild_is_pushed_as_ingested(
+    push_module, tmp_path, monkeypatch
+) -> None:
+    _index(tmp_path, [("https://a", "clips/pending/a", "2026-07-01")])
+    write_clip(tmp_path, "clips/processed/a", {"url": "https://a", "clipped_at": "2026-07-01"})
+    sent = []
+
+    def answer(service, path, method, payload):
+        sent.append(payload)
+        return {"data": {"capture_id": "cap-1"}}
+
+    assert _push_all(push_module, tmp_path, monkeypatch, answer) == 0
+    assert sent[0]["captured_at"] == "2026-07-01"
+    assert sent[1] == {"state": "ingested", "clip_dir": "clips/processed/a"}
+
+
+def test_a_slow_or_dropped_answer_costs_one_row(push_module, tmp_path, monkeypatch, capsys) -> None:
+    for name in ("a", "b", "c"):
+        write_clip(tmp_path, f"clips/pending/{name}", {"url": f"https://{name}"})
+    errors = {"https://a": TimeoutError("slow"), "https://b": RemoteDisconnected("closed")}
+
+    def answer(service, path, method, payload):
+        if payload.get("url") in errors:
+            raise errors[payload["url"]]
+        return {"data": {"capture_id": "cap-1"}}
+
+    assert _push_all(push_module, tmp_path, monkeypatch, answer) == 1
+    assert "pushed 1, skipped 0, failed 2 of 3" in capsys.readouterr().out

@@ -18,6 +18,7 @@ def audit_lines(
     scores: "Counter[int]",
     harvest_date: str,
     audit_date: str,
+    unjudged: "list[MappedRow]",
 ) -> list[str]:
     """Write the whole record, so the joining in `main` stays readable."""
     skips = judged - len(keeps)
@@ -47,8 +48,7 @@ def audit_lines(
         "",
         "The pass was told to expect mostly skips, on the grounds that this bucket is",
         "what an earlier classifier was already unsure about. It returned",
-        f"{len(keeps)} keeps against {skips} skips - {round(100 * len(keeps) / judged)}%, inside the band it was given, so the",
-        "instruction did not simply flatten it.",
+        f"{len(keeps)} keeps against {skips} skips ({round(100 * len(keeps) / max(judged, 1))}% kept).",
         "",
         f"## Where the {len(mapped)} went",
         "",
@@ -56,6 +56,7 @@ def audit_lines(
         "| ------ | ----- | ------------- |",
         f"| Already in the wiki | {in_wiki} | cited by a page; nothing to decide |",
         f"| Judged this run | {judged} | captured, not yet cited |",
+        f"| Not judged | {len(unjudged)} | captured, but the clip has no text on disk; see below |",
         f"| Never captured | {len(uncaptured)} | not on disk; see below |",
         "",
         f"Score distribution over the {judged} judged: "
@@ -86,14 +87,21 @@ def audit_lines(
         "",
         f"## The {len(uncaptured)} that were never captured",
         "",
-        "No clip on disk and no wiki citation, so nothing was read to judge them. Six",
-        "share one author and all thirteen are micro-SaaS idea listicles, dev-tool",
-        "opinion pieces or model-hype recaps - the shape the first pass sends to Review",
-        "and the second pass skips. They are listed for completeness, not as a backlog:",
-        "recovering them means a fetch, and the titles do not earn one.",
+        "No clip on disk and no wiki citation, so nothing was read to judge them. They",
+        "are listed for completeness: judging one means fetching it first.",
         "",
     ]
     lines += [f"- [{row['title']}]({row['url']}) - _{row['topic']}_" for row in uncaptured]
+
+    if unjudged:
+        lines += [
+            "",
+            f"## The {len(unjudged)} that were not judged",
+            "",
+            "Their clip directory had no `index.md` when the batches were built.",
+            "",
+        ]
+        lines += [f"- [{row['title']}]({row['url']}) - _{row['topic']}_" for row in unjudged]
 
     lines += [
         "",
