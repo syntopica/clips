@@ -3,6 +3,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { hostname } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { deadPid } from '../testing/dead-pid.ts'
 import { temporaryDir } from '../testing/temporary-dir.ts'
 import { writeTestFiles } from '../testing/write-test-files.ts'
 import { acquireLock } from './acquire-lock.ts'
@@ -25,8 +26,7 @@ const locked = (text: string): string => {
   return repository
 }
 
-/** Above any pid the kernel hands out. */
-const DEAD = 2 ** 30
+const DEAD = deadPid()
 
 afterEach(() => {
   vi.unstubAllEnvs()

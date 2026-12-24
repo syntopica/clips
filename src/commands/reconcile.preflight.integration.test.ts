@@ -20,8 +20,15 @@ const CLIP_FILES = {
   'index.md': '# t\n',
 }
 
+// Not `origin/HEAD`: a fetch of git 2.48 or later creates it by itself.
 const heads = (repository: string): string =>
-  git(repository, 'for-each-ref', '--format=%(refname) %(objectname)')
+  git(
+    repository,
+    'for-each-ref',
+    '--format=%(refname) %(objectname)',
+    'refs/heads',
+    'refs/remotes/origin/main',
+  )
 
 describe('reconcile --cited checks both repositories before it writes', () => {
   let brain: string

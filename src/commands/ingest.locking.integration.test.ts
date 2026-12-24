@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { deadPid } from '../testing/dead-pid.ts'
 import { git } from '../testing/git.ts'
 import { BRAIN_ENGINE_PRESENT } from './brain-engine-present.ts'
 import { fixture } from './ingest-test-fixture.ts'
@@ -43,7 +44,7 @@ describe.skipIf(!BRAIN_ENGINE_PRESENT)('clips ingest - the run lock', () => {
     writeFileSync(
       join(brain, '.ingest/lock/owner.json'),
       JSON.stringify({
-        pid: 999_999_999,
+        pid: deadPid(),
         hostname: hostname(),
         startedAt: '2026-01-01T00:00:00Z',
         processStartTime: 'long ago',
