@@ -36,32 +36,40 @@ describe('acquireLock', () => {
   it('gives a stale lock to exactly one of several processes', async () => {
     const repository = locked(owner(DEAD))
     const start = join(repository, 'start')
+    // Each one stays until all have tried: the lock of a process that has ended
+    // is stale again, and a slow one is right to take it.
     const program = `
       import { existsSync } from 'node:fs'
       import { acquireLock } from ${JSON.stringify(new URL('acquire-lock.ts', import.meta.url).href)}
+      process.stdin.resume()
       while (!existsSync(${JSON.stringify(start)}));
-      await acquireLock(${JSON.stringify(repository)}).then(
-        () => { process.stdout.write('held') }, () => {})`
-    const runs = Array.from({ length: 4 }, async () => {
-      const child = spawn(process.execPath, [
-        '--input-type=module',
-        '--eval',
-        program,
-      ])
-      let output = ''
-      child.stdout.on('data', (chunk) => (output += String(chunk)))
-      return new Promise<string>((resolve) => {
-        child.on('close', () => {
-          resolve(output)
-        })
-      })
-    })
+      process.stdout.write(await acquireLock(${JSON.stringify(repository)}).then(
+        () => 'held', () => 'refused'))`
+    const children = Array.from({ length: 4 }, () =>
+      spawn(process.execPath, ['--input-type=module', '--eval', program]),
+    )
+    const runs = children.map(
+      async (child) =>
+        new Promise<string>((resolve) => {
+          child.stdout.once('data', (chunk) => {
+            resolve(String(chunk))
+          })
+          child.once('close', () => {
+            resolve('ended without an answer')
+          })
+        }),
+    )
     setTimeout(() => {
       writeFileSync(start, '')
     }, 500)
-    expect((await Promise.all(runs)).filter((text) => text === 'held')).toEqual(
-      ['held'],
-    )
+    const answers = await Promise.all(runs)
+    for (const child of children) child.stdin.end()
+    expect(answers.toSorted()).toEqual([
+      'held',
+      'refused',
+      'refused',
+      'refused',
+    ])
   })
 
   it('leaves a lock alone that changed hands since it was read', async () => {
