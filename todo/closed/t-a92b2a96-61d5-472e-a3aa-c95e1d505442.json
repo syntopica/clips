@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-a92b2a96-61d5-472e-a3aa-c95e1d505442",
   "title": "A new claim is credited to an old source when the model forgets to list the clip as a source",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "related": [
     "t-4b846d42-bf84-4a65-b3c2-e5d93d34ec11"
   ],
@@ -20,5 +24,10 @@
   ],
   "done_when": [
     "A test with `[SNEW]` and an unchanged list is refused with a message that names the missing source."
+  ],
+  "closed": "2026-12-24",
+  "result": "A new claim is credited to an old source when the model forgets to list the clip as a source",
+  "evidence": [
+    "claimRefFailure refuses [SNEW] when no entry was added, before resolving it, and says to append the clip or cite the existing entry by number; tested in claim-ref-failure.test.ts"
   ]
 }

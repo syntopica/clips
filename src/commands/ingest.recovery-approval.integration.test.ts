@@ -1,6 +1,7 @@
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { preflightRepository } from '../preflight/preflight-repository.ts'
 import { approveCommit } from '../publish/approve-commit.ts'
 import type { Synthesizer } from '../synthesis/synthesizer.ts'
 import { git } from '../testing/git.ts'
@@ -107,6 +108,7 @@ describe.skipIf(!BRAIN_ENGINE_PRESENT)(
       const { output } = await rerun({ brain, clips })
       expect(output).toContain(`recovered ${BRANCH}: publication resumed`)
       expect(git(brainOrigin, 'rev-parse', 'main')).toBe(tip)
+      expect(await preflightRepository(brain)).toEqual({ ok: true })
       expect(git(brain, 'for-each-ref', 'refs/approved-publishes')).toBe('')
     })
   },

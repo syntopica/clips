@@ -1,4 +1,6 @@
+import { isFrontmatterListItem } from '../audit/is-frontmatter-list-item.ts'
 import type { SourcesBlockBounds } from './sources-block-bounds.ts'
+
 /** Where a page's frontmatter `sources:` entries sit, as the line range after
  * the key up to the next top-level key, or null when the frontmatter has no
  * such key. The same bounds `frontmatterListLines` reads. */
@@ -13,6 +15,10 @@ export const sourcesBlockRange = (
   )
   if (key === -1) return null
   let end = key + 1
-  while (end < close && !/^\S/.test(lines[end] ?? '')) end += 1
+  while (
+    end < close &&
+    (!/^\S/.test(lines[end] ?? '') || isFrontmatterListItem(lines[end] ?? ''))
+  )
+    end += 1
   return { start: key + 1, end }
 }

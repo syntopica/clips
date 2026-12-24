@@ -1,10 +1,12 @@
 import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { pageSources } from '../audit/page-sources.ts'
+import { citesNewSource } from '../citations/cites-new-source.ts'
 import { completeNumberedSources } from '../citations/complete-numbered-sources.ts'
 import { pageClaimRefs } from '../citations/page-claim-refs.ts'
 import { resolveNewSourceMarker } from '../citations/resolve-new-source-marker.ts'
 import { unresolvedClaimRefs } from '../citations/unresolved-claim-refs.ts'
+import { committedPageText } from './committed-page-text.ts'
 import { readPageText } from './read-page-text.ts'
 
 /** Null when every marker on this page names a source the page has; otherwise
@@ -29,6 +31,9 @@ import { readPageText } from './read-page-text.ts'
  * path is known safe before anything is written back. A numbered `## Sources`
  * list gets the entry for that source in the same write.
  *
+ * A page that adds no source has nothing for the marker to mean. Resolved all
+ * the same, it credited the claim to whichever article stood last in the list.
+ *
  * A page whose file has already disqualified itself - a symlink, a binary, an
  * oversized blob - is left to `pageContentFailure`, which runs after this in the
  * same chain and names the real problem. */
@@ -38,6 +43,11 @@ export const claimRefFailure = async (
 ): Promise<string | null> => {
   const result = await readPageText(worktree, path)
   if (!result.ok) return null
+  if (citesNewSource(result.text)) {
+    const before = pageSources((await committedPageText(worktree, path)) ?? '')
+    if (pageSources(result.text).every((source) => before.includes(source)))
+      return '[SNEW] names a source the page never added: append this clip to sources:, or cite the entry the page already has by its number'
+  }
   const text = completeNumberedSources(resolveNewSourceMarker(result.text))
   if (text !== result.text) await writeFile(join(worktree, path), text)
   const unresolved = unresolvedClaimRefs(pageClaimRefs(text), pageSources(text))

@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-f9dda13c-7586-4acd-b252-1f49d0b1ccce",
   "title": "After ingest recovers a published branch, the next run refuses to start",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found by code review on 2026-12-24.",
     "src/commands/recover-ingest-branches.ts:35-47 pushes an approved branch to origin/main but never moves the local main forward. The normal path does that in src/publish/publish-committed-clip.ts:29-30.",
@@ -18,5 +22,10 @@
   ],
   "done_when": [
     "A test runs the recovery and then the preflight, and the preflight passes."
+  ],
+  "closed": "2026-12-24",
+  "result": "After ingest recovers a published branch, the next run refuses to start",
+  "evidence": [
+    "resume-approved-branch.ts fetches and fast-forwards after the recovery push; the recovery test now runs the preflight afterwards and it passes"
   ]
 }

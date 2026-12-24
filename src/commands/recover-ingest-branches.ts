@@ -1,10 +1,9 @@
 import { isAncestor } from '../git/is-ancestor.ts'
 import { listBranches } from '../git/list-branches.ts'
 import { resolveCommit } from '../git/resolve-commit.ts'
-import { runGit } from '../git/run-git.ts'
-import { clearApprovedPublish } from '../publish/clear-approved-publish.ts'
 import { isApprovedTip } from '../publish/is-approved-tip.ts'
 import { recoverIntegratedBranch } from './recover-integrated-branch.ts'
+import { resumeApprovedBranch } from './resume-approved-branch.ts'
 
 /** SPEC:296-303: an ingest/<clip_id> branch is a recovery journal, not
  * residue, and no model runs during recovery. Already-integrated branches are
@@ -32,17 +31,8 @@ export const recoverIngestBranches = async (
         )
         continue
       }
-      const push = await runGit(brainRepository, [
-        'push',
-        'origin',
-        `${tip}:refs/heads/main`,
-      ])
-      if (push.exitCode === 0)
-        await clearApprovedPublish(brainRepository, clipId)
       report.push(
-        push.exitCode === 0
-          ? `recovered ${branch}: publication resumed`
-          : `${branch}: publication retry failed, run ingest again (${push.stderr.trim()})`,
+        await resumeApprovedBranch(brainRepository, branch, clipId, tip),
       )
       continue
     }

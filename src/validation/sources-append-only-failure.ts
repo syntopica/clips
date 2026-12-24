@@ -13,20 +13,24 @@ import type { WorktreeChange } from './worktree-change.ts'
  * exists to stop.
  *
  * Only a modification is judged - a created page has no committed list to
- * preserve - and only when the page carries markers, because a list with no
- * positions pointing into it can be reordered freely. That is every page in the
- * wiki today, so this refuses nothing until the scheme is in use. */
+ * preserve. A page without markers may be reordered, because no position is
+ * pointed at, but it may not lose an entry: that entry is the only record of
+ * where the page's older claims came from. */
 export const sourcesAppendOnlyFailure = async (
   worktree: string,
   change: WorktreeChange,
 ): Promise<string | null> => {
   const texts = await modifiedPageTexts(worktree, change)
   if (texts === null) return null
-  if (pageClaimRefs(texts.current).length === 0) return null
-  return appendOnlySources(
-    pageSources(texts.committed),
-    pageSources(texts.current),
-  )
+  const before = pageSources(texts.committed)
+  const after = pageSources(texts.current)
+  if (pageClaimRefs(texts.current).length === 0) {
+    const dropped = before.filter((source) => !after.includes(source))
+    return dropped.length === 0
+      ? null
+      : `sources: lost ${dropped.slice(0, 3).join(', ')}; an entry records where older claims came from, so it is never removed`
+  }
+  return appendOnlySources(before, after)
     ? null
     : 'sources: was reordered or shortened; on a page carrying claim markers it is append-only, because every marker points at a position'
 }

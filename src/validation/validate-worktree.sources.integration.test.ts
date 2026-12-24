@@ -90,7 +90,7 @@ describe('validateWorktree: claim marker and sources: list integrity', () => {
       '  - https://example.invalid/b\n  - https://example.invalid/a\n',
     )
 
-    // Every page in the wiki today is this one: no positions to protect.
+    // No positions to protect.
     write(root, PAGE_PATH, `${swapped}\nsynthesized.\n`)
     expect(await validateWorktree(BRAIN, root)).toEqual({
       ok: true,

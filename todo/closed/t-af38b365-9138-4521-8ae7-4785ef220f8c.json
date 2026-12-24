@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-af38b365-9138-4521-8ae7-4785ef220f8c",
   "title": "A page whose publication is finished by a later run is never graded, and nothing says so",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found by code review on 2026-12-24, by reading.",
     "With `--grade`, grading runs only after publication and reconciliation both succeed: src/commands/publish-and-grade-clip.ts:20-21 calls gradeCreatedPages after publishApprovedClip, and src/publish/publish-committed-clip.ts:28-31 can still throw after the push to origin/main, in the fetch, the fast-forward or the clip reconciliation.",
@@ -19,5 +23,10 @@
   ],
   "done_when": [
     "An integration test stops a run after the push to origin/main, runs ingest again with a grader, and sees the created page graded or named as not graded."
+  ],
+  "closed": "2026-12-24",
+  "result": "A page whose publication is finished by a later run is never graded, and nothing says so",
+  "evidence": [
+    "grade-reconciled-clip.ts grades from the ledger after a late reconciliation; ingest.late-grading.integration.test.ts puts the clips repository back to before the reconciliation, runs again and sees the created page graded"
   ]
 }

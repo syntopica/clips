@@ -64,6 +64,21 @@ describe('mergePageWrite', () => {
     expect(page).toContain('\nSummary.\n\n## A\n')
   })
 
+  it('keeps a recorded contradiction the answer did not repeat', () => {
+    const page = PAGE.replace(
+      'sources:',
+      "contradictions:\n  - 'a says 1: b says 2'\nsources:",
+    )
+    const result = mergePageWrite(
+      page,
+      '---\ntitle: X\ncontradictions:\n- c says 3\n- "a says 1: b says 2"\n---\n',
+    )
+
+    expect('content' in result && result.content).toContain(
+      "contradictions:\n  - 'a says 1: b says 2'\n  - c says 3\nupdated",
+    )
+  })
+
   it('adds a section ahead of the closing lists', () => {
     expect(merged('## C\n\nText c.')).toBe(
       PAGE.replace('## Related', '## C\n\nText c.\n\n## Related'),

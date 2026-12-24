@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-09ffe190-4566-4e59-b9a6-2e816427654c",
   "title": "A sources list written without indentation breaks the page's frontmatter and credits the claim to an old source",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "related": [
     "t-4b846d42-bf84-4a65-b3c2-e5d93d34ec11"
   ],
@@ -21,5 +25,10 @@
   ],
   "done_when": [
     "A test with an unindented list reads the same sources as the indented one, and the restored page has one valid list."
+  ],
+  "closed": "2026-12-24",
+  "result": "A sources list written without indentation breaks the page's frontmatter and credits the claim to an old source",
+  "evidence": [
+    "Both readers accept entries at the start of the line (is-frontmatter-list-item.ts) and added entries take the committed indentation; restore-append-only-sources.test.ts checks the sources read and the restored list"
   ]
 }

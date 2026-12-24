@@ -6,6 +6,7 @@ import { readSensitiveDomains } from '../routing/read-sensitive-domains.ts'
 import { routeClip } from '../routing/route-clip.ts'
 import type { StateEvidence } from '../state/state-evidence.ts'
 import type { ClipOutcome } from './clip-outcome.ts'
+import { gradeReconciledClip } from './grade-reconciled-clip.ts'
 import type { IngestDependencies } from './ingest-dependencies.ts'
 import { processPendingClip } from './process-pending-clip.ts'
 import type { Repositories } from './repositories.ts'
@@ -31,6 +32,7 @@ export const ingestOneClip = async (
       return 'stopped'
     }
     await reconcileClip(repositories.clips, repositories.brain, clip, commit)
+    await gradeReconciledClip(repositories, clip, dependencies.grader)
     return 'reconciled'
   }
   if (evidence.state !== 'pending') {

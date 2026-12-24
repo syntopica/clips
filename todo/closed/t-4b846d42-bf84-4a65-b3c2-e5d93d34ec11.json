@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-4b846d42-bf84-4a65-b3c2-e5d93d34ec11",
   "title": "A page without claim markers can lose its earlier sources in a worker synthesis",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found by code review on 2026-12-24.",
     "The worker prompt asks for the complete frontmatter, and src/worker-synthesis/merge-frontmatter.ts:13-18 takes a returned `sources:` list in place of the committed one. When the model lists only the new clip, the older entries are gone.",
@@ -21,5 +25,10 @@
   ],
   "done_when": [
     "Tests show that both answers end with the sources a, b, c in that order, and that a page without markers may still be reordered."
+  ],
+  "closed": "2026-12-24",
+  "result": "A page without claim markers can lose its earlier sources in a worker synthesis",
+  "evidence": [
+    "restoreAppendOnlySources keeps every committed entry with or without markers and counts [SNEW]; both answers end as a, b, c and a page without markers may be reordered (restore-append-only-sources.test.ts). Committed contradictions are kept too (merge-page-write.test.ts), and validation refuses a page without markers that loses an entry"
   ]
 }

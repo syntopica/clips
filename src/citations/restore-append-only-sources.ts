@@ -1,9 +1,10 @@
 import { frontmatterListLines } from '../audit/frontmatter-list-lines.ts'
 import { pageSources } from '../audit/page-sources.ts'
 import { sourceEntryValues } from '../grade/source-entry-values.ts'
+import { appendListEntries } from './append-list-entries.ts'
 import { appendOnlySources } from './append-only-sources.ts'
+import { citesNewSource } from './cites-new-source.ts'
 import { pageClaimRefs } from './page-claim-refs.ts'
-import { sourceEntryGroups } from './source-entry-groups.ts'
 import { sourcesBlockRange } from './sources-block-range.ts'
 
 /** A rewritten page with its `sources:` list put back to append-only form: the
@@ -14,25 +15,35 @@ import { sourcesBlockRange } from './sources-block-range.ts'
  * while copying the page back, although the prose it returned still cited the
  * committed positions and the new clip as `[SNEW]`. Restoring the order is what
  * makes those markers true again, so it is a repair rather than a guess; a
- * rewrite that also renumbered its prose is still caught by the grade. A page
- * with no markers, or whose list already only appended, comes back unchanged. */
+ * rewrite that also renumbered its prose is still caught by the grade.
+ *
+ * A page with no markers may be reordered, since no position is pointed at, but
+ * not shortened: the committed entries are the only record of where its older
+ * claims came from, and a model asked for the frontmatter often lists just the
+ * new clip. A list that only appended comes back unchanged. */
 export const restoreAppendOnlySources = (
   committed: string,
   proposed: string,
 ): string => {
-  if (pageClaimRefs(proposed).length === 0) return proposed
   const kept = pageSources(committed)
-  if (appendOnlySources(kept, pageSources(proposed))) return proposed
+  const returned = pageSources(proposed)
+  if (appendOnlySources(kept, returned)) return proposed
+  const marked = pageClaimRefs(proposed).length > 0 || citesNewSource(proposed)
+  if (!marked && kept.every((source) => returned.includes(source)))
+    return proposed
   const lines = proposed.split('\n')
   const range = sourcesBlockRange(lines)
   if (range === null) return proposed
-  const added = sourceEntryGroups(lines.slice(range.start, range.end)).filter(
-    (group) => !sourceEntryValues(group).some((value) => kept.includes(value)),
-  )
-  const block = [...frontmatterListLines(committed, 'sources'), ...added.flat()]
   return [
-    ...lines.slice(0, range.start),
-    ...block,
+    ...lines.slice(0, range.start - 1),
+    // Whatever list stood on the key's own line, `sources: []` included, cannot
+    // be followed by entries.
+    'sources:',
+    ...appendListEntries(
+      frontmatterListLines(committed, 'sources'),
+      lines.slice(range.start, range.end),
+      sourceEntryValues,
+    ),
     ...lines.slice(range.end),
   ].join('\n')
 }

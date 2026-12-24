@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { pageSources } from '../audit/page-sources.ts'
 import { restoreAppendOnlySources } from './restore-append-only-sources.ts'
 
 const page = (sources: string, body = 'A claim [S1]. Another [S2].') =>
@@ -37,9 +38,40 @@ describe('restoreAppendOnlySources', () => {
     expect(restoreAppendOnlySources(COMMITTED, proposed)).toBe(proposed)
   })
 
-  it('leaves a page without claim markers untouched', () => {
-    const proposed = page('  - https://b.example\n', 'No markers here.')
+  it.each(['No markers here.', 'Only the new one [SNEW].'])(
+    'restores what an answer listing only its clip left out: %s',
+    (body) => {
+      const proposed = page('  - https://c.example\n', body)
+
+      expect(restoreAppendOnlySources(COMMITTED, proposed)).toBe(
+        page(
+          '  - https://a.example\n  - "https://b.example"\n  - https://c.example\n',
+          body,
+        ),
+      )
+    },
+  )
+
+  it('lets a page without claim markers be reordered', () => {
+    const proposed = page(
+      '  - https://b.example\n  - https://a.example\n',
+      'No markers here.',
+    )
 
     expect(restoreAppendOnlySources(COMMITTED, proposed)).toBe(proposed)
+  })
+
+  it('reads a list without indentation and gives it the committed one', () => {
+    const proposed = page('- https://c.example\n- https://a.example\n')
+
+    expect(pageSources(proposed)).toEqual([
+      'https://c.example',
+      'https://a.example',
+    ])
+    expect(restoreAppendOnlySources(COMMITTED, proposed)).toBe(
+      page(
+        '  - https://a.example\n  - "https://b.example"\n  - https://c.example\n',
+      ),
+    )
   })
 })
