@@ -3,11 +3,13 @@
 #
 # Resume state is the export itself: every conversation already rendered under
 # sources/chatgpt/ carries its `conversation_id:` in frontmatter, and `queue.py`
-# subtracts those from the saved index. So the recovery from a dead tab, a
+# subtracts those from the saved index, unless they changed since. So the recovery from a dead tab, a
 # closed browser or an OpenAI rate-limit window is always the same: convert
-# whatever parts landed, then run this again. Nothing is fetched twice.
+# whatever parts landed, then run this again. Nothing unchanged is fetched twice.
 #
-# The queue is injected rather than re-listed. Listing costs 21 requests against
+# A run lists the account first, because the saved index knows neither the
+# conversations started since nor the ones continued since. CHATGPT_RESUME=1
+# injects the queue from that index instead: listing costs 21 requests against
 # the same rate-limited endpoint the fetch loop needs, and on a resume that
 # budget is better spent on conversations.
 #
@@ -17,7 +19,8 @@
 #
 # Usage:  tools/chatgpt/run.sh [chrome-profile-directory]
 # Env:    CHATGPT_WORKERS (default 1), CHATGPT_PACE ms (default 1500),
-#         CHATGPT_INDEX (default ~/Downloads/chatgpt-index.json)
+#         CHATGPT_INDEX (default ~/Downloads/chatgpt-index.json),
+#         CHATGPT_RESUME=1 to continue from that index without listing
 
 set -euo pipefail
 DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -115,16 +118,27 @@ case "$STATE" in
 esac
 
 mkdir -p "$OUT"
-cg "window.__cgQueue=[]; window.__cgWorkers=$WORKERS; window.__cgPace=$PACE; String(0)" >/dev/null
+QUEUE="${TMPDIR:-/tmp}/cg-queue.txt"
+OPTIONS="window.__cgWorkers=$WORKERS; window.__cgPace=$PACE; String(0)"
 
-if [ -f "$INDEX" ]; then
-  python3 "$DIR/queue.py" "$INDEX" "$OUT" > "${TMPDIR:-/tmp}/cg-queue.txt"
+if [ "${CHATGPT_RESUME:-0}" = "1" ] && [ -f "$INDEX" ]; then
+  python3 "$DIR/queue.py" "$INDEX" "$OUT" > "$QUEUE"
+  if [ ! -s "$QUEUE" ]; then
+    echo "nothing left to fetch in $INDEX"
+    exit 0
+  fi
+  cg "window.__cgQueue=[]; $OPTIONS" >/dev/null
   while IFS= read -r slice; do
     cg "window.__cgQueue.push(...$slice); String(window.__cgQueue.length)" >/dev/null
-  done < "${TMPDIR:-/tmp}/cg-queue.txt"
+  done < "$QUEUE"
   echo "queue: $(cg 'String(window.__cgQueue.length)') conversations"
 else
-  echo "no $INDEX yet - cold start, the collector lists first"
+  python3 "$DIR/exported.py" "$OUT" > "$QUEUE"
+  cg "window.__cgQueue=null; window.__cgExported=[]; $OPTIONS" >/dev/null
+  while IFS= read -r slice; do
+    cg "window.__cgExported.push(...$slice); String(window.__cgExported.length)" >/dev/null
+  done < "$QUEUE"
+  echo "listing the account; $(cg 'String(window.__cgExported.length)') conversations already exported"
 fi
 
 cg "$(node "$DIR/collect.js")"

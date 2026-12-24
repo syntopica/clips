@@ -7,8 +7,8 @@
  * chunk counter onto one filename. Chunks are small (25) so a run that dies
  * loses little, since the whole point of this shape is that dying is
  * expected. */
-// Redundant when `run.sh` launches it, since `queue.py` has already
-// subtracted what is on disk. Kept for a hand-injected queue.
+// `__cgSkip` is for a hand-injected queue: under `run.sh`, what is on disk has
+// already been subtracted.
 
 /** Drain the collection queue with the configured worker pool. */
 export async function runCollection(context, summaries) {

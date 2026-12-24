@@ -13,4 +13,10 @@ export default [
     files: ['src/**/*.ts'],
     rules: { 'security/detect-non-literal-fs-filename': 'off' },
   },
+  {
+    // Serialized into the logged-in page, where these are the globals. Without
+    // this the commit hook refused any change to a page script.
+    files: ['tools/**/*.browser.js'],
+    languageOptions: { globals: { window: 'readonly', document: 'readonly' } },
+  },
 ]

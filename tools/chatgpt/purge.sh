@@ -105,6 +105,8 @@ case "$PURGE_STATE" in
     ;;
 esac
 
+# Each entry carries the time of its exported copy. The page lists the account
+# first and withholds whatever was continued since.
 python3 "$DIR/purge_queue.py" "$OUT" > "${TMPDIR:-/tmp}/cg-purge-queue.txt"
 
 cg "window.__cgPurgeQueue=[]; window.__cgPurgePace=$PACE; window.__cgPurgeWorkers=$WORKERS; String(0)" >/dev/null
@@ -117,7 +119,8 @@ if [ "$LIMIT" -gt 0 ]; then
 fi
 
 QUEUED="$(cg 'String(window.__cgPurgeQueue.length)')"
-echo "queued $QUEUED conversations for deletion"
+echo "queued $QUEUED conversations for deletion, less those changed since their export"
+echo "do not use the account until it is done: the check is made once, at the start"
 
 # `String(0)` is load-bearing: chrome-cli hands the expression's value back over
 # an AppleEvent and calls `UTF8String` on it, so an async IIFE - which evaluates
@@ -128,3 +131,4 @@ cg "$(node "$DIR/purge.js")
 String(0)" >/dev/null
 echo "purge started (workers=$WORKERS pace=${PACE}ms)"
 echo "poll with: chrome-cli execute 'String(window.__cgPurgeState)' -t $TAB"
+echo "left alone, and why: chrome-cli execute 'JSON.stringify(window.__cgPurgeWithheld)' -t $TAB"

@@ -1,0 +1,60 @@
+"""Run a ChatGPT page script in node, against a stand-in account."""
+
+import json
+import subprocess
+from pathlib import Path
+from typing import Any
+
+from tests.chatgpt_tools_tools import TOOLS
+
+# The page scripts reach the outside only through these globals. Timers fire at
+# once: the pauses between requests are the pace of the real endpoint.
+HARNESS = """
+const [builderPath, builder, input] = process.argv.slice(1)
+const { globals, listed } = JSON.parse(input)
+const requests = []
+globalThis.window = globalThis
+Object.assign(globalThis, globals)
+globalThis.document = { cookie: '_account=a' }
+globalThis.setTimeout = (run) => { queueMicrotask(run); return 0 }
+globalThis.fetch = async (path, options = {}) => {
+  requests.push((options.method || 'GET') + ' ' + path)
+  const answer = path.includes('/auth/session') ? { accessToken: 't' }
+    : path.includes('is_archived=false') ? { items: listed }
+    : path.includes('is_archived=true') ? { items: [] }
+    : { title: 'fetched' }
+  return { ok: true, status: 200, json: async () => answer }
+}
+const page = await import(builderPath)
+await (0, eval)(page[builder]().replace(/^;/, ''))
+console.log(JSON.stringify({
+  requests,
+  collector: window.__cgState,
+  purge: window.__cgPurgeState,
+  withheld: window.__cgPurgeWithheld,
+  vault: (window.__cgVault || []).map((entry) => entry.name),
+}))
+"""
+
+
+def chatgpt_page_run(
+    script: Path, builder: str, window: dict[str, Any], listed: list[dict[str, Any]]
+) -> dict[str, Any]:
+    """What the script asked the account for, and the state it left in the page."""
+    result = subprocess.run(
+        [
+            "node",
+            "--input-type=module",
+            "--eval",
+            HARNESS,
+            str(TOOLS / script),
+            builder,
+            json.dumps({"globals": window, "listed": listed}),
+        ],
+        capture_output=True,
+        text=True,
+        timeout=30,
+        check=True,
+    )
+    report: dict[str, Any] = json.loads(result.stdout)
+    return report

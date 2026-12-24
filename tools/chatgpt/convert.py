@@ -51,8 +51,11 @@ if TYPE_CHECKING:
     from tools.chatgpt.chatgpt_convert_render import chatgpt_convert_render as render
     from tools.chatgpt.chatgpt_convert_slug import chatgpt_convert_slug as slug
     from tools.chatgpt.chatgpt_output_directory import chatgpt_output_directory
+    from tools.chatgpt.exported_pages import exported_pages
+    from tools.chatgpt.is_newer import is_newer
     from tools.chatgpt.is_shown import is_shown
     from tools.chatgpt.linear_messages import linear_messages
+    from tools.chatgpt.newest_records import newest_records
     from tools.chatgpt.part_text import part_text
     from tools.chatgpt.stamp import stamp
 else:
@@ -60,8 +63,11 @@ else:
     from chatgpt_convert_render import chatgpt_convert_render as render
     from chatgpt_convert_slug import chatgpt_convert_slug as slug
     from chatgpt_output_directory import chatgpt_output_directory
+    from exported_pages import exported_pages
+    from is_newer import is_newer
     from is_shown import is_shown
     from linear_messages import linear_messages
+    from newest_records import newest_records
     from part_text import part_text
     from stamp import stamp
 
@@ -98,33 +104,27 @@ def main() -> int:
     raw_dir = out / "raw"
     raw_dir.mkdir(exist_ok=True)
 
-    written = 0
+    held = {page.conversation_id: page for page in exported_pages(out)}
+    records, failed = newest_records(parts)
     empty = 0
-    failed: list[str] = []
-    seen: set[str] = set()
-    for part in parts:
-        payload = json.loads(part.read_text(encoding="utf-8"))
-        for record in payload.get("exported") or []:
-            summary = record.get("summary") or {}
-            tree = record.get("tree")
-            identifier = summary.get("id") or ""
-            if not identifier or identifier in seen:
-                continue
-            seen.add(identifier)
-            if tree is None:
-                failed.append(f"{identifier}: {record.get('error', 'no tree')}")
-                continue
-            created = stamp(tree.get("create_time") or summary.get("create_time"))
-            date = created[:10] if created else "undated"
-            name = f"{date}-{slug(tree.get('title') or summary.get('title'))}-{identifier[:8]}"
-            body = render(summary, tree)
-            if body.count("\n## ") == 0:
-                empty += 1
-            (raw_dir / f"{name}.json").write_text(
-                json.dumps(tree, ensure_ascii=False), encoding="utf-8"
-            )
-            (out / f"{name}.md").write_text(body, encoding="utf-8")
-            written += 1
+    for identifier, record in records.items():
+        summary, tree = record["summary"], record["tree"]
+        page = held.get(identifier)
+        if page is not None and is_newer(page.updated, record["updated"]):
+            continue
+        created = stamp(tree.get("create_time") or summary.get("create_time"))
+        date = created[:10] if created else "undated"
+        title = slug(tree.get("title") or summary.get("title"))
+        # A conversation keeps its file when it is fetched again. Under a new
+        # title it would get a second page, and the purge refuses duplicates.
+        name = page.path.stem if page else f"{date}-{title}-{identifier[:8]}"
+        body = render(summary, tree)
+        if body.count("\n## ") == 0:
+            empty += 1
+        (raw_dir / f"{name}.json").write_text(
+            json.dumps(tree, ensure_ascii=False), encoding="utf-8"
+        )
+        (out / f"{name}.md").write_text(body, encoding="utf-8")
 
     # Consumed parts move aside. Re-reading every part on every tick is fine for
     # an afternoon and not for a weekend: an unattended run accumulates
@@ -137,12 +137,12 @@ def main() -> int:
     for part in parts:
         part.replace(consumed / part.name)
 
-    print(f"{len(parts)} parts -> {written} conversations in {out}")
+    print(f"{len(parts)} parts -> {len(records)} conversations in {out}")
     print(f"{empty} rendered with no visible message")
     if failed:
         print(f"{len(failed)} could not be fetched:", file=sys.stderr)
-        for line in failed[:20]:
-            print(f"  {line}", file=sys.stderr)
+        for identifier, error in list(failed.items())[:20]:
+            print(f"  {identifier}: {error}", file=sys.stderr)
         return 2
     return 0
 

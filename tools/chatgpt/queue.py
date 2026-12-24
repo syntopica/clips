@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Print the conversations still to fetch, as JSON slices `run.sh` can inject.
 
-The queue is the saved index minus everything already rendered to markdown, so
+The queue is the saved index minus everything already rendered to markdown and
+unchanged since: a conversation that was continued is fetched again. So the
 resume state is the export itself rather than a side file that can disagree
 with it. Slices because chrome-cli hands its script to Chrome as an AppleEvent
 string, and one 2000-entry literal is larger than that wants to carry.
@@ -10,11 +11,21 @@ Usage:  queue.py <index.json> <sources/chatgpt> [slice-size]
 """
 
 import json
-import re
 import sys
 from pathlib import Path
 
-CONVERSATION_ID = re.compile(r"^conversation_id: (\S+)$", re.M)
+sys.path.insert(0, str(Path(__file__).parent))
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from tools.chatgpt.epoch_seconds import epoch_seconds
+    from tools.chatgpt.exported_pages import exported_pages
+    from tools.chatgpt.is_newer import is_newer
+else:
+    from epoch_seconds import epoch_seconds
+    from exported_pages import exported_pages
+    from is_newer import is_newer
 
 DEFAULT_SLICE = 200
 # argv: script, index.json, output-dir, [slice]
@@ -31,19 +42,22 @@ def main() -> int:
     out = Path(sys.argv[2])
     size = int(sys.argv[SLICE_ARG]) if len(sys.argv) > SLICE_ARG else DEFAULT_SLICE
 
-    done: set[str] = set()
-    for page in out.glob("*.md"):
-        found = CONVERSATION_ID.search(page.read_text(encoding="utf-8"))
-        if found:
-            done.add(found.group(1))
-
+    held = {page.conversation_id: page.updated for page in exported_pages(out)}
     summaries = json.loads(index.read_text(encoding="utf-8"))["summaries"]
     todo = [
-        {"id": summary["id"], "archived": bool(summary.get("archived"))}
+        {
+            "id": summary["id"],
+            "archived": bool(summary.get("archived")),
+            "update_time": summary.get("update_time"),
+        }
         for summary in summaries
-        if summary.get("id") and summary["id"] not in done
+        if summary.get("id")
+        and (
+            summary["id"] not in held
+            or is_newer(epoch_seconds(summary.get("update_time")), held[summary["id"]])
+        )
     ]
-    print(f"{len(todo)} to fetch, {len(done)} already exported", file=sys.stderr)
+    print(f"{len(todo)} to fetch, {len(held)} already exported", file=sys.stderr)
     for start in range(0, len(todo), size):
         print(json.dumps(todo[start : start + size], separators=(",", ":")))
     return 0

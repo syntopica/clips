@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
-"""Print the conversation ids safe to delete, as JSON slices `purge.sh` injects.
+"""Print the conversations safe to delete, as JSON slices `purge.sh` injects.
 
 Safe means backed up twice over: the id is taken from a rendered `.md` and only
 survives if the matching `raw/<slug>.json` is also on disk and parses. The
 deleter has no lister of its own, so this file is the entire definition of what
 the purge can reach - anything the account holds that the export does not is
 unreachable by construction rather than by a check that could be skipped.
+
+Each one goes out with the time of the copy on disk. The page compares it with
+the account's own list and leaves alone whatever was continued since, because
+the newer messages would exist nowhere else.
 
 One conversation in this corpus carries NUL bytes inside its own content (an
 invoice number the model echoed back), which makes `grep` treat the markdown as
@@ -23,7 +27,15 @@ import re
 import sys
 from pathlib import Path
 
-CONVERSATION_ID = re.compile(r"^conversation_id: (\S+)$", re.M)
+sys.path.insert(0, str(Path(__file__).parent))
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from tools.chatgpt.exported_pages import exported_pages
+else:
+    from exported_pages import exported_pages
+
 UUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 
 DEFAULT_SLICE = 200
@@ -33,19 +45,23 @@ SLICE_ARG = 2
 
 
 def main() -> int:
-    """Print the ids safe to delete, one JSON slice per line."""
+    """Print the conversations safe to delete, one JSON slice per line."""
     if len(sys.argv) < REQUIRED_ARGS:
         print("usage: purge_queue.py <sources/chatgpt> [slice]", file=sys.stderr)
         return 1
     out = Path(sys.argv[1])
     size = int(sys.argv[SLICE_ARG]) if len(sys.argv) > SLICE_ARG else DEFAULT_SLICE
 
-    ids: list[str] = []
+    pages = {page.path: page for page in exported_pages(out)}
+    ready: list[dict[str, str | float]] = []
     unpaired: list[str] = []
     for page in sorted(out.glob("*.md")):
-        found = CONVERSATION_ID.search(page.read_text(encoding="utf-8"))
-        if not found or not UUID.match(found.group(1)):
+        found = pages.get(page)
+        if not found or not UUID.match(found.conversation_id):
             unpaired.append(f"{page.name}: no usable conversation_id")
+            continue
+        if found.updated is None:
+            unpaired.append(f"{page.name}: no update time, so nothing says how old the copy is")
             continue
         raw = out / "raw" / f"{page.stem}.json"
         if not raw.is_file() or raw.stat().st_size == 0:
@@ -56,16 +72,16 @@ def main() -> int:
         except ValueError as error:
             unpaired.append(f"{page.name}: raw json unreadable ({error})")
             continue
-        ids.append(found.group(1))
+        ready.append({"id": found.conversation_id, "updated": found.updated})
 
     for line in unpaired:
         print(f"withheld {line}", file=sys.stderr)
-    print(f"{len(ids)} deletable, {len(unpaired)} withheld", file=sys.stderr)
-    if len(set(ids)) != len(ids):
+    print(f"{len(ready)} deletable, {len(unpaired)} withheld", file=sys.stderr)
+    if len({entry["id"] for entry in ready}) != len(ready):
         print("duplicate ids in the export - refusing", file=sys.stderr)
         return 1
-    for start in range(0, len(ids), size):
-        print(json.dumps(ids[start : start + size], separators=(",", ":")))
+    for start in range(0, len(ready), size):
+        print(json.dumps(ready[start : start + size], separators=(",", ":")))
     return 0
 
 

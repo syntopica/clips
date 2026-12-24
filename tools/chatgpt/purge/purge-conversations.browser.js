@@ -7,11 +7,12 @@
  * rather than a rate.
  *
  * What is different is that this one is irreversible, so it takes no decisions
- * of its own. It never lists: the queue is injected by `purge.sh`, which builds
- * it from the ids that already have both a rendered `.md` and a `raw/*.json` on
- * disk. Anything the account holds that the export does not is therefore not
- * reachable from here, which is the whole safety property - a bug in the lister
- * cannot widen the blast radius of a deleter that has no lister.
+ * of its own. The queue is injected by `purge.sh`, which builds it from the ids
+ * that already have both a rendered `.md` and a `raw/*.json` on disk. Anything
+ * the account holds that the export does not is therefore not reachable from
+ * here, which is the whole safety property. The account is listed only to take
+ * conversations out of that queue - see `withhold-changed.browser.js` - so a
+ * bug in the lister cannot widen what is deleted.
  *
  * Deletion is `PATCH /backend-api/conversation/{id}` with `is_visible: false`,
  * which is what the UI's own "Delete" does. It removes the conversation from

@@ -24,6 +24,7 @@ entrypoint = [
   "tools/capture/screen_pending.py",
   "tools/capture/url_index.py",
   "tools/chatgpt/convert.py",
+  "tools/chatgpt/exported.py",
   "tools/chatgpt/mark.py",
   "tools/chatgpt/mine.py",
   "tools/chatgpt/purge_queue.py",

@@ -140,7 +140,12 @@ while true; do
   left=$(remaining)
   echo "$(date '+%s') remaining=${left:-?}" > "$BEAT"
 
-  if [ "${left:-1}" = "0" ]; then
+  # Only an index listed since this keeper started can say that nothing is left:
+  # an older one knows nothing of the conversations started or continued since.
+  resume=0
+  [ "$INDEX" -nt "$LOCK/pid" ] && resume=1
+
+  if [ "${left:-1}" = "0" ] && [ "$resume" = "1" ]; then
     publish 1 || exit 1
     say "export complete; nothing left to fetch"
     exit 0
@@ -163,8 +168,8 @@ while true; do
       # Attempted even when chrome-cli just failed: run.sh opens Chrome itself
       # if no chatgpt.com tab is up, and the attempt's own failure is the
       # honest record of whether this copy has the Automation grant.
-      say "collector not running (state=$state); relaunching for $left conversations"
-      if CHATGPT_WORKERS=1 CHATGPT_PACE=4000 bash "$DIR/run.sh" >> "$LOG" 2>&1; then
+      say "collector not running (state=$state); relaunching (resume=$resume, ${left:-?} left in the index)"
+      if CHATGPT_RESUME=$resume CHATGPT_WORKERS=1 CHATGPT_PACE=4000 bash "$DIR/run.sh" >> "$LOG" 2>&1; then
         say "relaunched"
       else
         say "relaunch failed - most likely TCC denying AppleEvents to this copy"

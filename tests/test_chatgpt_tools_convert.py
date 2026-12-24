@@ -181,8 +181,8 @@ def test_main_skips_the_index_file_and_deduplicates_by_conversation_id(tmp_path,
         downloads,
         "chatgpt-part-001.json",
         [
-            {"summary": {"id": "dup"}, "tree": tree(("user", "first"))},
-            {"summary": {"id": "dup"}, "tree": tree(("user", "second"))},
+            {"summary": {"id": "dup"}, "tree": tree(("user", "newer")) | {"update_time": 20.0}},
+            {"summary": {"id": "dup"}, "tree": tree(("user", "older")) | {"update_time": 10.0}},
             {"summary": {}, "tree": tree(("user", "no id"))},
         ],
     )
@@ -191,7 +191,7 @@ def test_main_skips_the_index_file_and_deduplicates_by_conversation_id(tmp_path,
     assert convert.main() == 0
     pages = list(out.glob("*.md"))
     assert len(pages) == 1
-    assert "first" in pages[0].read_text(encoding="utf-8")
+    assert "newer" in pages[0].read_text(encoding="utf-8")
 
 
 def test_main_reports_a_record_whose_tree_never_arrived(tmp_path, monkeypatch, capsys):

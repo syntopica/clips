@@ -8,11 +8,13 @@ if TYPE_CHECKING:
         chatgpt_convert_message_text as message_text,
     )
     from tools.chatgpt.is_shown import is_shown
+    from tools.chatgpt.last_update import last_update
     from tools.chatgpt.linear_messages import linear_messages
     from tools.chatgpt.stamp import stamp
 else:
     from chatgpt_convert_message_text import chatgpt_convert_message_text as message_text
     from is_shown import is_shown
+    from last_update import last_update
     from linear_messages import linear_messages
     from stamp import stamp
 
@@ -29,7 +31,7 @@ def chatgpt_convert_render(summary: JsonDict, tree: JsonDict) -> str:
         f"title: {json.dumps(title, ensure_ascii=False)}",
         f"conversation_id: {identifier}",
         f"created: {stamp(tree.get('create_time') or summary.get('create_time'))}",
-        f"updated: {stamp(tree.get('update_time') or summary.get('update_time'))}",
+        f"updated: {stamp(last_update(summary, tree))}",
         f"archived: {'true' if summary.get('archived') else 'false'}",
         f"messages: {len(messages)}",
         f"url: https://chatgpt.com/c/{identifier}",
