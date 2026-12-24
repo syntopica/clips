@@ -35,6 +35,7 @@ def test_parse_conversation_reads_the_frontmatter_and_excerpts_the_body(tmp_path
         "conversation_id": "c-9",
         "title": "A talk",
         "date": "2026-08-01",
+        "updated": "",
         "messages": "4",
         "excerpt": "# A talk\n\nbody text",
     }

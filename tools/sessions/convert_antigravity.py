@@ -43,8 +43,10 @@ def convert_antigravity(
             text = antigravity_step_text(payload, wanted)
             if text is not None and text.strip():
                 turns.append((role, text))
-        mtime = datetime.fromtimestamp(path.stat().st_mtime, tz=UTC)
-        meta = {"created": mtime.isoformat()}
+        # The database holds no times. `write_page` keeps the creation time of the
+        # page the session already has.
+        changed = datetime.fromtimestamp(path.stat().st_mtime, tz=UTC).isoformat()
+        meta = {"created": changed, "updated": changed}
         first_user = next((t for r, t in turns if r == "user"), "")
         title = first_user.split("\n", 1)[0][:120] or "session"
         if write_page("antigravity", path.stem, title, meta, turns):

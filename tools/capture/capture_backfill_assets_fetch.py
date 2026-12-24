@@ -1,5 +1,6 @@
 """Fetch: extracted from backfill_assets.py."""
 
+import re
 import urllib.error
 import urllib.request
 from typing import TYPE_CHECKING
@@ -14,6 +15,9 @@ else:
 TIMEOUT_SECONDS = 30
 
 MAX_ASSET_BYTES = 25 * 1024 * 1024
+
+# Storage services call an image they were told nothing about an octet stream.
+IMAGE_TYPE = re.compile(r"\s*(image/|(application|binary)/octet-stream)", re.IGNORECASE)
 
 USER_AGENT = (
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
@@ -32,7 +36,14 @@ def capture_backfill_assets_fetch(url: str) -> tuple[bytes | None, str, str | No
             body = response.read(MAX_ASSET_BYTES + 1)
             if len(body) > MAX_ASSET_BYTES:
                 return None, "too-large", None
-            return body, "ok", response.headers.get("Content-Type")
+            # A read with a size returns what arrived before a dropped connection.
+            if response.length:
+                return None, "truncated", None
+            content_type = response.headers.get("Content-Type")
+            # An expired or hotlinked address is often answered with a 200 notice.
+            if content_type and not IMAGE_TYPE.match(content_type):
+                return None, "not-an-image", None
+            return body, "ok", content_type
     except urllib.error.HTTPError as error:
         return None, f"http-{error.code}", None
     except Exception as error:

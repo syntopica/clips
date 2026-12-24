@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-7bc886cf-76e8-4785-be37-0ac07ba2fe86",
   "title": "purge.sh --limit N never gets past the first N conversations",
-  "state": "in_progress",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "low",
@@ -19,5 +19,10 @@
     "Failing scenario: Run purge.sh --limit 50 twice. The queue orders by file name and pages of deleted conversations stay on disk, so the second run takes the same ids, withholds all as not listed and deletes none.",
     "Evidence: The queue is sliced before withholdChanged; nothing removes or marks a purged page.",
     "Smallest fix: Apply the limit after withholdChanged, slicing deletable in run-purge.browser.js."
+  ],
+  "closed": "2026-12-24",
+  "result": "purge.sh --limit N never gets past the first N conversations",
+  "evidence": [
+    "tests/test_chatgpt_purge_page.py and test_chatgpt_purge_limit.py: the limit counts conversations handed to the workers; a limit that is not a number above zero is refused instead of meaning no limit."
   ]
 }

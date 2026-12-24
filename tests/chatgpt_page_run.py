@@ -19,7 +19,8 @@ globalThis.document = { cookie: '_account=a' }
 globalThis.setTimeout = (run) => { queueMicrotask(run); return 0 }
 globalThis.fetch = async (path, options = {}) => {
   requests.push((options.method || 'GET') + ' ' + path)
-  const answer = path.includes('/auth/session') ? { accessToken: 't' }
+  if ((globals.dropped ??= {})[path]-- > 0) throw new TypeError('Failed to fetch')
+  const answer = path.includes('/auth/session') ? { accessToken: 't', user: { id: 'u' } }
     : path.includes('is_archived=false') ? { items: lists.length > 1 ? lists.shift() : lists[0] }
     : path.includes('is_archived=true') ? { items: [] }
     : { title: 'fetched' }
@@ -33,6 +34,8 @@ console.log(JSON.stringify({
   collector: window.__cgState,
   purge: window.__cgPurgeState,
   withheld: window.__cgPurgeWithheld,
+  failed: window.__cgPurgeFail,
+  payloads: (window.__cgVault || []).map((entry) => entry.json),
   vault: (window.__cgVault || []).map((entry) => entry.name),
 }))
 """
@@ -44,7 +47,8 @@ def chatgpt_page_run(
     """What the script asked the account for, and the state it left in the page.
 
     `lists` are the account's answers to one listing after another, the last one
-    repeated; None is a listing that fails.
+    repeated; None is a listing that fails. `dropped` in `window` says how many
+    requests to a path end in a network error.
     """
     result = subprocess.run(
         [

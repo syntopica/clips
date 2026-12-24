@@ -69,4 +69,4 @@ def test_an_old_page_under_the_parents_id_is_named_and_kept(
     assert convert.convert_codex() == (1, 0)
 
     assert "only the subagent" in stale.read_text()
-    assert f"{stale.name}: an older page of the session in" in capsys.readouterr().err
+    assert f"{stale.name}: another page of the session in" in capsys.readouterr().err

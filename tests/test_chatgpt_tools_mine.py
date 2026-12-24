@@ -163,6 +163,20 @@ def test_mine_main_refuses_when_no_filenames_are_given(tmp_path, monkeypatch, ca
     assert "no files given" in capsys.readouterr().err
 
 
+def test_mine_main_names_the_missing_pages_before_the_first_model_call(
+    tmp_path, monkeypatch, capsys
+):
+    (tmp_path / "a.md").write_text("body", encoding="utf-8")
+    calls = []
+    monkeypatch.setattr(mine, "run_agy", lambda p, s: calls.append(1))
+    names = ["a.md", "gone.md", "typo.md"]
+    monkeypatch.setattr(sys, "argv", ["mine.py", str(tmp_path), *names, "--batch-size", "1"])
+
+    assert mine.main() == 1
+    assert calls == []
+    assert "gone.md, typo.md" in capsys.readouterr().err
+
+
 def test_mine_main_leaves_its_schema_file_behind(tmp_path, monkeypatch):
     """Documents today's behaviour: the temp schema is never removed.
 

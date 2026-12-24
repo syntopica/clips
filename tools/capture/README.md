@@ -88,6 +88,10 @@ Choices worth knowing before changing it:
 - **URLs are HTML-unescaped before fetching.** An attribute holds `a&amp;b`;
   fetching that reaches a different resource or none. The CDN tolerating it was
   luck, found by running this on real data.
+- **Relative addresses are resolved against the clip's `url`.** A clip without
+  one keeps them as they are, since nothing says which site they belong to.
+- **Only a whole image is `ok`.** A connection dropped halfway is `truncated`
+  and a page served in place of the image is `not-an-image`.
 
 ## Recovery
 

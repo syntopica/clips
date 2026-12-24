@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-c8493749-694e-47ed-b0f6-16003c43819a",
   "title": "Session and chat converters can keep an old copy or skip a good one",
-  "state": "in_progress",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "low",
@@ -21,5 +21,10 @@
   ],
   "done_when": [
     "Tests: a session changed on two days leaves one page, and a failed record followed by a good one gives a page."
+  ],
+  "closed": "2026-12-24",
+  "result": "Session and chat converters can keep an old copy or skip a good one",
+  "evidence": [
+    "tests/test_sessions_convert_continued.py: a session changed on two days leaves one page. tests/test_chatgpt_tools_unfetchable.py: a failed record followed by a good one gives a page."
   ]
 }

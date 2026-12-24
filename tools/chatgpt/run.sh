@@ -114,14 +114,17 @@ if [ "${CHATGPT_RESUME:-0}" = "1" ] && [ -f "$INDEX" ]; then
     echo "nothing left to fetch in $INDEX"
     exit 0
   fi
-  cg "window.__cgQueue=[]; $OPTIONS" >/dev/null
+  # Compared with the account logged in now: another one would answer 404 for
+  # every conversation of the queue.
+  ACCOUNT="$(python3 "$DIR/listed_account.py" "$INDEX")"
+  cg "window.__cgQueue=[]; window.__cgAccount=$ACCOUNT; $OPTIONS" >/dev/null
   while IFS= read -r slice; do
     cg "window.__cgQueue.push(...$slice); String(window.__cgQueue.length)" >/dev/null
   done < "$QUEUE"
   echo "queue: $(cg 'String(window.__cgQueue.length)') conversations"
 else
   python3 "$DIR/exported.py" "$OUT" > "$QUEUE"
-  cg "window.__cgQueue=null; window.__cgExported=[]; $OPTIONS" >/dev/null
+  cg "window.__cgQueue=null; window.__cgAccount=null; window.__cgExported=[]; $OPTIONS" >/dev/null
   while IFS= read -r slice; do
     cg "window.__cgExported.push(...$slice); String(window.__cgExported.length)" >/dev/null
   done < "$QUEUE"

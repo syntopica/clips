@@ -13,6 +13,9 @@ export async function loadSummaries(context) {
     ...(await context.helpers.listConversations(context, false)),
     ...(await context.helpers.listConversations(context, true)),
   ]
-  context.helpers.emitPayload(context, 'chatgpt-index.json', { summaries })
+  context.helpers.emitPayload(context, 'chatgpt-index.json', {
+    account: context.identity,
+    summaries,
+  })
   return context.helpers.changedSinceExport(context, summaries)
 }

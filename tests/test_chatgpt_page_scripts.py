@@ -4,6 +4,7 @@ The purge cannot be undone, so what these hold is what it must never touch: a
 conversation continued after its export.
 """
 
+import json
 from pathlib import Path
 
 from tests.chatgpt_page_run import chatgpt_page_run
@@ -111,3 +112,27 @@ def test_an_empty_queue_does_not_start_a_full_fetch() -> None:
 
     assert report["requests"] == ["GET /api/auth/session"]
     assert report["collector"].startswith("DONE 0 fetched")
+
+
+def test_a_payload_survives_being_cut_into_slices_anywhere() -> None:
+    title = "\u0436 \U0001f600"
+    report = _collect({"__cgQueue": None}, [{"id": "a", "update_time": NOON, "title": title}])
+
+    [index, _] = report["payloads"]
+    # Half of a pair of UTF-16 units does not come out of the page as it was.
+    assert index.isascii()
+    assert json.loads(index)["summaries"][0]["title"] == title
+
+
+def test_a_queue_listed_for_another_account_is_not_fetched() -> None:
+    listed = _collect({"__cgQueue": None}, [{"id": "a", "update_time": NOON}])
+    account = json.loads(listed["payloads"][0])["account"]
+    queue = {"__cgQueue": [{"id": "a"}]}
+
+    other = _collect({**queue, "__cgAccount": account + "2"}, [])
+    assert _fetched(other) == []
+    assert other["vault"] == []
+    assert other["collector"].startswith("ERROR: the queue was listed for another account")
+    # An index made before the account was recorded has none.
+    for same in (account, None):
+        assert _fetched(_collect({**queue, "__cgAccount": same}, [])) == ["a"]

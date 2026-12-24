@@ -25,6 +25,7 @@ entrypoint = [
   "tools/capture/url_index.py",
   "tools/chatgpt/convert.py",
   "tools/chatgpt/exported.py",
+  "tools/chatgpt/listed_account.py",
   "tools/chatgpt/mark.py",
   "tools/chatgpt/mine.py",
   "tools/chatgpt/purge_queue.py",

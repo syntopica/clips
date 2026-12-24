@@ -27,6 +27,7 @@ testpaths = ["tests"]
 # names files that are not here, and a rule that can never fire reads as a rule
 # that passes.
 known_first_party = [
+  "absolute_image_addresses",
   "all_runs",
   "already_checked",
   "already_screened",
@@ -78,6 +79,7 @@ known_first_party = [
   "default_triage_directory",
   "drops_from",
   "duplicate_capture",
+  "earlier_page",
   "epoch_seconds",
   "exported_page",
   "exported_pages",
@@ -117,6 +119,7 @@ known_first_party = [
   "normalized_url",
   "owner_profile",
   "pages_of_session",
+  "pages_to_triage",
   "parse_conversation",
   "parse_tags",
   "part_text",
@@ -160,6 +163,7 @@ known_first_party = [
   "stamp",
   "state_for",
   "stats",
+  "store_triage_records",
   "thin_clip_dirs",
   "thin_clip_error",
   "tools",

@@ -142,6 +142,12 @@ def main() -> int:
     if not names:
         print("no files given", file=sys.stderr)
         return 1
+    # Before the first model call: found in a later batch, a wrong name ended the
+    # run and every finding before it was lost.
+    missing = [name for name in names if not (args.source_dir / name).is_file()]
+    if missing:
+        print(f"no such page in {args.source_dir}: {', '.join(missing)}", file=sys.stderr)
+        return 1
 
     with tempfile.NamedTemporaryFile(
         "w", suffix=".json", delete=False, prefix="chatgpt-mine-schema-"

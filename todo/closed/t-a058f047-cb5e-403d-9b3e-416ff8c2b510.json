@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-a058f047-cb5e-403d-9b3e-416ff8c2b510",
   "title": "mine.py loses every finding already mined when a later batch names a missing page",
-  "state": "in_progress",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "low",
@@ -19,5 +19,10 @@
     "Failing scenario: A list of 40 names has one wrong entry in the fifth batch. conversation_block raises FileNotFoundError, results are printed only after the loop, and four completed model batches are discarded.",
     "Evidence: conversation_block.py:13 calls read_text with no existence check; no try in the loop.",
     "Smallest fix: Check all names exist before the first model call and exit listing the missing ones."
+  ],
+  "closed": "2026-12-24",
+  "result": "mine.py loses every finding already mined when a later batch names a missing page",
+  "evidence": [
+    "tests/test_chatgpt_tools_mine.py: a missing page ends the run before the first model call."
   ]
 }

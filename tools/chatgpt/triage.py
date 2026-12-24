@@ -6,7 +6,8 @@ through agy on the bulk model (topics, owning project, value tier, one-line
 summary), and appends one JSON record per conversation to
 `sources/chatgpt/index.jsonl`. The index is the resume state: a conversation
 whose filename already appears there is skipped, so an interrupted sweep
-continues where it stopped.
+continues where it stopped. One continued since its triage is triaged again and
+its record replaced.
 
 Each agy call carries one batch of conversations inline (title, date, message
 count, and a head excerpt) — classification needs no tools, so the run is
@@ -61,7 +62,9 @@ if TYPE_CHECKING:
         chatgpt_triage_validate_items as validate_items,
     )
     from tools.chatgpt.known_projects import known_projects
+    from tools.chatgpt.pages_to_triage import pages_to_triage
     from tools.chatgpt.parse_conversation import parse_conversation
+    from tools.chatgpt.store_triage_records import store_triage_records
     from tools.chatgpt.triage_batch import triage_batch as _triage_batch
     from tools.chatgpt.triage_output_schema import triage_output_schema
 else:
@@ -72,7 +75,9 @@ else:
     )
     from chatgpt_triage_validate_items import chatgpt_triage_validate_items as validate_items
     from known_projects import known_projects
+    from pages_to_triage import pages_to_triage
     from parse_conversation import parse_conversation
+    from store_triage_records import store_triage_records
     from triage_batch import triage_batch as _triage_batch
     from triage_output_schema import triage_output_schema
 
@@ -111,7 +116,7 @@ OUTPUT_SCHEMA = triage_output_schema()
 
 
 def main() -> int:
-    """Triage every page not yet in the index, appending records as they land."""
+    """Triage every page the index lacks or holds an older verdict of, storing records as they land."""
     parser = argparse.ArgumentParser()
     parser.add_argument("source_dir", type=Path)
     parser.add_argument("--batch-size", type=int, default=20)
@@ -120,13 +125,7 @@ def main() -> int:
     args = parser.parse_args()
 
     index_path = args.source_dir / "index.jsonl"
-    done: set[str] = set()
-    if index_path.exists():
-        for line in index_path.read_text(encoding="utf-8").splitlines():
-            if line.strip():
-                done.add(json.loads(line)["file"])
-
-    pages = sorted(page for page in args.source_dir.glob("*.md") if page.name not in done)
+    pages, done = pages_to_triage(args.source_dir, index_path)
     print(f"{len(pages)} to triage, {len(done)} already in index", file=sys.stderr)
     if not pages:
         return 0
@@ -166,6 +165,7 @@ def main() -> int:
                     "file": conversation["file"],
                     "conversation_id": conversation["conversation_id"],
                     "date": conversation["date"],
+                    "updated": conversation["updated"],
                     "title": conversation["title"],
                     "topics": item["topics"],
                     "project": item["project"],
@@ -176,9 +176,7 @@ def main() -> int:
                 }
             )
         with write_lock:
-            with index_path.open("a", encoding="utf-8") as index:
-                for record in records:
-                    index.write(json.dumps(record, ensure_ascii=False) + "\n")
+            store_triage_records(index_path, records)
             done.update(record["file"] for record in records)
             print(f"{len(done)}/{total} triaged", file=sys.stderr)
 

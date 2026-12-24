@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-713cd2bb-1f00-4769-8852-b3d06c666faf",
   "title": "Draining in fixed slices can split an emoji and corrupt the exported text",
-  "state": "in_progress",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "low",
@@ -19,5 +19,10 @@
     "Failing scenario: json.slice cuts by UTF-16 units every 100000, so a surrogate pair on a boundary is returned as two lone halves. Either they are replaced and the JSON still parses (the vault entry is dropped and a later purge deletes the only correct copy), or the chunk never reassembles and blocks the ones behind it.",
     "Evidence: emit-payload.browser.js:20 stores raw JSON.stringify output. Which outcome occurs depends on chrome-cli and was not verified.",
     "Smallest fix: Escape non-ASCII as \\uXXXX in emit-payload.browser.js."
+  ],
+  "closed": "2026-12-24",
+  "result": "Draining in fixed slices can split an emoji and corrupt the exported text",
+  "evidence": [
+    "tests/test_chatgpt_page_scripts.py: payloads leave the page as ASCII, so no slice can split a character."
   ]
 }

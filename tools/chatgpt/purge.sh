@@ -8,6 +8,8 @@
 # and the queue is built by purge_queue.py from ids that have both a rendered
 # `.md` and a parseable `raw/*.json` on disk. Nothing else is reachable.
 #
+# --limit counts conversations the account still holds unchanged.
+#
 # Usage:  CHATGPT_PURGE_CONFIRM=yes-delete-my-conversations tools/chatgpt/purge.sh [--limit N]
 # Env:    CHATGPT_PURGE_PACE ms (default 1000), CHATGPT_PURGE_WORKERS (default 4)
 
@@ -34,6 +36,13 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --limit)
       LIMIT="${2:?--limit needs a number}"
+      # Anything else used to count as no limit at all.
+      case "$LIMIT" in
+        0* | *[!0-9]*)
+          echo "--limit needs a whole number above zero: $LIMIT" >&2
+          exit 1
+          ;;
+      esac
       shift 2
       ;;
     *)
@@ -96,17 +105,14 @@ esac
 # first and withholds whatever was continued since.
 python3 "$DIR/purge_queue.py" "$OUT" > "${TMPDIR:-/tmp}/cg-purge-queue.txt"
 
-cg "window.__cgPurgeQueue=[]; window.__cgPurgePace=$PACE; window.__cgPurgeWorkers=$WORKERS; String(0)" >/dev/null
+cg "window.__cgPurgeQueue=[]; window.__cgPurgePace=$PACE; window.__cgPurgeWorkers=$WORKERS; window.__cgPurgeLimit=$LIMIT; String(0)" >/dev/null
 while IFS= read -r slice; do
   cg "window.__cgPurgeQueue.push(...$slice); String(window.__cgPurgeQueue.length)" >/dev/null
 done < "${TMPDIR:-/tmp}/cg-purge-queue.txt"
 
-if [ "$LIMIT" -gt 0 ]; then
-  cg "window.__cgPurgeQueue=window.__cgPurgeQueue.slice(0,$LIMIT); String(window.__cgPurgeQueue.length)" >/dev/null
-fi
-
 QUEUED="$(cg 'String(window.__cgPurgeQueue.length)')"
-echo "queued $QUEUED conversations for deletion, less those changed since their export"
+echo "queued $QUEUED conversations for deletion, less those changed since their export or no longer in the account"
+[ "$LIMIT" -eq 0 ] || echo "stopping after $LIMIT of them"
 echo "do not use the account until it is done: the check is made again only every 200 conversations"
 
 # `String(0)` is load-bearing: chrome-cli hands the expression's value back over

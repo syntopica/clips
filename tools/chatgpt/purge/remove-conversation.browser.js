@@ -5,12 +5,10 @@
 
 /** Remove conversation in the page runtime. */
 export async function removeConversation(context, id) {
+  let last = ''
   for (let attempt = 0; attempt < 12; attempt += 1) {
-    const response = await fetch('/backend-api/conversation/' + id, {
-      method: 'PATCH',
-      headers: context.headers,
-      body: JSON.stringify({ is_visible: false }),
-    })
+    const response = await context.helpers.hideConversation(context, id)
+    last = response.note || String(response.status)
     if (response.ok) {
       context.state.consecutive429 = 0
       context.state.pace = Math.max(
@@ -20,8 +18,7 @@ export async function removeConversation(context, id) {
       return 'deleted'
     }
     if (response.status === 404) return 'gone'
-    if (![429, 500, 502, 503, 504].includes(response.status))
-      return String(response.status)
+    if (![0, 429, 500, 502, 503, 504].includes(response.status)) return last
     if (response.status === 429) {
       window.__cg429 += 1
       context.state.consecutive429 += 1
@@ -38,8 +35,8 @@ export async function removeConversation(context, id) {
       context.state.pace,
       attempt,
     )
-    context.state.publish(`retry ${attempt + 1}/12 on ${response.status}`)
+    context.state.publish(`retry ${attempt + 1}/12 on ${last}`)
     await new Promise((resolve) => setTimeout(resolve, wait))
   }
-  return 'retries exhausted'
+  return 'retries exhausted on ' + last
 }

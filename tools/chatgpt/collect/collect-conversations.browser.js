@@ -20,9 +20,17 @@ export async function collectConversations(helpers) {
   window.__cgState = 'starting'
   const config = helpers.readCollectionOptions()
   try {
-    const { account, token } = await helpers.readSession()
+    const { account, identity, token } = await helpers.readSession()
     if (!token) {
       window.__cgState = 'ERROR: not logged in'
+      return
+    }
+    // Another account answers 404 for every conversation of this queue, and the
+    // converter gives up for good on one that answers 404.
+    const listed = window.__cgAccount
+    if (Array.isArray(window.__cgQueue) && listed && listed !== identity) {
+      window.__cgState =
+        'ERROR: the queue was listed for another account; log in to that one, or list this one with run.sh'
       return
     }
     const headers = {
@@ -34,6 +42,7 @@ export async function collectConversations(helpers) {
       config,
       headers,
       helpers,
+      identity,
       state: {
         pace: config.PACE,
         consecutive429: 0,

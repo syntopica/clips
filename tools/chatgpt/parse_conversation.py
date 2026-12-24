@@ -26,6 +26,7 @@ def parse_conversation(page: Path) -> Conversation:
         "conversation_id": meta.get("conversation_id", ""),
         "title": meta.get("title", "").strip('"'),
         "date": meta.get("created", "")[:10],
+        "updated": meta.get("updated", ""),
         "messages": meta.get("messages", ""),
         "excerpt": body.strip()[:EXCERPT_CHARS],
     }

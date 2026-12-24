@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-19154ceb-0fec-435e-b164-cbf98c960b27",
   "title": "Relative and protocol-relative image addresses are silently skipped by the backfill",
-  "state": "in_progress",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "low",
@@ -19,5 +19,10 @@
     "Failing scenario: source.html uses /images/a.png or //host/a.png. They are neither fetched nor counted as failed, assets.json is written and the clip is never considered again.",
     "Evidence: Only values starting with http are kept. A test pins dropping relative addresses, so that part is current intended behaviour; protocol-relative is untested.",
     "Smallest fix: Resolve against the clip page URL with urljoin before the scheme filter, keeping the raw-to-resolved mapping for with_local_images."
+  ],
+  "closed": "2026-12-24",
+  "result": "Relative and protocol-relative image addresses are silently skipped by the backfill",
+  "evidence": [
+    "tests/test_capture_relative_images.py: relative and protocol-relative src and srcset addresses are resolved against the page's address."
   ]
 }

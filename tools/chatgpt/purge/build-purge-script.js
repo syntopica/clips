@@ -1,6 +1,7 @@
 import { fetchConversation } from '../collect/fetch-conversation.browser.js'
 import { listConversations } from '../collect/list-conversations.browser.js'
 import { coolPurge } from '../purge/cool-purge.browser.js'
+import { hideConversation } from '../purge/hide-conversation.browser.js'
 import { publishPurge } from '../purge/publish-purge.browser.js'
 import { purgeWorker } from '../purge/purge-worker.browser.js'
 import { readPurgeOptions } from '../purge/read-purge-options.browser.js'
@@ -27,6 +28,7 @@ export function buildPurgeScript() {
     readPurgeOptions,
     publishPurge,
     coolPurge,
+    hideConversation,
     removeConversation,
     purgeWorker,
     runPurge,

@@ -10,17 +10,21 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
+    from tools.capture.absolute_image_addresses import absolute_image_addresses
     from tools.capture.asset_urls import asset_urls
     from tools.capture.clip_result import ClipResult
     from tools.capture.extension_for import extension_for
     from tools.capture.load_sql import load_sql as read_sql
+    from tools.capture.read_metadata import read_metadata
     from tools.capture.recorded_assets import recorded_assets
     from tools.capture.with_local_images import with_local_images
 else:
+    from absolute_image_addresses import absolute_image_addresses
     from asset_urls import asset_urls
     from clip_result import ClipResult
     from extension_for import extension_for
     from load_sql import load_sql as read_sql
+    from read_metadata import read_metadata
     from recorded_assets import recorded_assets
     from with_local_images import with_local_images
 
@@ -48,6 +52,7 @@ def backfill_clip(
     if not html_path.exists():
         return {"clip": clip_dir.name, "skipped": "no source.html"}
     html = html_path.read_text(encoding="utf-8", errors="ignore")
+    html = absolute_image_addresses(html, read_metadata(clip_dir).get("url"))
     manifest = recorded_assets(clip_dir)
     urls = [url for url in asset_urls(html) if manifest.get(url, {}).get("status") != "ok"]
     capture_id = clip_dir.name

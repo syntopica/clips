@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-f2e7584b-2444-474b-9bb3-1c05a2bf477a",
   "title": "A 200 response that is not an image is recorded as a saved image",
-  "state": "in_progress",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "low",
@@ -19,5 +19,10 @@
     "Failing scenario: A host answers an expired or hotlink-blocked address with a 200 HTML notice. It is stored under the image extension, marked ok and never retried.",
     "Evidence: Content-Type is only used for the extension and the URL suffix wins.",
     "Smallest fix: Fail when Content-Type is present and not image/* (allow application/octet-stream if needed)."
+  ],
+  "closed": "2026-12-24",
+  "result": "A 200 response that is not an image is recorded as a saved image",
+  "evidence": [
+    "tests/test_capture_asset_fetch.py: an answer that names a type other than an image or octet stream is recorded as not-an-image."
   ]
 }

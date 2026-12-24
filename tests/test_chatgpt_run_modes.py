@@ -31,7 +31,9 @@ def run(tmp_path):
     (tmp_path / "tab").write_text("7")
 
     def start(summaries, **environment):
-        (tmp_path / "index.json").write_text(json.dumps({"summaries": summaries}))
+        (tmp_path / "index.json").write_text(
+            json.dumps({"account": 'w "1" u', "summaries": summaries})
+        )
         log = tmp_path / "chrome.log"
         log.write_text("")
         result = subprocess.run(
@@ -59,7 +61,7 @@ def run(tmp_path):
 def test_a_run_lists_the_account_even_with_a_saved_index(run) -> None:
     _, sent = run([{"id": "id-1"}])
 
-    assert "window.__cgQueue=null" in sent
+    assert "window.__cgQueue=null; window.__cgAccount=null;" in sent
     assert 'window.__cgExported.push(...[["id-1",1787227200.0]])' in sent
     assert "collectConversations" in sent
 
@@ -67,6 +69,7 @@ def test_a_run_lists_the_account_even_with_a_saved_index(run) -> None:
 def test_a_resume_injects_the_queue_from_the_saved_index(run) -> None:
     _, sent = run([{"id": "id-2"}], CHATGPT_RESUME="1")
 
+    assert 'window.__cgAccount="w \\"1\\" u";' in sent
     assert 'window.__cgQueue.push(...[{"id":"id-2"' in sent
     assert "collectConversations" in sent
 
