@@ -1,0 +1,20 @@
+{
+  "tadu": 2,
+  "id": "t-6e266390-075b-4fb8-8068-585ac45d90ee",
+  "title": "A synthesis can mark its own page as exempt from verification",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24.",
+    "No rule in src/validation/change-failure.ts looks at the `verification:` field. If a synthesis adds `verification: exempt`, src/grade/grade-page.ts returns an exempt page before any model call, and src/audit/find-unverifiable-pages.ts skips it too. The page is published and nothing checks it. Clip text is outside content and can ask for this.",
+    "Next step: refuse a change that adds or alters `verification:`, the same way a page marked reviewed is protected."
+  ],
+  "done_when": [
+    "A test with a draft that adds the field is refused, and a page that already had it can still be updated."
+  ]
+}

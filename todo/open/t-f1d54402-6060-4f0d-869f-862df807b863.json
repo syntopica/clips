@@ -1,0 +1,22 @@
+{
+  "tadu": 2,
+  "id": "t-f1d54402-6060-4f0d-869f-862df807b863",
+  "title": "The review gate does not recognise its own model when the page was written through the worker",
+  "state": "pending",
+  "category": "security",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24.",
+    "src/worker-synthesis/worker-author-model.ts:11-14 records the author as worker:<provider>/<model>. src/review/author-aware-reviewer.ts:22 and src/review/agy-reviewer.ts:35 compare that text with the bare model name, so they never match.",
+    "With synthesis on the worker and the default automatic reviewer (src/cli/select-reviewer.ts:73-77), a diff written by the primary review model goes to that same model instead of the second one, and its own check does not stop it. The author can approve its own work.",
+    "src/grade/grade-tiers-of-author.ts already understands the worker spelling, and the review gate can use the same reading.",
+    "Next step: normalise the author to its model name in one helper, use it in both comparisons, and escalate an author that cannot be read (worker:unreported)."
+  ],
+  "done_when": [
+    "Tests: an author recorded as worker:agy/<primary model> is sent to the second reviewer, and worker:unreported escalates."
+  ]
+}

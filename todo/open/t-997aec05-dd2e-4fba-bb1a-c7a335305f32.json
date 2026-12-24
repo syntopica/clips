@@ -1,0 +1,20 @@
+{
+  "tadu": 2,
+  "id": "t-997aec05-dd2e-4fba-bb1a-c7a335305f32",
+  "title": "Pages that are not in UTF-8 are saved with damaged characters",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24.",
+    "src/capture/page_transport.py:83-85 decodes every page as UTF-8 with errors='replace' and ignores the charset in the Content-Type header and in the page's meta tag. In a page in ISO-8859-1, Windows-1252 or Shift_JIS, every accented or non-Latin character becomes the replacement character, in the article and in source.html, which is kept as the original.",
+    "Next step: decode with the charset from the header, then the one in the meta tag, then UTF-8."
+  ],
+  "done_when": [
+    "Tests with a Latin-1 page declared in the header and one declared in a meta tag keep their accents."
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-5f0e5dc9-a080-4c95-9fb6-a5e0b43cc1d3",
+  "title": "Running the harvest again on the same date leaves old topic files that still get promoted",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24 and confirmed with a small script.",
+    "src/harvest/triage/write-triage-output.ts:22-30 writes one file per topic of the new run and never removes the files of topics that no longer appear. Example: the first run puts an article under topic A as 'ingest', the second run moves it to topic B or rejects it. A.md stays, and promote reads every file in the directory, so the rejected article is still captured.",
+    "The check that protects a fuller run counts too few: src/harvest/triage/ticked-or-unticked-pattern.ts:6 only matches http and https entries, so articles read from an email body (vexa:// addresses) do not count. A smaller second run can then replace a fuller one, against the rule in src/harvest/run-harvest.ts:42-54.",
+    "Next step: delete the topic files the new run did not write (only files the harvest itself names), and count vexa:// entries."
+  ],
+  "done_when": [
+    "Tests: a topic missing from the second run leaves no file, and a directory of vexa:// entries is counted in full."
+  ]
+}

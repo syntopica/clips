@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-c8493749-694e-47ed-b0f6-16003c43819a",
+  "title": "Session and chat converters can keep an old copy or skip a good one",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24.",
+    "tools/sessions/convert_antigravity.py:46-47 uses the file's modification time as the creation date, and tools/sessions/write_page.py puts that date in the file name. A session continued on another day is written again under a new name and the old page stays.",
+    "tools/chatgpt/convert.py:109-116 marks a conversation as seen before it checks that the record has content. When the first record is a failed fetch and a later part has the good one, the good one is skipped and its part is moved aside. The conversation has to be fetched again.",
+    "Next step: find an existing page by session id before writing, and add the id to `seen` only after a page is written."
+  ],
+  "done_when": [
+    "Tests: a session changed on two days leaves one page, and a failed record followed by a good one gives a page."
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-b50faf12-cf61-4d8a-a639-694a0aacad91",
+  "title": "The full-text reading pass records articles without text as read and worth nothing",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24.",
+    "tools/capture/read_batch.py:69-70 silently skips an article whose index.md is missing, so the model never sees it. tools/capture/record_reading.py:103-117 then finds no finding for it and writes the verdict 'read-no-value' with the reason 'read in full, nothing kept'. The article is not offered again.",
+    "record_reading.py also writes its output file every time, even with 0 rows (lines 118-121). A second run with the same name replaces the verdicts of the first one with an empty file.",
+    "Next step: have read_batch.py write the list of addresses it really included next to the batch, record verdicts only for those, and refuse to replace an existing file with fewer rows."
+  ],
+  "done_when": [
+    "Tests: an article without index.md gets no verdict, and a second run with no findings leaves the first file as it was."
+  ]
+}

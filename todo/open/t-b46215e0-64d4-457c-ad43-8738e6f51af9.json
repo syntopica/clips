@@ -1,0 +1,20 @@
+{
+  "tadu": 2,
+  "id": "t-b46215e0-64d4-457c-ad43-8738e6f51af9",
+  "title": "Failed promotions are said to retry on their own, but the next run reads another date",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24.",
+    "src/harvest/promote/format-promote-failures.ts:15 says the failed articles are retried automatically on the next promote. src/harvest/promote/promote.ts:29 reads only the triage directory of one date, and the daily job passes none, so the next day it reads the new directory. An article that failed yesterday is only retried if somebody runs promote with the old date.",
+    "Next step: either print the exact command with the date, or let promote also read the directories of the last few days."
+  ],
+  "done_when": [
+    "The message matches what the next scheduled run does, with a test."
+  ]
+}

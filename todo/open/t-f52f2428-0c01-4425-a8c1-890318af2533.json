@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-f52f2428-0c01-4425-a8c1-890318af2533",
+  "title": "Email articles whose subject has no Latin letters or digits collapse into one and cannot be promoted",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24 and confirmed with a small script.",
+    "src/harvest/newsletter/body-article-url.ts:19 builds the identity of an email article from slugify(subject). A subject written only in another script, or only in symbols, gives an empty slug, so every such email from one sender shares the same address, only one is kept, and the address without a slug is not accepted when promoting.",
+    "The same identity has no date. A newsletter that repeats its subject every week counts as already captured after the first one (src/harvest/promote/select-fresh-articles.ts:22).",
+    "Next step: add the message date to the identity, and a short hash of the subject when the slug is empty. Keep reading the old form, so clips already captured are still recognised."
+  ],
+  "done_when": [
+    "Tests: two emails with non-Latin subjects get different addresses that can be promoted, and the same subject in two weeks gives two articles."
+  ]
+}

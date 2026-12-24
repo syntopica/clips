@@ -1,0 +1,22 @@
+{
+  "tadu": 2,
+  "id": "t-3d91dcf7-4571-4475-85dd-f5f6fc7cf063",
+  "title": "A triage answer can overwrite the verdict of an article from another batch",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24 and confirmed with a small script.",
+    "src/harvest/triage/classify-articles.ts:29 accepts any id between 0 and the size of the whole harvest, not only the ids of the batch it just sent. When the model numbers its second batch from 0, those verdicts replace the ones of the first batch and the second batch stays unclassified. The script gave exactly that: the first articles took the second batch's bucket and reason.",
+    "src/harvest/triage/refine-triage-verdicts.ts:39 checks against all the uncertain articles, so one refiner batch can also overwrite another.",
+    "A wrong 'rejected' verdict loses an article without a trace. A wrong 'ingest' one captures something nobody chose.",
+    "Next step: keep the set of ids each batch carries and ignore any other id, logging how many were ignored."
+  ],
+  "done_when": [
+    "Tests for both files feed a second batch numbered from 0 and the first batch's verdicts do not change."
+  ]
+}

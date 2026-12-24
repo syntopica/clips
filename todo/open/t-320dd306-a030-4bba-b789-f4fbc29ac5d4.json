@@ -1,0 +1,22 @@
+{
+  "tadu": 2,
+  "id": "t-320dd306-a030-4bba-b789-f4fbc29ac5d4",
+  "title": "The capture service is told old states because the URL index does not follow clip moves",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24.",
+    "tools/capture/state_for.py works out the state from clip_dir in the URL index. Publishing moves the clip from pending to processed with git mv, and only tools/capture/rebuild.py refreshes the index; nothing in the pipeline runs it after a move.",
+    "tools/capture/push_index_to_service.py:123-133 then sends 'captured' for a clip that is already ingested, and it can put back a state the service had right. push() also reads files from a directory that has moved.",
+    "tools/capture/rebuild.py:47 has a related defect: it reads captured_at, but the metadata field is clipped_at, so after a rebuild every row has no date and the push order means nothing.",
+    "Next step: rebuild the index at the start of push_index_to_service.py, or find the directory by clip id, and read clipped_at in rebuild.py."
+  ],
+  "done_when": [
+    "Tests: a clip moved to processed is pushed as ingested without a manual rebuild, and a rebuilt row keeps its capture date."
+  ]
+}

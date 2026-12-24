@@ -1,0 +1,23 @@
+{
+  "tadu": 2,
+  "id": "t-7b772fb2-d57e-4323-b4d5-a165fd90b75f",
+  "title": "The ChatGPT export never fetches messages added later, and the purge then deletes them from the account",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24.",
+    "tools/chatgpt/queue.py:34-45 counts a conversation as exported when a page with its id exists. It does not compare the update time in the index with the exported copy. The index itself is only listed when the file is missing (tools/chatgpt/run.sh:120-128), so conversations started after the first listing are not found either, and tools/chatgpt/keeper.sh:145 says 'export complete; nothing left to fetch'.",
+    "tools/chatgpt/purge_queue.py:45-60 marks a conversation as safe to delete when its page and its raw JSON exist. A conversation that was continued after the export passes that test, and tools/chatgpt/purge.sh deletes it from the account. The newer messages exist nowhere else, and the script's own header says the deletion cannot be undone.",
+    "The purge does need a confirmation phrase, but nothing on screen says that some copies are old.",
+    "Next step: before queueing a deletion, read the conversation's current update_time in the page and compare it with the one in raw/<name>.json. Withhold it when it is newer. List the conversations again at the start of each export and queue those whose update_time changed.",
+    "When run.sh is started by hand and nothing is left to fetch, tools/chatgpt/collect/load-summaries.browser.js treats the empty queue as a first run, lists everything and fetches all of it again."
+  ],
+  "done_when": [
+    "Tests: an index entry newer than its exported copy is queued for export and withheld from the purge; an empty queue does not start a full fetch."
+  ]
+}

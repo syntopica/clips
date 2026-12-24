@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-60a68301-19e5-4034-95e7-7746238f2606",
+  "title": "The Medium recapture and drift tools call a script path that does not exist",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24.",
+    "tools/capture/capture_article.py:13-20, tools/capture/remote_body_sha.py:9-15, tools/capture/normalize_thin_clip.py:133-138 and tools/capture/check_remote_drift.py:103-110 look for tools/clips/src/harvest/article/capture-medium-article-cli.ts. That was the layout before this repository was split out. The file is now src/harvest/article/capture-medium-article-cli.ts.",
+    "So completing a thin Medium clip always fails. check_remote_drift.py --refetch reports every article as 'could not be fetched' and still exits 0 (last line of main), so a scheduled run looks healthy.",
+    "Next step: define the path once, from the repository root (Path(__file__).parents[2] / 'src' / ...), import it in the four files, and exit with an error when every fetch failed."
+  ],
+  "done_when": [
+    "A test asserts that the shared path exists, and a drift run where every fetch fails does not exit 0."
+  ]
+}

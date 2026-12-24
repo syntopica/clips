@@ -1,0 +1,22 @@
+{
+  "tadu": 2,
+  "id": "t-1e3bbd7a-a98f-4ea9-b993-49e8aa0d2fd9",
+  "title": "Graders that get the sources inline are not told how citation markers work",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24 and confirmed by printing the prompt.",
+    "src/grade/inline-grade-prompt.ts never explains [S1], [OWN], `misattributed` or `uncheckable`, which the prompt used for Codex does. It is the prompt of src/grade/run-cursor-grade.ts and of src/grade/run-agy-grade.ts for normal page sizes.",
+    "The sources are also given in another order than the page numbers them: src/grade/page-evidence-paths.ts puts clips first, then threads, then local files, and the prompt does not give the position of each one in `sources:`. The grader cannot tell which file [S2] means.",
+    "Result: a claim marked with the wrong source is reported as clean, and an owner's note marked [OWN] can be reported as unsupported. The verdict depends on which transport graded the page.",
+    "Next step: label each inline source with its position in `sources:` and add the marker rules of the Codex prompt, from one shared text."
+  ],
+  "done_when": [
+    "A test shows that both prompts contain the same marker rules and that each inline source carries its S number."
+  ]
+}

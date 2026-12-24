@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-9aa4235a-e509-4c63-9de9-e60581a5f8a8",
+  "title": "The guard that keeps sensitive pages out of grading compares the path as typed and ignores local sources",
+  "state": "pending",
+  "category": "security",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24 and confirmed with a small script.",
+    "src/grade/sensitive-page-refusal.ts:22 uses startsWith on the path the caller gave. The same file written with a leading './', with a '..' step inside, or in another letter case on a disk that ignores case, passes the guard and is sent to a grading model.",
+    "src/grade/page-source-files.ts and src/grade/page-evidence-paths.ts do not apply the rule at all to the files a page lists under `sources:`. A normal page that lists a sensitive page or file as a source sends that file's text to the grader.",
+    "Next step: resolve the path (realpath, relative to the page root) before comparing, and drop or refuse evidence files that fall in a sensitive directory."
+  ],
+  "done_when": [
+    "Tests for the three spellings and for a sensitive file listed as a source are refused."
+  ]
+}

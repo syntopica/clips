@@ -1,0 +1,20 @@
+{
+  "tadu": 2,
+  "id": "t-b4db3678-3d16-40dd-ae8c-5407e97be951",
+  "title": "Classification and review runs leave their temporary directories behind",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24.",
+    "src/harvest/triage/run-codex-triage-batch.ts:36, src/harvest/triage/run-triage-agy.ts:41, src/review/agy-reviewer.ts and src/grade/run-agy-grade.ts create a directory with mkdtemp for each call and never remove it. Each one holds the prompt, with article or page text, until the system cleans its temporary files.",
+    "Next step: remove the directory in a finally block, as src/harvest/medium/read-medium-cookies.ts:39-41 does."
+  ],
+  "done_when": [
+    "After a call that succeeds and one that fails, no directory with that prefix remains."
+  ]
+}

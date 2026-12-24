@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-f4c0ca6e-b471-41e0-a944-c7866119d9e4",
+  "title": "The guard that keeps sensitive pages from automatic reviewers misses some diff headers",
+  "state": "pending",
+  "category": "security",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24 and confirmed with a small script.",
+    "src/review/sensitive-diff-refusal.ts:27 looks for ' a/<directory>' in each 'diff --git' line. Git writes that line in other ways: it puts quotes around a path with accented letters, and the user settings diff.mnemonicprefix and diff.noprefix change or remove the 'a/' prefix. In all three cases the guard returns null, and the diff of a page that must stay local is sent to an outside model.",
+    "src/review/diff-file-section.ts reads the header the same way. The diff comes from src/commands/worktree-diff.ts, which runs git with the user's settings.",
+    "Next step: produce the diff with core.quotePath=false, diff.noprefix=false and diff.mnemonicprefix=false, and decide from `git diff --name-only -z` instead of reading the headers. A header that cannot be read must refuse."
+  ],
+  "done_when": [
+    "Tests with an accented file name and with both git settings show that the diff is refused."
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "tadu": 2,
+  "id": "t-bc946c42-826e-408c-9b81-de80b4474852",
+  "title": "Backfilling images rewrites files that count as immutable, and can damage addresses that share a beginning",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24.",
+    "tools/capture/backfill_clip.py:100-101 writes source.html again with local image paths. src/clips/immutable-clip-files.ts includes that file in the content hash a ledger keeps, so a backfill over clips that are already ingested makes them all look changed since they were read.",
+    "backfill_clip.py:73-75 uses plain text replacement. With https://host/a.png and https://host/a.png?w=800 in one page, replacing the first one also changes the second one and leaves 'assets/<file>?w=800'.",
+    "tools/capture/largest_srcset_candidate.py:7 splits srcset at every comma. Image addresses that contain commas, common in image services, are cut into pieces. The highest width then belongs to a fragment that does not start with http, and tools/capture/asset_urls.py drops the image without trying `src`.",
+    "Next step: keep source.html as captured and write the version with local images to another file, replace longer addresses first or only inside attributes, and split srcset at a comma followed by white space, with `src` as the fallback."
+  ],
+  "done_when": [
+    "Tests: the content hash is the same before and after a backfill, two addresses that share a beginning are both right, and an address with commas is downloaded."
+  ]
+}

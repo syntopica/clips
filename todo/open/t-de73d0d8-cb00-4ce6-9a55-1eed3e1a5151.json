@@ -1,0 +1,22 @@
+{
+  "tadu": 2,
+  "id": "t-de73d0d8-cb00-4ce6-9a55-1eed3e1a5151",
+  "title": "Several tools still carry paths and a personal description from one instance",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24. CLAUDE.md says that no instance data goes in the engine and that a default is a value.",
+    "tools/capture/recover_gone.py:67 and tools/capture/classifications.py:111 have a default directory under one person's home. On any other machine, or after that directory moves, the first one prints 'no [gone-410] markers found' and exits 0, so it looks as if there were nothing to recover.",
+    "tools/chatgpt/mine.py:110 describes one specific person in the prompt. scripts/remap-brain-commits.ts:31-34 has fixed repository locations.",
+    "tools/capture/import_triage.py has a fixed run date and model, and with a directory that does not exist it writes an empty file over the imported verdicts and succeeds.",
+    "Next step: read the paths and the profile text from the instance configuration, as tools/review-pass/run-pass.sh does with newsletter.triageProfile, and stop with an error when the directory does not exist."
+  ],
+  "done_when": [
+    "A search for home-directory defaults in tools/ and scripts/ finds none, and both commands exit with an error on a missing directory."
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "tadu": 2,
+  "id": "t-20602511-9664-4f12-961e-3b54c2cf99ef",
+  "title": "One damaged metadata file makes the daily job report 0 pending clips",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24.",
+    "The Python block at tools/daily/daily.sh:115-125 reads every metadata.json in one loop. A file that is not valid JSON, or that has no clip_id, stops it with a traceback before anything is printed. The script does not check the exit code, so $pending is empty, the log says 'pending: 0 clips' and the day ends normally without ingesting anything. It repeats every day until somebody finds the file.",
+    "Next step: catch the error for each file and print its path to stderr, and stop with an error when the listing itself fails."
+  ],
+  "done_when": [
+    "A test with one valid and one damaged metadata.json lists the valid clip and names the damaged one."
+  ]
+}

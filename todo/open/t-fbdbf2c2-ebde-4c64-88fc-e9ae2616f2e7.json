@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-fbdbf2c2-ebde-4c64-88fc-e9ae2616f2e7",
+  "title": "Harvested articles are saved without their images: the image step looks for its script in the data directory",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24.",
+    "src/harvest/promote/capture-assets.ts:23 builds the path of tools/capture/backfill_assets.py from brainRepository, the instance's data directory. The script lives in this repository, so in an instance split from the engine Python fails with 'No such file'. The empty catch on line 26 hides it, on the assumption that the script recorded the failure itself.",
+    "Result: every promoted article keeps only remote image addresses, with no assets and no assets.json, and nothing is logged. The step exists because images disappear from their original servers.",
+    "Next step: resolve the script from the engine with import.meta.url, as src/harvest/medium/medium-transport-path.ts does, and print a warning in the catch. Then run the image step once over the clips promoted since the split."
+  ],
+  "done_when": [
+    "A test with a data directory outside the engine shows the script is found, and a failure to start it prints a warning."
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "tadu": 2,
+  "id": "t-5a14b9a7-11b2-4315-879a-9e22d1b76673",
+  "title": "Send Medium session cookies only to Medium hosts, redirects included",
+  "state": "pending",
+  "category": "security",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24.",
+    "The harvest attaches the owner's Medium session cookies to every article it promotes without checking the host. src/harvest/promote/promote-article.ts:31 calls src/harvest/medium/fetch-medium-page.ts:26, and neither looks at the host; the article filter (src/harvest/newsletter/has-medium-post-id.ts) looks only at the shape of the path, so a site that is not Medium can qualify.",
+    "Redirects have the same gap. src/harvest/medium/medium_transport.py uses the default urllib handler, which copies the Cookie header to the new host. src/capture/https_only_redirect_handler.py:22-34 only checks that the target is https, so the header set in src/capture/page-request-headers.ts:22 also follows a redirect that leaves Medium.",
+    "The cookie query is wider than one host: src/harvest/medium/read-medium-cookies.ts:27 uses LIKE '%medium.com%', which also matches unrelated domains that end in the same letters.",
+    "Next step: attach the cookies only when isMediumHost(url) is true, drop Cookie in both redirect handlers when the host changes to one that is not Medium, and match host_key exactly (medium.com, .medium.com, or a name ending in .medium.com). Decide what to do with publications on their own domain: without the cookies their member-only articles come back cut short."
+  ],
+  "done_when": [
+    "One-file tests show that a request to a non-Medium host, and a redirect from Medium to another host, carry no Cookie header."
+  ]
+}

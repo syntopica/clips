@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-5f10ce4f-de99-495f-86b9-055003c94683",
+  "title": "The ChatGPT keeper goes on running without its lock after it is told to stop",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24.",
+    "tools/chatgpt/keeper.sh:72 sets the trap 'rm -rf \"$LOCK\"' for EXIT, INT and TERM with no exit in it. In bash a trap that does not exit returns to the loop, so after a TERM the keeper has removed its lock and keeps working. The copy started by launchd then takes the free lock, and two keepers convert, commit and push the same directory.",
+    "When the first one finally ends, its EXIT trap also removes the lock of the second one.",
+    "Next step: use trap 'exit 143' TERM and trap 'exit 130' INT, leave the removal to EXIT, and remove the lock only when its pid file still holds this process."
+  ],
+  "done_when": [
+    "A shell test sends TERM to a keeper that is waiting: it ends within a second, and a lock owned by another pid stays."
+  ]
+}

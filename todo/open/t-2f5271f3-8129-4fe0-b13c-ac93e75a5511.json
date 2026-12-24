@@ -1,0 +1,22 @@
+{
+  "tadu": 2,
+  "id": "t-2f5271f3-8129-4fe0-b13c-ac93e75a5511",
+  "title": "A refused push of new captures or exports is not retried on the next run",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24.",
+    "tools/daily/daily.sh:97 starts every run with unpushed=0 and only pushes when there are new files. If yesterday's commit could not be pushed, and today brings no new captures, nothing tries again and the commits stay on one machine.",
+    "tools/chatgpt/keeper.sh has the same gap: publish() returns at the count of uncommitted files, before it reaches the push, although its messages say 'will retry'. At the end of the export it exits 0 with the commits unpushed.",
+    "A third case in daily.sh:102-108: when the commit itself is refused, the new files stay staged. The next run looks for untracked files only (git ls-files --others), so it never commits them.",
+    "Next step: decide by comparing with the remote branch (git rev-list --count @{u}..HEAD) instead of by what this run created, and also list files that are staged but not committed under the pending directory."
+  ],
+  "done_when": [
+    "Tests: a run with no new files pushes a commit left by the previous one, and files left staged by a refused commit are committed."
+  ]
+}

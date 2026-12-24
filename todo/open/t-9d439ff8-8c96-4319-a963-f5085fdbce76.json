@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-9d439ff8-8c96-4319-a963-f5085fdbce76",
+  "title": "A member-only Medium article fetched without a valid session is saved as if it were complete",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24.",
+    "src/harvest/article/extract-medium-article.ts returns isLocked, and nothing reads it: a search finds no other use outside its tests. When the session has expired, Medium answers 200 with only the introduction, and src/harvest/promote/promote-article.ts:31-55 stores that as the whole article.",
+    "The clip is then ingested, the page is written from two paragraphs, and the article counts as captured, so it is not fetched again after the session is renewed.",
+    "Next step: when the article is locked and the body is only the preview, fail the promotion with a message that names the expired session, so the article stays pending."
+  ],
+  "done_when": [
+    "A test with a locked page that has only its preview is refused, and one with the full body is accepted."
+  ]
+}
