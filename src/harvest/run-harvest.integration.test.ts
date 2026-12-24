@@ -17,6 +17,9 @@ vi.mock('./triage/classify-articles.ts')
 vi.mock('../config/configured-runner.ts', () => ({
   configuredRunner: () => null,
 }))
+vi.mock('./triage/configured-triage-topics.ts', () => ({
+  configuredTriageTopics: () => ['agents', 'other'],
+}))
 vi.mock('./triage/select-triage-runner.ts')
 vi.mock('./triage/select-triage-refiner.ts')
 
@@ -72,10 +75,11 @@ describe('runHarvest', () => {
   const harvest = async (
     source: string | null = null,
     date = DATE,
+    since: string | null = null,
   ): Promise<number> =>
     runHarvest(brain, date, {
       source,
-      since: null,
+      since,
       date: null,
       dryRun: false,
       promote: false,
@@ -100,6 +104,28 @@ describe('runHarvest', () => {
     expect(text).toContain('- [x] [two](https://example.com/two) - why')
     for (const name of ['one', 'three', 'four', 'seven'])
       expect(text).toContain(`- [ ] [${name}](https://example.com/${name})`)
+  })
+
+  it('does not write over a list the user keeps beside the topic files', async () => {
+    sweep(['one'])
+    await harvest()
+    const mine = '# To read\n\n- [x] [mine](https://example.com/mine) - why\n'
+    writeFileSync(listed('to-read'), mine)
+
+    await harvest()
+
+    expect(readFileSync(listed('to-read'), 'utf8')).toBe(mine)
+    expect(readFileSync(listed('agents'), 'utf8')).not.toContain('[mine]')
+  })
+
+  it('moves the window only when the mail was read from where it stood', async () => {
+    const marker = join(listed('agents'), '..', NEWSLETTER_SWEEP_MARKER)
+    sweep(['one'])
+    await harvest(null, DATE, article('one').firstSeen)
+    expect(existsSync(marker)).toBe(false)
+
+    await harvest(null, DATE, '2026-01-01')
+    expect(existsSync(marker)).toBe(true)
   })
 
   it('leaves no file for a topic whose article moved', async () => {

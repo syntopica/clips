@@ -13,12 +13,12 @@ NOON_SECONDS = 1787227200.123456
 LATER = "2026-08-21T09:00:00+00:00"
 
 
-def _purge(queue, listed):
+def _purge(queue, *lists, **options):
     return chatgpt_page_run(
         Path("purge/build-purge-script.js"),
         "buildPurgeScript",
-        {"__cgPurgeQueue": queue},
-        listed,
+        {"__cgPurgeQueue": queue, **options},
+        *lists,
     )
 
 
@@ -52,6 +52,28 @@ def test_the_purge_leaves_a_conversation_continued_after_its_export() -> None:
     ]
     assert report["purge"] == "DONE 1 deleted, 0 already gone, 0 failed, 2 withheld"
     # `purge.sh` refuses to start while this line says "listing".
+    assert not report["collector"].startswith("listing")
+
+
+def test_a_long_purge_lists_the_account_again_before_going_on() -> None:
+    queue = [{"id": name, "updated": NOON_SECONDS} for name in ("first", "second")]
+    report = _purge(
+        queue,
+        [{"id": "first", "update_time": NOON}, {"id": "second", "update_time": NOON}],
+        [{"id": "second", "update_time": LATER}],
+        __cgPurgeRelist=1,
+    )
+
+    deleted = [item for item in report["requests"] if item.startswith("PATCH")]
+    assert deleted == ["PATCH /backend-api/conversation/first"]
+    assert report["withheld"] == [{"id": "second", "reason": "changed since the export"}]
+
+
+def test_a_failed_listing_deletes_nothing_and_frees_the_tab() -> None:
+    report = _purge([{"id": "a", "updated": NOON_SECONDS}], None)
+
+    assert not [item for item in report["requests"] if item.startswith("PATCH")]
+    assert report["purge"].startswith("ERROR")
     assert not report["collector"].startswith("listing")
 
 

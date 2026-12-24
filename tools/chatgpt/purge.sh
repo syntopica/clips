@@ -107,7 +107,7 @@ fi
 
 QUEUED="$(cg 'String(window.__cgPurgeQueue.length)')"
 echo "queued $QUEUED conversations for deletion, less those changed since their export"
-echo "do not use the account until it is done: the check is made once, at the start"
+echo "do not use the account until it is done: the check is made again only every 200 conversations"
 
 # `String(0)` is load-bearing: chrome-cli hands the expression's value back over
 # an AppleEvent and calls `UTF8String` on it, so an async IIFE - which evaluates

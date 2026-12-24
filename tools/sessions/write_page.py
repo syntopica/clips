@@ -1,12 +1,15 @@
 """Write page: extracted from convert.py."""
 
+import sys
 from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
+    from tools.sessions.pages_of_session import pages_of_session
     from tools.sessions.slugify import slugify
 else:
+    from pages_of_session import pages_of_session
     from slugify import slugify
 
 
@@ -46,4 +49,7 @@ def write_page(
         lines.append("")
         lines.append(text.strip())
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    # Named and left alone: it can be the only copy of a log that is gone.
+    for other in pages_of_session(path, sid):
+        print(f"{other.name}: an older page of the session in {path.name}", file=sys.stderr)
     return True

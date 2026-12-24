@@ -2,7 +2,7 @@
 """Print the conversations safe to delete, as JSON slices `purge.sh` injects.
 
 Safe means backed up twice over: the id is taken from a rendered `.md` and only
-survives if the matching `raw/<slug>.json` is also on disk and parses. The
+survives if the matching `raw/<slug>.json` is also on disk and holds the tree. The
 deleter has no lister of its own, so this file is the entire definition of what
 the purge can reach - anything the account holds that the export does not is
 unreachable by construction rather than by a check that could be skipped.
@@ -32,8 +32,10 @@ sys.path.insert(0, str(Path(__file__).parent))
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
+    from tools.chatgpt.epoch_seconds import epoch_seconds
     from tools.chatgpt.exported_pages import exported_pages
 else:
+    from epoch_seconds import epoch_seconds
     from exported_pages import exported_pages
 
 UUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
@@ -68,11 +70,17 @@ def main() -> int:
             unpaired.append(f"{page.name}: no raw json")
             continue
         try:
-            json.loads(raw.read_text(encoding="utf-8"))
+            tree = json.loads(raw.read_text(encoding="utf-8"))
         except ValueError as error:
             unpaired.append(f"{page.name}: raw json unreadable ({error})")
             continue
-        ready.append({"id": found.conversation_id, "updated": found.updated})
+        fetched = epoch_seconds(tree.get("update_time")) if isinstance(tree, dict) else None
+        if fetched is None or not tree.get("mapping"):
+            unpaired.append(f"{page.name}: raw json does not hold a whole conversation")
+            continue
+        # The page's time can be the list's, ahead of the tree that was fetched.
+        # What is on disk is only as new as the tree.
+        ready.append({"id": found.conversation_id, "updated": min(found.updated, fetched)})
 
     for line in unpaired:
         print(f"withheld {line}", file=sys.stderr)

@@ -48,6 +48,26 @@ describe('pull keeps a clip the archive origin does not have whole', () => {
     expect(inboxFiles()).toBe('README.md')
   })
 
+  it('passes over a folder in which only a file of this machine is left', async () => {
+    const leftover = join(clone, 'clips', 'pending', '2026', '07', 'gone')
+    mkdirSync(leftover, { recursive: true })
+    writeFileSync(join(clone, '.git', 'info', 'exclude'), '.DS_Store\n')
+    writeFileSync(join(leftover, '.DS_Store'), '')
+
+    expect(await pull(brain, archive, clone)).toBe(EXIT_CODE.success)
+
+    expect(archivedText()).toBe('# page')
+    expect(inboxFiles()).toBe('README.md')
+  })
+
+  it('hands over a file the archive has a rule to ignore', async () => {
+    writeFileSync(join(brain, '.git', 'info', 'exclude'), 'index.md\n')
+
+    expect(await pull(brain, archive, clone)).toBe(EXIT_CODE.success)
+
+    expect(archivedText()).toBe('# page')
+  })
+
   it('writes again over a copy that stopped part-way', async () => {
     mkdirSync(join(archive, CLIP), { recursive: true })
     writeFileSync(join(archive, CLIP, INDEX), '# p')

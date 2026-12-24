@@ -11,7 +11,7 @@ from tests.chatgpt_tools_tools import TOOLS
 # once: the pauses between requests are the pace of the real endpoint.
 HARNESS = """
 const [builderPath, builder, input] = process.argv.slice(1)
-const { globals, listed } = JSON.parse(input)
+const { globals, lists } = JSON.parse(input)
 const requests = []
 globalThis.window = globalThis
 Object.assign(globalThis, globals)
@@ -20,9 +20,10 @@ globalThis.setTimeout = (run) => { queueMicrotask(run); return 0 }
 globalThis.fetch = async (path, options = {}) => {
   requests.push((options.method || 'GET') + ' ' + path)
   const answer = path.includes('/auth/session') ? { accessToken: 't' }
-    : path.includes('is_archived=false') ? { items: listed }
+    : path.includes('is_archived=false') ? { items: lists.length > 1 ? lists.shift() : lists[0] }
     : path.includes('is_archived=true') ? { items: [] }
     : { title: 'fetched' }
+  if (answer.items === null) return { ok: false, status: 500, json: async () => ({}) }
   return { ok: true, status: 200, json: async () => answer }
 }
 const page = await import(builderPath)
@@ -38,9 +39,13 @@ console.log(JSON.stringify({
 
 
 def chatgpt_page_run(
-    script: Path, builder: str, window: dict[str, Any], listed: list[dict[str, Any]]
+    script: Path, builder: str, window: dict[str, Any], *lists: list[dict[str, Any]] | None
 ) -> dict[str, Any]:
-    """What the script asked the account for, and the state it left in the page."""
+    """What the script asked the account for, and the state it left in the page.
+
+    `lists` are the account's answers to one listing after another, the last one
+    repeated; None is a listing that fails.
+    """
     result = subprocess.run(
         [
             "node",
@@ -49,7 +54,7 @@ def chatgpt_page_run(
             HARNESS,
             str(TOOLS / script),
             builder,
-            json.dumps({"globals": window, "listed": listed}),
+            json.dumps({"globals": window, "lists": lists}),
         ],
         capture_output=True,
         text=True,

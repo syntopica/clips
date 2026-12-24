@@ -51,3 +51,22 @@ def test_a_subagent_does_not_take_the_page_of_its_parent(convert, tmp_path, monk
     assert f"session_id: {CHILD}\n" in child.read_text()
     assert "cwd: /child\n" in child.read_text()
     assert "only the subagent" in child.read_text()
+
+
+def test_an_old_page_under_the_parents_id_is_named_and_kept(
+    convert, tmp_path, monkeypatch, capsys
+) -> None:
+    out = sessions_convert_instance(tmp_path, monkeypatch)
+    root = tmp_path / "codex"
+    root.mkdir()
+    lines = [_meta(PARENT, "/repo"), _said("the ask")]
+    (root / "rollout-1-parent.jsonl").write_text("".join(json.dumps(x) + "\n" for x in lines))
+    stale = out / "codex" / "2026-09-08-what-the-subagent-did-0000aaaa.md"
+    stale.parent.mkdir(parents=True)
+    stale.write_text(f"---\nsession_id: {PARENT}\n---\n\nonly the subagent\n")
+    monkeypatch.setattr(convert, "CODEX_ROOT", root)
+
+    assert convert.convert_codex() == (1, 0)
+
+    assert "only the subagent" in stale.read_text()
+    assert f"{stale.name}: an older page of the session in" in capsys.readouterr().err

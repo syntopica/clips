@@ -23,7 +23,8 @@ export const runHarvest = async (
   date: string,
   options: HarvestOptions,
 ): Promise<number> => {
-  const since = options.since ?? harvestWindowStart(brainRepository, date)
+  const windowStart = harvestWindowStart(brainRepository, date)
+  const since = options.since ?? windowStart
   // A given `--since` asks for that window again, so nothing is left out of it.
   const triagedKeys =
     options.since === null
@@ -62,7 +63,8 @@ export const runHarvest = async (
     articles: triaged,
   })
   process.stdout.write(`  triage written   ${directory}\n`)
-  if (completesNewsletterSweep(run, date))
+  // A `--since` later than the window leaves mail between the two unread.
+  if (since <= windowStart && completesNewsletterSweep(run, date))
     markNewsletterSweep(directory, since, run.emailCount)
   return reportTriageGaps(triaged, run.skipped, triageRunner)
     ? EXIT_CODE.success

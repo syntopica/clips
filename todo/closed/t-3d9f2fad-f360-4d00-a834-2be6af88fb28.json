@@ -2,18 +2,27 @@
   "tadu": 2,
   "id": "t-3d9f2fad-f360-4d00-a834-2be6af88fb28",
   "title": "Screening with --dry-run still creates a run file in the archive checkout",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found and verified by code review on 2026-12-24. Lines refer to commit 2f45037.",
     "Where: tools/capture/screen.py:72.",
     "Failing scenario: screen_pending.py --dry-run with pending clips leaves an empty screen-<id>.jsonl under classifications/<today>/.",
     "Evidence: connect, mkdir and open run before the dry_run test.",
     "Smallest fix: Handle the dry run before connect, mkdir and open."
+  ],
+  "closed": "2026-12-24",
+  "result": "Screening with --dry-run still creates a run file in the archive checkout",
+  "evidence": [
+    "tests/test_capture_screening.py: a dry run calls nothing and leaves the archive as it was."
   ]
 }

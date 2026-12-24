@@ -4,5 +4,6 @@ export function readPurgeOptions() {
   const BURST_END = Number(window.__cgPurgeBurstEnd || 4)
   const COOLDOWN = Number(window.__cgPurgeCooldown || 900000)
   const WORKERS = Number(window.__cgPurgeWorkers || 4)
-  return { PACE, BURST_END, COOLDOWN, WORKERS }
+  const RELIST = Number(window.__cgPurgeRelist || 200)
+  return { PACE, BURST_END, COOLDOWN, WORKERS, RELIST }
 }

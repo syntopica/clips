@@ -2,18 +2,27 @@
   "tadu": 2,
   "id": "t-cd52d0e7-201f-4d86-8780-8ba03ccdcbcb",
   "title": "A resent email article is offered and captured a second time once the first send leaves the sweep window",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found and verified by code review on 2026-12-24. Lines refer to commit 2f45037.",
     "Where: src/harvest/collect-newsletter-articles.ts:21 and src/harvest/newsletter/body-message-links.ts:24.",
     "Failing scenario: A body-content sender sends the same subject on day 0 and day 2. Early daily runs see both and use vexa://.../day-0. The run on day 4 reads from day 1, sees only the resend and builds .../day-2, which is in neither the triaged keys nor the clip store. It is classified again and, if ingested or ticked, saved as a duplicate clip.",
     "Evidence: Body headers are read from since only (VEXA_BODY_HEADER_QUERY filters m.date_utc >= since) and bodyMessageLinks groups resends only among the headers it receives. isKnownArticle matches neither dated key. Confirmed by calling bodyMessageLinks with both headers and with the second only.",
     "Smallest fix: Read body headers from daysBefore(since, RESEND_DAYS), compute the series, then drop links dated before since (otherwise the extra headers count in emailCount, which completesNewsletterSweep reads as \"the store had mail\", and show up under an explicit --since). Add a test with the window starting between the two messages."
+  ],
+  "closed": "2026-12-24",
+  "result": "A resent email article is offered and captured a second time once the first send leaves the sweep window",
+  "evidence": [
+    "is-known-article.test.ts: an email article is known by the two days before its own, so a resend whose first message left the window is not offered again."
   ]
 }

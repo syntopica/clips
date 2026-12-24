@@ -1,4 +1,4 @@
-import { basename, join, relative } from 'node:path'
+import { basename, relative } from 'node:path'
 import { discoverClips } from '../clips/discover-clips.ts'
 import { clipsInRef } from './clips-in-ref.ts'
 import { heldClipReason } from './held-clip-reason.ts'
@@ -30,7 +30,7 @@ export const partitionInboxClips = async (
     const archived = published.get(name)
     if (
       archived !== undefined &&
-      (await holdsWholeClip(join(inbox, path), clipsRepository, archived))
+      (await holdsWholeClip(inbox, path, clipsRepository, archived))
     ) {
       parts.duplicates.push(path)
       continue

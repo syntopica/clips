@@ -18,10 +18,13 @@ VALID_ID = "0123abcd-4567-89ab-cdef-0123456789ab"
 UPDATED = "2026-08-20T12:00:00+00:00"
 
 
+TREE = json.dumps({"update_time": 1787227200.0, "mapping": {"root": {}}})
+
+
 OTHER_ID = "fedcba98-7654-3210-fedc-ba9876543210"
 
 
-def paired(out: Path, stem: str, conversation_id: str, raw: str | None = '{"ok": true}') -> None:
+def paired(out: Path, stem: str, conversation_id: str, raw: str | None = TREE) -> None:
     """A rendered page and, unless `raw` is None, its raw JSON twin."""
     exported_page(out, f"{stem}.md", conversation_id, UPDATED)
     if raw is not None:
@@ -45,9 +48,12 @@ def test_purge_queue_emits_only_ids_backed_by_a_readable_raw_json(tmp_path, monk
 @pytest.mark.parametrize(
     ("stem", "conversation_id", "raw", "reason"),
     [
-        ("badid", "not-a-uuid", '{"ok": true}', "no usable conversation_id"),
+        ("badid", "not-a-uuid", TREE, "no usable conversation_id"),
         ("emptyraw", OTHER_ID, "", "no raw json"),
         ("brokenraw", OTHER_ID, "{not json", "raw json unreadable"),
+        ("undatedraw", OTHER_ID, '{"mapping": {"a": {}}}', "not hold a whole conversation"),
+        ("hollowraw", OTHER_ID, '{"update_time": 1, "mapping": {}}', "not hold a whole"),
+        ("listraw", OTHER_ID, "[]", "not hold a whole conversation"),
     ],
 )
 def test_purge_queue_withholds_anything_not_provably_backed_up(
@@ -75,6 +81,16 @@ def test_purge_queue_withholds_a_copy_of_unknown_age(tmp_path, monkeypatch, caps
     assert "withheld undated.md: no update time" in captured.err
 
 
+def test_purge_queue_gives_a_page_the_age_of_an_older_tree(tmp_path, monkeypatch, capsys):
+    out = tmp_path / "chatgpt"
+    older = json.dumps({"update_time": 1787000000.5, "mapping": {"root": {}}})
+    paired(out, "ahead", VALID_ID, raw=older)
+    monkeypatch.setattr(sys, "argv", ["purge_queue.py", str(out)])
+
+    assert purge_queue.main() == 0
+    assert json.loads(capsys.readouterr().out) == [{"id": VALID_ID, "updated": 1787000000.5}]
+
+
 def test_purge_queue_refuses_the_whole_run_on_duplicate_ids(tmp_path, monkeypatch, capsys):
     out = tmp_path / "chatgpt"
     paired(out, "one", VALID_ID)
@@ -95,7 +111,7 @@ def test_purge_queue_reads_a_page_containing_nul_bytes(tmp_path, monkeypatch, ca
         encoding="utf-8",
     )
     (out / "raw").mkdir()
-    (out / "raw" / "nul.json").write_text("{}", encoding="utf-8")
+    (out / "raw" / "nul.json").write_text(TREE, encoding="utf-8")
     monkeypatch.setattr(sys, "argv", ["purge_queue.py", str(out)])
 
     assert purge_queue.main() == 0

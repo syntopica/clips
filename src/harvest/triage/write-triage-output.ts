@@ -2,9 +2,9 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { buildTopicFile } from './build-topic-file.ts'
 import { buildTriageIndex } from './build-triage-index.ts'
+import { harvestTopicArticles } from './harvest-topic-articles.ts'
 import { mergeTriagedArticles } from './merge-triaged-articles.ts'
 import { readGoneUrls } from './read-gone-urls.ts'
-import { readTriagedArticles } from './read-triaged-articles.ts'
 import { removeEmptiedTopicFiles } from './remove-emptied-topic-files.ts'
 import { triageOutputPath } from './triage-output-path.ts'
 import type { TriageOutputRequest } from './triage-output-request.ts'
@@ -25,7 +25,7 @@ export const writeTriageOutput = (request: TriageOutputRequest): string => {
   // Read before writing: a re-run replaces every topic file, and the ticks and
   // the hand-applied `[gone-410]` markers only exist in those files.
   const goneUrls = readGoneUrls(directory)
-  const earlier = readTriagedArticles(directory)
+  const earlier = harvestTopicArticles(directory, request.date)
   const articles = mergeTriagedArticles(earlier, request.articles)
   mkdirSync(directory, { recursive: true })
   for (const topic of triagedTopics(articles)) {

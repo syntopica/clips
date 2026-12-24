@@ -116,6 +116,7 @@ known_first_party = [
   "normalize_clip",
   "normalized_url",
   "owner_profile",
+  "pages_of_session",
   "parse_conversation",
   "parse_tags",
   "part_text",

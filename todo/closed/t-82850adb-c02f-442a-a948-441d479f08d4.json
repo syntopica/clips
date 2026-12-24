@@ -2,18 +2,27 @@
   "tadu": 2,
   "id": "t-82850adb-c02f-442a-a948-441d479f08d4",
   "title": "A redirect to a fixed login or error path merges different captures, and the later ones are dropped",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found and verified by code review on 2026-12-24. Lines refer to commit 2f45037.",
     "Where: src/capture/page-address.ts:16.",
     "Failing scenario: A site redirects to /login or a soft /404 with no return address. The first capture is stored under that path; a different article redirected there is treated as a duplicate, gets no clip and is marked drained with its note.",
     "Evidence: pageAddress keeps the captured address only for front-page redirects or path-like query values.",
     "Smallest fix: Also keep the captured address when the served path is a known interstitial or error path and differs from the captured one."
+  ],
+  "closed": "2026-12-24",
+  "result": "A redirect to a fixed login or error path merges different captures, and the later ones are dropped",
+  "evidence": [
+    "page-address.test.ts: a redirect names the clip only with evidence that both addresses are one page; login, consent, error and unrelated landing pages keep the captured address."
   ]
 }
