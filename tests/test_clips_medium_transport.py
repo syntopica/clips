@@ -50,6 +50,8 @@ class Recorder:
     """What `urlopen` was called with, once `run` has called it."""
 
     def __init__(self) -> None:
+        self.calls = 0
+        self.pauses: list[float] = []
         self.request: urllib.request.Request | None = None
         self.timeout: float | None = None
 
@@ -58,18 +60,24 @@ class Recorder:
         return self.request
 
 
-InstallUrlopen = Callable[[FakeResponse | Exception], Recorder]
+InstallUrlopen = Callable[..., Recorder]
 InstallStdin = Callable[[bytes], None]
 
 
 @pytest.fixture
 def urlopen_for(medium_transport: ModuleType, monkeypatch: pytest.MonkeyPatch) -> InstallUrlopen:
-    """Replace urlopen with a recorder, and report what the request looked like."""
+    """Replace urlopen with a recorder, and report what the request looked like.
 
-    def install(result: FakeResponse | Exception) -> Recorder:
+    Several results are given to successive requests; the last one repeats. The
+    pauses between requests are recorded and never slept.
+    """
+
+    def install(*results: FakeResponse | Exception) -> Recorder:
         recorder = Recorder()
 
         def urlopen(request: urllib.request.Request, timeout: float | None = None) -> FakeResponse:
+            result = results[min(recorder.calls, len(results) - 1)]
+            recorder.calls += 1
             recorder.request = request
             recorder.timeout = timeout
             if isinstance(result, Exception):
@@ -77,6 +85,7 @@ def urlopen_for(medium_transport: ModuleType, monkeypatch: pytest.MonkeyPatch) -
             return result
 
         monkeypatch.setattr(medium_transport.urllib.request, "urlopen", urlopen)
+        monkeypatch.setattr(medium_transport.time, "sleep", recorder.pauses.append)
         return recorder
 
     return install
@@ -93,6 +102,12 @@ def stdin_bytes(medium_transport: ModuleType, monkeypatch: pytest.MonkeyPatch) -
         monkeypatch.setattr(medium_transport.sys, "stdin", FakeStdin)
 
     return install
+
+
+def challenge() -> urllib.error.HTTPError:
+    headers = HTTPMessage()
+    headers["cf-mitigated"] = "challenge"
+    return urllib.error.HTTPError("https://medium.com/x", 403, "Forbidden", headers, None)
 
 
 def argv(medium_transport: ModuleType, monkeypatch: pytest.MonkeyPatch, *args: str) -> None:
@@ -219,7 +234,7 @@ def test_an_http_error_reports_the_status_and_exits_one(
     urlopen_for: InstallUrlopen,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    urlopen_for(
+    recorder = urlopen_for(
         urllib.error.HTTPError("https://medium.com/x", 403, "Forbidden", HTTPMessage(), None)
     )
     argv(medium_transport, monkeypatch, "get", "https://medium.com/x")
@@ -227,22 +242,43 @@ def test_an_http_error_reports_the_status_and_exits_one(
 
     assert medium_transport.run() == 1
     assert capsys.readouterr().err == "https://medium.com/x returned 403\n"
+    assert recorder.calls == 1
 
 
-def test_a_cloudflare_challenge_is_named(
+def test_a_challenge_that_never_lifts_is_named_after_the_last_attempt(
     medium_transport: ModuleType,
     monkeypatch: pytest.MonkeyPatch,
     urlopen_for: InstallUrlopen,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    headers = HTTPMessage()
-    headers["cf-mitigated"] = "challenge"
-    urlopen_for(urllib.error.HTTPError("https://medium.com/x", 403, "Forbidden", headers, None))
+    recorder = urlopen_for(challenge())
     argv(medium_transport, monkeypatch, "get", "https://medium.com/x")
     monkeypatch.setenv("MEDIUM_HEADERS", "{}")
 
     assert medium_transport.run() == 1
     assert capsys.readouterr().err == "https://medium.com/x returned 403 (Cloudflare challenge)\n"
+    assert recorder.pauses == [5, 20]
+    assert recorder.calls == len(recorder.pauses) + 1
+
+
+def test_a_challenge_that_lifts_costs_one_pause_and_sends_the_same_body_again(
+    medium_transport: ModuleType,
+    monkeypatch: pytest.MonkeyPatch,
+    urlopen_for: InstallUrlopen,
+    stdin_bytes: InstallStdin,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    recorder = urlopen_for(challenge(), FakeResponse(b'{"data":1}'))
+    stdin_bytes(b'{"query":"q"}')
+    argv(medium_transport, monkeypatch, "post", "https://medium.com/_/graphql")
+    monkeypatch.setenv("MEDIUM_HEADERS", "{}")
+
+    assert medium_transport.run() == 0
+    captured = capsys.readouterr()
+    assert captured.out == '{"data":1}'
+    assert captured.err == ""
+    assert recorder.pauses == [5]
+    assert recorder.seen().data == b'{"query":"q"}'
 
 
 def test_a_transport_level_failure_is_not_caught(
