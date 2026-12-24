@@ -285,22 +285,35 @@ def test_run_reports_the_status_code_on_an_http_error(
     assert capsys.readouterr().err == "https://example.com returned 403\n"
 
 
-def test_run_names_a_cloudflare_challenge(
+def test_run_waits_out_a_cloudflare_challenge_and_names_one_that_stays(
     page_transport: ModuleType,
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
+    answers: list[bytes] = []
+    pauses: list[float] = []
+
     def fetch(url: str, headers: dict[str, str]) -> bytes:
+        if len(pauses) == 1 and answers:
+            return answers.pop()
         challenge = HTTPMessage()
         challenge["cf-mitigated"] = "challenge"
         raise urllib.error.HTTPError(url, 403, "Forbidden", challenge, None)
 
     monkeypatch.setattr(page_transport, "fetch", fetch)
+    monkeypatch.setattr(page_transport.time, "sleep", pauses.append)
     monkeypatch.setattr(page_transport.sys, "argv", ["p", "https://example.com"])
     monkeypatch.setenv("PAGE_HEADERS", "{}")
 
     assert page_transport.run() == 1
     assert capsys.readouterr().err == "https://example.com returned 403 (Cloudflare challenge)\n"
+    assert pauses == [5, 20]
+
+    pauses.clear()
+    answers.append(b"<html>hi</html>")
+    assert page_transport.run() == 0
+    assert capsys.readouterr().out == "<html>hi</html>"
+    assert pauses == [5]
 
 
 def test_run_reports_any_other_failure_on_stderr(

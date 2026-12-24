@@ -32,6 +32,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import gzip
 import json
 import os
+import time
 import urllib.error
 import urllib.request
 from http.client import HTTPMessage
@@ -47,6 +48,7 @@ __all__ = [
     "os",
     "run",
     "sys",
+    "time",
     "urllib",
 ]
 
@@ -63,6 +65,10 @@ else:
 TIMEOUT_SECONDS = 30
 MAX_BYTES = 16 * 1024 * 1024
 MAX_REDIRECTS = 5
+# Seconds to wait before asking again after a Cloudflare challenge, which comes
+# and goes: see `medium_transport.py`. Here a refusal is final, because the drain
+# writes the clip without a body and never fetches it again.
+CHALLENGE_PAUSES = (5, 20)
 
 
 def main() -> int:
@@ -71,21 +77,27 @@ def main() -> int:
     if not url.lower().startswith("https://"):
         sys.stderr.write(f"refusing a non-https url: {url}\n")
         return 2
-    try:
-        sys.stdout.write(
-            fetch(url, json.loads(os.environ["PAGE_HEADERS"])).decode("utf-8", errors="replace")
-        )
-        return 0
-    except urllib.error.HTTPError as error:
-        # Cloudflare names its own refusal: without this a challenged session
-        # reads like an expired login or a dead link.
-        challenged = error.headers.get("cf-mitigated") == "challenge"
-        cause = " (Cloudflare challenge)" if challenged else ""
-        sys.stderr.write(f"{url} returned {error.code}{cause}\n")
-        return 1
-    except Exception as error:
-        sys.stderr.write(f"{url}: {error}\n")
-        return 1
+    pauses = iter(CHALLENGE_PAUSES)
+    while True:
+        try:
+            sys.stdout.write(
+                fetch(url, json.loads(os.environ["PAGE_HEADERS"])).decode("utf-8", errors="replace")
+            )
+            return 0
+        except urllib.error.HTTPError as error:
+            # Cloudflare names its own refusal: without this a challenged session
+            # reads like an expired login or a dead link.
+            challenged = error.headers.get("cf-mitigated") == "challenge"
+            pause = next(pauses, None) if challenged else None
+            if pause is not None:
+                time.sleep(pause)
+                continue
+            cause = " (Cloudflare challenge)" if challenged else ""
+            sys.stderr.write(f"{url} returned {error.code}{cause}\n")
+            return 1
+        except Exception as error:
+            sys.stderr.write(f"{url}: {error}\n")
+            return 1
 
 
 run = main
