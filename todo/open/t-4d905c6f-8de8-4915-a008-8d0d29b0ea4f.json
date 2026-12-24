@@ -1,0 +1,25 @@
+{
+  "tadu": 2,
+  "id": "t-4d905c6f-8de8-4915-a008-8d0d29b0ea4f",
+  "title": "The Gemini fallback starts on top of the files an interrupted Claude run left behind",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "related": [
+    "t-f1d54402-6060-4f0d-869f-862df807b863"
+  ],
+  "notes": [
+    "Found by code review on 2026-12-24.",
+    "src/agy/synthesize-with-fallback.ts:28-34 runs Gemini in the same worktree when Claude stops for lack of quota. Nothing resets the worktree between the two. If Claude had already written a page, or half of one, that page stays, and src/validation/validate-worktree.ts takes every changed file as part of the draft.",
+    "The result is recorded as written by Gemini alone. The rule that the author of a page never verifies it then allows Claude to review text Claude wrote.",
+    "Checked with a stand-in for agy that writes a file and then reports the quota message: the file is still there when the second model runs.",
+    "Next step: call discardWorktreeChanges on the worktree before the fallback, except when the input is a correction, whose starting draft must stay."
+  ],
+  "done_when": [
+    "A test where the first runner writes a page and reports quota finds only the second runner's files in the worktree."
+  ]
+}

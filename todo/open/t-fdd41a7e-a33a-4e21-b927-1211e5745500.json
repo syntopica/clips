@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-fdd41a7e-a33a-4e21-b927-1211e5745500",
+  "title": "A saved article that also came in a newsletter is listed twice when the two addresses are written differently",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24 and confirmed with a small script.",
+    "src/harvest/merge-harvested-articles.ts:15 joins the two collectors by the exact address, while the rest of the harvest compares articles with articleDedupKey. The same Medium post under its publication domain and under medium.com therefore gives two entries, two classifications and possibly two different verdicts.",
+    "No second clip is saved, because selectFreshArticles removes duplicates before the capture.",
+    "Next step: use articleDedupKey as the key of the map."
+  ],
+  "done_when": [
+    "A test with one post under two address forms returns a single article with count 2."
+  ]
+}

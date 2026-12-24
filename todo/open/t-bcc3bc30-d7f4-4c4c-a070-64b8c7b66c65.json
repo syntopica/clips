@@ -1,0 +1,25 @@
+{
+  "tadu": 2,
+  "id": "t-bcc3bc30-d7f4-4c4c-a070-64b8c7b66c65",
+  "title": "A Codex subagent session overwrites the exported page of the session that started it",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "related": [
+    "t-c8493749-694e-47ed-b0f6-16003c43819a"
+  ],
+  "notes": [
+    "Found by code review on 2026-12-24 and confirmed with a small script.",
+    "tools/sessions/convert_codex.py:28-32 takes the id from every session_meta line, so the last one wins. The log of a subagent has its own session_meta first and then a copy of its parent's, so it gets the parent's id. tools/sessions/write_page.py:31 and 48 build the file name from date, title and id, and write it without a check.",
+    "Probe with the real converter and two made-up logs, a parent and its subagent: it reports 2 pages written, there is 1 file, and the parent's text is not in it.",
+    "The original logs are not touched, so the pages can be made again after the fix.",
+    "Next step: use only the first session_meta of a log, and convert the affected sessions again."
+  ],
+  "done_when": [
+    "A test with a parent and a subagent log gives two files, each with its own text."
+  ]
+}

@@ -13,7 +13,8 @@
     "Found by code review on 2026-12-24.",
     "tools/review-pass/audit_lines.py:44-51 and 89-97 print sentences that were true for one run, whatever the data says: the keep rate is 'inside the band it was given', 'Six share one author and all thirteen are micro-SaaS idea listicles'. With other data the report states things nobody checked.",
     "tools/review-pass/select_candidates.py:26-28 leaves out a row whose clip has no index.md, but tools/review-pass/write_audit.py:64-70 still expects a verdict for it. One such clip ends the run with 'verdict ids do not match', after all the model calls have been paid for.",
-    "Next step: remove the fixed sentences or calculate them, and take the expected ids in write_audit.py from the candidates that were really sent."
+    "Next step: remove the fixed sentences or calculate them, and take the expected ids in write_audit.py from the candidates that were really sent.",
+    "A short answer from the model has the same effect. tools/review-pass/run-pass.sh:33 skips a batch when its verdict file is not empty, without looking at how many verdicts it has. If the model left one out, tools/review-pass/write_audit.py:67-70 stops, and running the pass again changes nothing until somebody deletes that file by hand. Next step for this part: compare the ids of the batch with the ids of the answer before skipping it."
   ],
   "done_when": [
     "Tests: a report with other counts has no sentence about thirteen articles, and a candidate without index.md is listed as not judged."

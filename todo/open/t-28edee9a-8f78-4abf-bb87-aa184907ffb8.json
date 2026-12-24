@@ -1,0 +1,23 @@
+{
+  "tadu": 2,
+  "id": "t-28edee9a-8f78-4abf-bb87-aa184907ffb8",
+  "title": "A child process that ends before it reads its input stops the whole program with EPIPE",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24 and confirmed with a small script.",
+    "src/cursor/run-cursor-agent.ts:50 and src/git/run-git-with-input.ts:19 write to the child's stdin without an error listener. When the child ends first and the text is larger than the pipe buffer, the stream emits EPIPE. The try/catch around the promise does not receive it, so Node ends the process.",
+    "Probes: a cursor-agent that exits at once (not logged in, unknown option) with a 200,000 byte prompt ends the program, while a short prompt returns failed: true as intended. git with a wrong argument and a long list on stdin does the same.",
+    "In an ingest run this means one failed Cursor call stops the run for all the clips after it, and skips the cleanup.",
+    "src/harvest/medium/post-medium-graphql.ts:28 has the same shape; it was not tested.",
+    "Next step: add an empty error listener on stdin in the three places. The exit code of the child already reports the failure."
+  ],
+  "done_when": [
+    "A test with a child that exits without reading a 200,000 byte input gets a failed result, and the process stays alive."
+  ]
+}

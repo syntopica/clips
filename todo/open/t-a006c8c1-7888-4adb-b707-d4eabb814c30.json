@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-a006c8c1-7888-4adb-b707-d4eabb814c30",
+  "title": "Image captions of Medium articles are dropped from the captured text",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24 and confirmed with a small script.",
+    "src/harvest/article/paragraph-to-markdown.ts:21-25 returns only the image for an IMG paragraph and never reads paragraph.text. The comment at line 10 says IMG paragraphs have no text, but Medium puts the caption there.",
+    "Checked on articles already captured: many IMG paragraphs in the saved response have a caption, and it is missing from the text that synthesis reads. Captions often name the source or the numbers of a chart.",
+    "Next step: add the marked-up caption on the line after the image when paragraph.text is not empty, and correct the comment."
+  ],
+  "done_when": [
+    "A test with an IMG paragraph that has text finds the caption in the markdown."
+  ]
+}

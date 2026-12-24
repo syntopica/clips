@@ -15,7 +15,8 @@
     "Two of the windows in src/worker-synthesis/mask-context-windows.ts:3-8 compare only one side of the mark, 16 characters. src/worker-synthesis/masked-year.ts:13-25 takes the first window that matches, so a common phrase in the old page wins over an exact match in the clip.",
     "Probe with made-up text: the page says `The first tool was released in 2024 by a lab.` and the clip says `The second tool was released in 2026 with a new licence.` The model returned the clip's sentence with the year masked, and the restored page said the second tool was released in 2024.",
     "Nothing later is certain to catch it: the validator does not compare years with the clip, and the review reads a page that looks correct.",
-    "Next step: for each window size compare the page and the clip together, longest match first, and refuse when they give different years. A one-sided match should count only when no other text matches."
+    "Next step: for each window size compare the page and the clip together, longest match first, and refuse when they give different years. A one-sided match should count only when no other text matches.",
+    "A mask can also end up in the name of a new page. src/worker-synthesis/restore-masked-writes.ts:12-16 restores the text of a page but not its path, and the path check has no rule against a mask, so a page name with a year in it could be written to disk with the mark. Seen by reading only. The fix should refuse a path that contains a mask."
   ],
   "done_when": [
     "A test with this page and clip restores 2026, and a test where page and clip match equally well with different years refuses the page."

@@ -1,0 +1,26 @@
+{
+  "tadu": 2,
+  "id": "t-f328d575-cdb7-4d2e-ad86-d5170880c6d1",
+  "title": "A second harvest on the same date replaces the list of the first, and its newsletter articles are never offered again",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "related": [
+    "t-5f0e5dc9-a080-4c95-9fb6-a5e0b43cc1d3"
+  ],
+  "notes": [
+    "Found by code review on 2026-12-24 and confirmed with a small script.",
+    "src/harvest/run-harvest.ts:42-54 only refuses to overwrite when the earlier list has more entries. It does not look at where the entries came from. src/harvest/triage/write-triage-output.ts:22-30 then replaces the topic files.",
+    "Example: the first run writes 3 newsletter articles, one of them ticked. A second run the same day with `--source medium-list` finds 4 saved articles. The file now has the 4 saved articles, none of the 3 newsletter ones, and no tick.",
+    "The sweep marker of the first run stays in the directory, so src/harvest/triage/harvest-window-start.ts:29-38 starts the next sweep on that date. Earlier mail of that window is not read again.",
+    "The comment in run-harvest.ts says a rerun replaces the ticks on purpose, but the check exists to protect a fuller run, and here it lets one source erase the other.",
+    "Next step: merge with the entries already on disk, or refuse when the new run lacks a source the directory has (the marker already says newsletters were read)."
+  ],
+  "done_when": [
+    "A test runs the harvest with newsletters and then with only saved articles on the same date, and the newsletter entries and ticks are still there."
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "tadu": 2,
+  "id": "t-cb148f46-2196-43f9-a4de-2040f83d27a4",
+  "title": "Citation markers that group several sources are not checked",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24 and confirmed with a small script.",
+    "src/citations/claim-ref-pattern.ts:15 only matches `[S1]` and `[OWN]`. `[S1, S99]`, `[S7-S9]` and `[S3; S4]` match nothing, so a number that does not exist is not reported, the marker is not rewritten as a link, and a quotation before it is not checked.",
+    "Next step: report a bracket that starts like a marker but is not a valid one, so the author splits it into `[S1] [S99]`."
+  ],
+  "done_when": [
+    "A test with `[S1, S99]` on a page with one source gets a failure."
+  ]
+}

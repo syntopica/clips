@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-875b4b7c-c92d-456e-bced-046dd64ad1bc",
+  "title": "A quote mark in Cursor's explanation makes a correct answer count as invalid",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24 and confirmed with a small script.",
+    "src/cursor/cursor-json-payload.ts:33-34 skips quoted strings also outside the JSON object. An odd quote mark in the text before it, such as `a 5\" screen`, makes the scan jump over the opening brace, and the function returns null.",
+    "The clip then goes to needs-claude as PROMPT_OUTPUT_INVALID although the page was written correctly, the same failure the function was written to end.",
+    "Next step: skip strings only when depth is above 0."
+  ],
+  "done_when": [
+    "A test with an odd quote mark before the object returns the object."
+  ]
+}

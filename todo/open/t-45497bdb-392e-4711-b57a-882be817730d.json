@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-45497bdb-392e-4711-b57a-882be817730d",
+  "title": "The quote audit does not check quotations that continue on another line",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24 and confirmed with a small script.",
+    "src/audit/page-quoted-claims.ts:25-34 works line by line. A quotation that wraps, or whose marker is on the following line, is not counted and not reported. The wiki's pages wrap their lines, so this is a common shape.",
+    "Probe with the same sentence three ways: on one line it gives 1 claim, wrapped inside the quotation 0, and with the marker on the next line 0. `clips audit` then says nothing about them, so an invented quotation passes.",
+    "Next step: join the lines of a paragraph or list item before looking for quotations, and keep the rule that the marker comes after the quotation."
+  ],
+  "done_when": [
+    "A test with a quotation over two lines, and one with its marker on the next line, both return the claim."
+  ]
+}

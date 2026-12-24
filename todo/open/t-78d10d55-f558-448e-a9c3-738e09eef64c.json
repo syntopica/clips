@@ -1,0 +1,26 @@
+{
+  "tadu": 2,
+  "id": "t-78d10d55-f558-448e-a9c3-738e09eef64c",
+  "title": "One conversation that cannot be fetched keeps the ChatGPT keeper running for ever, with the last pages not committed",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "related": [
+    "t-5f10ce4f-de99-495f-86b9-055003c94683",
+    "t-7b772fb2-d57e-4323-b4d5-a165fd90b75f"
+  ],
+  "notes": [
+    "Found by code review on 2026-12-24.",
+    "tools/chatgpt/keeper.sh ends and commits the last pages only when tools/chatgpt/queue.py counts 0 conversations left. That count is the index minus the pages on disk. tools/chatgpt/convert.py writes no page for a conversation whose content could not be fetched.",
+    "A deleted or damaged conversation is therefore always left. The keeper starts the collector again on every round, keeps the machine awake through caffeinate, and holds back the finished pages while there are fewer than its batch size.",
+    "tools/chatgpt/collect/run-collection.browser.js:15 reads a list of conversations to skip, window.__cgSkip, but nothing in the repository fills it. Checked by reading.",
+    "Next step: save the ids that failed with a permanent error, subtract them in queue.py, and name them in the log when the export ends."
+  ],
+  "done_when": [
+    "A test of queue.py with one failed id reports 0 left, and the keeper publishes and ends."
+  ]
+}

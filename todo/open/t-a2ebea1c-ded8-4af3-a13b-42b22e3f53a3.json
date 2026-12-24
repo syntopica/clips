@@ -1,0 +1,22 @@
+{
+  "tadu": 2,
+  "id": "t-a2ebea1c-ded8-4af3-a13b-42b22e3f53a3",
+  "title": "One malformed link in a newsletter stops the whole newsletter collector, that day and every day after",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24 and confirmed with a small script.",
+    "src/harvest/newsletter/normalize-article-url.ts:16 calls new URL on every markdown link of a digest, before anything decides whether the link is an article. src/harvest/newsletter/extract-digest-links.ts:20 and src/harvest/newsletter/heading-levels.ts:19 do not catch the error.",
+    "Example: an email with an unfilled template address such as `https://[unsub]/x`, `https://<%=url%>` or `https://%CLICK_URL%` throws 'Invalid URL'. The only catch is in src/harvest/collect-newsletter-articles.ts:24-29, so all the other emails of the sweep are lost with it. In the probe one good email gave 1 article, and the same email next to a bad one gave none.",
+    "It repeats: the sweep marker is only written after a successful read (src/harvest/run-harvest.ts:72), so the next run starts from the same date and meets the same email again.",
+    "Next step: skip a link when URL.canParse says no, in both callers, and count the skipped ones in the summary."
+  ],
+  "done_when": [
+    "A test with one valid digest and one digest with `https://[unsub]/x` returns the articles of the valid one."
+  ]
+}

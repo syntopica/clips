@@ -1,0 +1,25 @@
+{
+  "tadu": 2,
+  "id": "t-92a43998-266c-480b-8df8-b99bf654c2ce",
+  "title": "Articles nobody read can be recorded as read when the lists change between reading and recording",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "related": [
+    "t-b50faf12-cf61-4d8a-a639-694a0aacad91"
+  ],
+  "notes": [
+    "Found by code review on 2026-12-24 and confirmed with a small script.",
+    "tools/capture/record_reading.py:93 does not know which articles a batch had. It calls tools/capture/select_batch.py:25-32 again, which takes the current members of the bucket, sorted by address, and cuts them by position.",
+    "If a harvest or another classification adds or removes one article in between, every position after it moves. Articles that were never in a batch get the verdict 'read in full, nothing kept', and articles that were read lose their result.",
+    "The comment in select_batch.py calls the selection repeatable, but it only is while the bucket does not change.",
+    "Next step: write the addresses of each batch to a file when it is read, and record verdicts from that file."
+  ],
+  "done_when": [
+    "A test adds an article to the bucket after the reading, and the recorded verdicts are only for the articles that were read."
+  ]
+}

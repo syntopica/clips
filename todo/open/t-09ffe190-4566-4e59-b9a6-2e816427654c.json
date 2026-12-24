@@ -1,0 +1,25 @@
+{
+  "tadu": 2,
+  "id": "t-09ffe190-4566-4e59-b9a6-2e816427654c",
+  "title": "A sources list written without indentation breaks the page's frontmatter and credits the claim to an old source",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "related": [
+    "t-4b846d42-bf84-4a65-b3c2-e5d93d34ec11"
+  ],
+  "notes": [
+    "Found by code review on 2026-12-24 and confirmed with a small script.",
+    "src/citations/sources-block-range.ts:16 and src/audit/frontmatter-list-lines.ts:17 end the list at the first line that is not indented. YAML also allows `- ` at the start of the line, and models write it.",
+    "When such a list comes back from the worker, src/citations/restore-append-only-sources.ts:25-37 takes it as empty and inserts the committed entries before it. The page then has two indented entries followed by unindented ones, which is not valid YAML. The new source is not read, and `[SNEW]` becomes `[S2]`.",
+    "The page passes: src/validation/frontmatter-failure.ts only looks for the names of the fields, and prettier returns the file unchanged with exit code 0.",
+    "Next step: let a line that starts with `- ` continue the list in both functions."
+  ],
+  "done_when": [
+    "A test with an unindented list reads the same sources as the indented one, and the restored page has one valid list."
+  ]
+}

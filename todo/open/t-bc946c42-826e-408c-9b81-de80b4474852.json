@@ -14,7 +14,8 @@
     "tools/capture/backfill_clip.py:100-101 writes source.html again with local image paths. src/clips/immutable-clip-files.ts includes that file in the content hash a ledger keeps, so a backfill over clips that are already ingested makes them all look changed since they were read.",
     "backfill_clip.py:73-75 uses plain text replacement. With https://host/a.png and https://host/a.png?w=800 in one page, replacing the first one also changes the second one and leaves 'assets/<file>?w=800'.",
     "tools/capture/largest_srcset_candidate.py:7 splits srcset at every comma. Image addresses that contain commas, common in image services, are cut into pieces. The highest width then belongs to a fragment that does not start with http, and tools/capture/asset_urls.py drops the image without trying `src`.",
-    "Next step: keep source.html as captured and write the version with local images to another file, replace longer addresses first or only inside attributes, and split srcset at a comma followed by white space, with `src` as the fallback."
+    "Next step: keep source.html as captured and write the version with local images to another file, replace longer addresses first or only inside attributes, and split srcset at a comma followed by white space, with `src` as the fallback.",
+    "A second backfill of the same clip loses the record of the images it already had. After the first run source.html has local paths for them, so tools/capture/backfill_clip.py:45 finds only the addresses that failed, and lines 88-98 write assets.json with those alone. The files stay on disk without address, size or hash. A small script confirmed it. Next step for this part: start from the existing assets.json and update it."
   ],
   "done_when": [
     "Tests: the content hash is the same before and after a backfill, two addresses that share a beginning are both right, and an address with commas is downloaded."

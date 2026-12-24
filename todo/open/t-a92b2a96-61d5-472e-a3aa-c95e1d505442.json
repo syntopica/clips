@@ -1,0 +1,24 @@
+{
+  "tadu": 2,
+  "id": "t-a92b2a96-61d5-472e-a3aa-c95e1d505442",
+  "title": "A new claim is credited to an old source when the model forgets to list the clip as a source",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "related": [
+    "t-4b846d42-bf84-4a65-b3c2-e5d93d34ec11"
+  ],
+  "notes": [
+    "Found by code review on 2026-12-24 and confirmed with a small script.",
+    "src/citations/resolve-new-source-marker.ts:31-37 replaces `[SNEW]` with the number of the last entry in `sources:`. It does not check that an entry was added. src/validation/claim-ref-failure.ts:41 calls it and then finds every marker valid.",
+    "Example: the page has two sources, the model adds a sentence with `[SNEW]` and leaves the list alone. The sentence becomes `[S2]`, an article that does not say it. The append-only check passes because nothing changed in the list, and no other check compares the clip's address with `sources:`.",
+    "Next step: give the check the committed page or the clip's address, and refuse `[SNEW]` when the clip is not in the list."
+  ],
+  "done_when": [
+    "A test with `[SNEW]` and an unchanged list is refused with a message that names the missing source."
+  ]
+}

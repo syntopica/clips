@@ -16,7 +16,8 @@
     "Probe: a page with sources a and b and no markers, and an answer that lists only c, ends with c alone and no failure from either check.",
     "A second probe shows the related case. When the only marker in the answer is `[SNEW]`, line 23 does not count it, so the list is not repaired. The marker then resolves to `[S1]`, and the append-only check refuses a clip that the repair could have saved.",
     "The effect is that older claims on the page have no recorded source, and grading reads the page against the new clip only.",
-    "Next step: always keep committed entries that the answer left out, with or without markers, and count `[SNEW]` as a marker in the repair."
+    "Next step: always keep committed entries that the answer left out, with or without markers, and count `[SNEW]` as a marker in the repair.",
+    "The same line also drops `contradictions:`. src/worker-synthesis/merge-frontmatter.ts:11-15 takes the returned list in place of the committed one, and no later check looks at that field. A small script confirmed that a recorded contradiction disappears when the answer does not repeat it. The fix should cover both lists."
   ],
   "done_when": [
     "Tests show that both answers end with the sources a, b, c in that order, and that a page without markers may still be reordered."
