@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-9230cd04-23d1-46db-beb2-80f3ec5e2d5a",
   "title": "Several commands accept options and then ignore them, --dry-run included",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found by code review on 2026-12-24.",
     "src/cli/parse-options.ts:13-57 accepts every flag for every command, and src/cli/run-unlocked-write-command.ts:20-55 passes on only some of them.",
@@ -19,5 +23,10 @@
   ],
   "done_when": [
     "A test for each command shows that an unsupported flag is refused before anything is read or written, and that `--clip \"\"` is refused."
+  ],
+  "closed": "2026-12-24",
+  "result": "Several commands accept options and then ignore them, --dry-run included",
+  "evidence": [
+    "A per-command table of supported flags refuses any other before a repository or instance is read; --clip needs 8 to 26 id characters; harvest --promote refuses --dry-run, --source and --since; status --items needs --json. Tests in src/cli/parse-arguments.refusals.test.ts (every command) and src/cli/run-cli.test.ts."
   ]
 }

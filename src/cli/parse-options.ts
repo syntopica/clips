@@ -1,13 +1,19 @@
-import { isHarvestDate } from '../harvest/is-harvest-date.ts'
 import { BOOLEAN_FLAGS } from './boolean-flags.ts'
+import { checkFlagValue } from './check-flag-value.ts'
 import type { CliOptions } from './cli-options.ts'
 import { LIST_FLAGS } from './list-flags.ts'
 import { readFlagValue } from './read-flag-value.ts'
+import { refuseUnsupportedFlag } from './refuse-unsupported-flag.ts'
 import { VALUE_FLAGS } from './value-flags.ts'
 
 /** The flags of one command line, defaults applied, dispatched through the two
- * flag tables so an unknown spelling is the single fall-through case. */
-export const parseOptions = (rest: string[]): CliOptions => {
+ * flag tables so an unknown spelling is the single fall-through case. `allowed`
+ * names the flags the command acts on; a known flag outside it is refused with
+ * that list rather than parsed and dropped. */
+export const parseOptions = (
+  rest: string[],
+  allowed: readonly string[],
+): CliOptions => {
   const options: CliOptions = {
     autoReview: false,
     captureAll: false,
@@ -27,6 +33,7 @@ export const parseOptions = (rest: string[]): CliOptions => {
   }
   for (let index = 0; index < rest.length; index += 1) {
     const option = rest[index] ?? ''
+    refuseUnsupportedFlag(option, allowed)
     const booleanKey = BOOLEAN_FLAGS[option]
     if (booleanKey !== undefined) {
       options[booleanKey] = true
@@ -41,15 +48,7 @@ export const parseOptions = (rest: string[]): CliOptions => {
     const valueKey = VALUE_FLAGS[option]
     if (valueKey === undefined) throw new Error(`unknown option: ${option}`)
     const value = readFlagValue(rest, index, option)
-    // Rejected here rather than downstream: an unparseable date otherwise reads
-    // back as "no triage directory for that day", which is the same message a
-    // correct date for a day that was never harvested produces.
-    if (
-      (valueKey === 'date' || valueKey === 'since') &&
-      !isHarvestDate(value)
-    ) {
-      throw new Error(`--${valueKey} must be a real YYYY-MM-DD day: ${value}`)
-    }
+    checkFlagValue(valueKey, value)
     options[valueKey] = value
     index += 1
   }

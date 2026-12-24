@@ -22,8 +22,11 @@ export const USAGE_TEXT = `clips - ingest capture archive captures into the brai
   clips drain [options]          take the phone's captures out of the capture
                                  service and into the clip store
 
+A command refuses an option that is not listed for it.
+
 Options for ingest:
-  --clip <clip_id>               process one clip only
+  --clip <clip_id>               process one clip only; its first 8 characters
+                                 are enough
   --dry-run                      change nothing, print what would happen
   --manual                       human/Claude synthesizer instead of codex
   --grade                        grade each new page against the clips it cites
@@ -34,7 +37,8 @@ Options for harvest:
   --source <name>                harvest one source only (newsletter, medium-list)
   --dry-run                      change nothing, print what would happen
   --promote                      ingest the items ticked in the triage output
-  --capture-all                  promote every entry, not only the ticked ones
+  --capture-all                  with --promote, take every entry, not only the
+                                 ticked ones
   --date <YYYY-MM-DD>            act on that triage run instead of today's
   --since <YYYY-MM-DD>           read mail from that day instead of from the
                                  last run that read newsletters
