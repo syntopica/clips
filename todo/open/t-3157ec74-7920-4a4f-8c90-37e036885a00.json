@@ -10,7 +10,8 @@
   "created": "2026-12-22",
   "created_by": "agent:claude",
   "notes": [
-    "2026-12-22: every report under brain/inbox/newsletter-triage from 2026-12-01 to 2026-12-14 holds one topic file (other.md) with all 44 to 93 articles in Review and none in Ingest or Rejected, so the classifier gave no answer on those days. 2026-11-02 looks the same. 2026-12-15 to 2026-12-20 failed the same way and were redone in one run as 2026-12-21: clips harvest --source newsletter --since 2026-12-15 --date 2026-12-21 (242 articles: 39 ingest, 76 review, 127 rejected). The cause for 2026-12-01 to 2026-12-14 was not checked."
+    "2026-12-22: every report under brain/inbox/newsletter-triage from 2026-12-01 to 2026-12-14 holds one topic file (other.md) with all 44 to 93 articles in Review and none in Ingest or Rejected, so the classifier gave no answer on those days. 2026-11-02 looks the same. 2026-12-15 to 2026-12-20 failed the same way and were redone in one run as 2026-12-21: clips harvest --source newsletter --since 2026-12-15 --date 2026-12-21 (242 articles: 39 ingest, 76 review, 127 rejected). The cause for 2026-12-01 to 2026-12-14 was not checked.",
+    "2026-12-24: the coordinator's job table (read-only) shows the triage and the refine job of each harvest from 2026-12-18 to 2026-12-21 ended failed: runner_failed after 34 to 55 s, and both have succeeded every day since 2026-12-22. Jobs before 2026-12-18 are pruned, but the harvest log carries the same message for every day from 2026-12-01, so the days to redo are 2026-12-01 to 2026-12-21, not to 2026-12-14. The redo writes in the data repository."
   ],
   "done_when": [
     "the articles of those days are classified, or the owner decides to skip them"
