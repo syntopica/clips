@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-67dbe320-7157-4052-bf48-483a52075452",
   "title": "Removing an ingest worktree leaves its empty temp directory behind",
-  "state": "in_progress",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "low",
@@ -17,5 +17,10 @@
   ],
   "done_when": [
     "Removing or failing to create an ingest worktree leaves no brain-ingest-* directory, and a parent that holds anything else is kept. Tests cover both."
+  ],
+  "closed": "2026-12-24",
+  "result": "Removing an ingest worktree leaves its empty temp directory behind",
+  "evidence": [
+    "c30a427: removing an ingest worktree, or failing to add one, also removes its empty temp directory, and a parent that holds anything else is kept. Three of the four new tests fail on the previous code. The full gate passed on that exact commit and CI passed. Not covered: five ingest tests still leave the small checkout they keep on purpose, because their fixture deletes the repository and not its worktrees."
   ]
 }
