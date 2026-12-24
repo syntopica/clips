@@ -1,13 +1,14 @@
 import { currentSyntopicaConfig } from '../config/current-syntopica-config.ts'
 import { localGradeOverflow } from '../grade/local-grade-overflow.ts'
 import { awaitWorkerResult } from '../worker/await-worker-result.ts'
+import { readWorkerJobState } from '../worker/read-worker-job-state.ts'
 import { readWorkerModelContext } from '../worker/read-worker-model-context.ts'
 import { submitWorkerJob } from '../worker/submit-worker-job.ts'
-import { workerJobLeaseLost } from '../worker/worker-job-lease-lost.ts'
 import { workerModel } from '../worker/worker-model.ts'
 import { workerOutputText } from '../worker/worker-output-text.ts'
 import type { WorkerTiming } from '../worker/worker-timing.ts'
-import { workerNoEligibleExecutorFailure } from './worker-no-eligible-executor-failure.ts'
+import { unansweredJobFailure } from './unanswered-job-failure.ts'
+import { unsubmittedJobFailure } from './unsubmitted-job-failure.ts'
 import { workerSynthesisDigest } from './worker-synthesis-digest.ts'
 import type { WorkerSynthesisPort } from './worker-synthesis-port.ts'
 import { workerSynthesisRequirements } from './worker-synthesis-requirements.ts'
@@ -30,7 +31,8 @@ import { workerSynthesisRequirements } from './worker-synthesis-requirements.ts'
  * to a remote model).
  *
  * The key is the model, the step and the prompt, so a rerun collects the job a
- * previous run left queued instead of paying for it twice. `excluded` names
+ * previous run left queued instead of paying for it twice. `attempt` joins it
+ * when the same prompt is meant to be asked again. `excluded` names
  * the executor providers the worker must never run the jobs on. */
 export const workerSynthesisPortOnQueue = (
   queue: string,
@@ -40,10 +42,16 @@ export const workerSynthesisPortOnQueue = (
 ): WorkerSynthesisPort => ({
   excluding: (providers) =>
     workerSynthesisPortOnQueue(queue, timing, environ, providers),
-  infer: async (step, prompt, schema, reserveBytes) => {
+  infer: async (step, prompt, schema, { reserveBytes, attempt = '' }) => {
     const model = workerModel(environ)
-    const digest = workerSynthesisDigest(model, step, prompt, excluded)
-    const jobId = await submitWorkerJob({
+    const digest = workerSynthesisDigest({
+      model,
+      step,
+      prompt,
+      excluded,
+      attempt,
+    })
+    const submitted = await submitWorkerJob({
       contract: 1,
       kind: 'inference',
       queue,
@@ -53,21 +61,17 @@ export const workerSynthesisPortOnQueue = (
       max_attempts: 2,
       requirements: workerSynthesisRequirements(model, excluded),
       input: { messages: [{ role: 'user', content: prompt }], schema },
-    })
+    }).catch((error: unknown) => unsubmittedJobFailure(error, queue))
+    if (typeof submitted !== 'string') return submitted
+    const jobId = submitted
     const result = await awaitWorkerResult(jobId, timing)
     const text = result === null ? null : workerOutputText(result.output)
-    if (result === null && (await workerJobLeaseLost(jobId)))
-      return {
-        failure: `worker job ${jobId} on ${queue} lost its executor mid-job (lease_lost); the clip stays pending for the next run`,
-        jobId,
-        interrupted: true,
-      }
     if (result === null || text === null)
-      return (
-        (await workerNoEligibleExecutorFailure(jobId, queue, excluded)) ?? {
-          failure: `worker job ${jobId} on ${queue} ended without an answer; a rerun collects it by its key if it is still queued`,
-          jobId,
-        }
+      return unansweredJobFailure(
+        await readWorkerJobState(jobId),
+        jobId,
+        queue,
+        excluded,
       )
     const executor = result.executor ?? null
     const overflow = localGradeOverflow(

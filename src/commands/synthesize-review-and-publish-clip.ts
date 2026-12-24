@@ -1,4 +1,5 @@
 import type { ClipOutcome } from './clip-outcome.ts'
+import { leaveUnreviewedClip } from './leave-unreviewed-clip.ts'
 import { nonApplyReviewOutcome } from './non-apply-review-outcome.ts'
 import { publishAndGradeClip } from './publish-and-grade-clip.ts'
 import { reviewWithCorrection } from './review-with-correction.ts'
@@ -36,6 +37,8 @@ export const synthesizeReviewAndPublishClip = async (
   const reviewed = await reviewWithCorrection(input, synthesized)
   if ('outcome' in reviewed) return reviewed.outcome
   const { pages, verdict, reason } = reviewed
+  if (verdict === 'pending' || verdict === 'exhausted')
+    return leaveUnreviewedClip(clip, worktree, verdict, reason)
   const outcome = await nonApplyReviewOutcome({
     clipsRepository: repositories.clips,
     clip,

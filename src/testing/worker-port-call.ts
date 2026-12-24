@@ -3,4 +3,5 @@ export type WorkerPortCall = {
   step: string
   prompt: string
   reserveBytes: number
+  attempt?: string | undefined
 }

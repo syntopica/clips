@@ -2,7 +2,9 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { indexRepositoryPath } from '../layout/index-repository-path.ts'
 import { parseWorkerSelection } from './parse-worker-selection.ts'
-import { readShownPages } from './read-shown-pages.ts'
+import { shareableIndexText } from './shareable-index-text.ts'
+import { shownPagesOutcome } from './shown-pages-outcome.ts'
+import type { WorkerSelectionInput } from './worker-selection-input.ts'
 import type { WorkerSelectionOutcome } from './worker-selection-outcome.ts'
 import { workerSelectionPrompt } from './worker-selection-prompt.ts'
 import { WORKER_SELECTION_SCHEMA } from './worker-selection-schema.ts'
@@ -14,9 +16,7 @@ import type { WorkerSynthesisPort } from './worker-synthesis-port.ts'
  * of two paths and a sentence. */
 export const runWorkerSelection = async (
   port: WorkerSynthesisPort,
-  clipText: string,
-  worktree: string,
-  directories: readonly string[],
+  { clipText, worktree, directories, guidance }: WorkerSelectionInput,
 ): Promise<WorkerSelectionOutcome> => {
   const indexText = await readFile(
     join(worktree, indexRepositoryPath()),
@@ -24,9 +24,9 @@ export const runWorkerSelection = async (
   ).catch(() => '')
   const selected = await port.infer(
     'select',
-    workerSelectionPrompt(clipText, indexText, directories),
+    workerSelectionPrompt(clipText, shareableIndexText(indexText), directories),
     WORKER_SELECTION_SCHEMA,
-    4096,
+    { reserveBytes: 4096, attempt: guidance },
   )
   if ('failure' in selected)
     return {
@@ -43,7 +43,5 @@ export const runWorkerSelection = async (
     }
   if (selection.needs_claude)
     return { refusal: selection.reason, executor: selected.executor }
-  return {
-    shown: await readShownPages(worktree, selection.pages, directories),
-  }
+  return shownPagesOutcome(worktree, selection.pages, directories)
 }

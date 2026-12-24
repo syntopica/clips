@@ -1,7 +1,8 @@
 import { setTimeout as sleep } from 'node:timers/promises'
+import { readWorkerJobState } from './read-worker-job-state.ts'
 import { reportUnansweredWorkerJob } from './report-unanswered-worker-job.ts'
-import type { WorkerJobState } from './worker-job-state.ts'
-import { workerRequest } from './worker-request.ts'
+import { takeWorkerResult } from './take-worker-result.ts'
+import { unfinishedJobReason } from './unfinished-job-reason.ts'
 import type { WorkerResult } from './worker-result.ts'
 import type { WorkerTiming } from './worker-timing.ts'
 
@@ -22,37 +23,23 @@ import type { WorkerTiming } from './worker-timing.ts'
  * out a cooldown per job would stall a run for hours, and the job stays queued
  * for a later run to collect by its key.
  *
+ * A poll the coordinator does not answer is repeated at the next one: a restart
+ * takes seconds, and the job outlives it.
+ *
  * The row rather than its text, because synthesis has to know which model
  * answered - `executor` - to record the page's author. */
 export const awaitWorkerResult = async (
   jobId: string,
   { pollMs, waitMs }: WorkerTiming,
 ): Promise<WorkerResult | null> => {
-  const path = `/v1/jobs/${encodeURIComponent(jobId)}`
   const deadline = Date.now() + waitMs
   for (;;) {
-    const job = (await workerRequest('GET', path)) as WorkerJobState
-    const result = job.result
-    if (result !== null) {
-      const decline = result.control === 'split_requested'
-      await workerRequest('POST', `${path}/ack`, {
-        result_id: result.result_id,
-        decline,
-      })
-      if (result.control === null) return result
-      if (!decline) {
-        reportUnansweredWorkerJob(jobId, job.error ?? result.control)
-        return null
-      }
-    }
-    const cooling = (job.cooling_until ?? null) !== null
-    if (cooling || Date.now() >= deadline) {
-      reportUnansweredWorkerJob(
-        jobId,
-        cooling
-          ? 'parked behind a quota wall; a rerun collects it'
-          : `still ${job.state} when the wait ran out; a rerun collects it`,
-      )
+    const job = await readWorkerJobState(jobId)
+    const settled = await takeWorkerResult(jobId, job)
+    if (settled !== undefined) return settled
+    const reason = unfinishedJobReason(job, Date.now() >= deadline)
+    if (reason !== null) {
+      reportUnansweredWorkerJob(jobId, reason)
       return null
     }
     await sleep(pollMs)

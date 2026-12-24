@@ -33,6 +33,13 @@ is the shape `clips.triage` already sends, on another queue.
    on disk, so a section the answer leaves out is kept. Schema:
    `{pages: [{path, content}] (max 3), needs_claude: boolean, reason: string}`.
 
+Pages in the sensitive directories (`business/`, `personal/`, `people/`) take no
+part in either pass, whatever the queue's privacy class allows: their index
+entries and page names are left out of both prompts, and one that is named
+anyway is not read. A clip whose only chosen pages are there escalates with
+nothing sent. This is the rule `docs/boundary-decision.md` states for every
+transport.
+
 The model gets no tools. The engine writes the returned pages into the ingest
 worktree itself, refusing any path outside the configured page directories, a
 path that is not a normalised relative `.md` path, and any existing page the

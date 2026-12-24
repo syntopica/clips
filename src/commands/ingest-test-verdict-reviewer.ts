@@ -1,8 +1,7 @@
+import type { ReviewVerdict } from '../review/review-verdict.ts'
 import type { Reviewer } from '../review/reviewer.ts'
 
-export const verdictReviewer = (
-  verdict: 'apply' | 'skip' | 'claude',
-): Reviewer => ({
+export const verdictReviewer = (verdict: ReviewVerdict): Reviewer => ({
   automatic: false,
   review: async () =>
     Promise.resolve({

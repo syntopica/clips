@@ -4,8 +4,10 @@ import type { CodexRunner } from '../codex/codex-runner.ts'
 import { parseCodexOutput } from '../codex/parse-codex-output.ts'
 import { sha256Hex } from '../harvest/promote/sha256-hex.ts'
 import type { Synthesizer } from '../synthesis/synthesizer.ts'
+import { unwrittenResult } from '../synthesis/unwritten-result.ts'
 import { AGY_PROMPT_CEILING_BYTES } from './agy-prompt-ceiling-bytes.ts'
 import { agySynthesisPrompt } from './agy-synthesis-prompt.ts'
+import { isAgyQuotaExhausted } from './is-agy-quota-exhausted.ts'
 import { overCeilingPromptFailure } from './over-ceiling-prompt-failure.ts'
 
 /** agy-backed synthesis. The clip is read here rather than handed over as a
@@ -21,7 +23,8 @@ import { overCeilingPromptFailure } from './over-ceiling-prompt-failure.ts'
  * Every failure mode returns needsClaude - an unreadable clip, an oversized
  * one, a non-zero exit, an envelope that carries no verdict - so a transport
  * problem routes the clip to needs-claude with its evidence and never into the
- * brain. */
+ * brain. A spent quota is the exception: it leaves the clip pending and stops
+ * the run. */
 export const agySynthesizer = (
   runner: CodexRunner,
   model: string,
@@ -35,45 +38,33 @@ export const agySynthesizer = (
       'utf8',
     ).catch(() => null)
     if (clipText === null)
-      return {
-        pagesTouched: [],
-        needsClaude: true,
-        skipped: false,
-        reason: 'clip index.md is not readable',
-        identity: unread,
-      }
+      return unwrittenResult('clip index.md is not readable', unread, false)
     const prompt = agySynthesisPrompt(clipText, worktree, guidance)
     const promptBytes = Buffer.byteLength(prompt, 'utf8')
     // A prompt too large to spawn is never sent, so it is hashed like the clip
     // that could not be read: `promptSha256` is of the prompt the model saw,
     // and a hash here would record one it never did.
     if (promptBytes > AGY_PROMPT_CEILING_BYTES)
-      return {
-        pagesTouched: [],
-        needsClaude: true,
-        skipped: false,
-        reason: overCeilingPromptFailure(promptBytes, AGY_PROMPT_CEILING_BYTES),
-        identity: unread,
-      }
+      return unwrittenResult(
+        overCeilingPromptFailure(promptBytes, AGY_PROMPT_CEILING_BYTES),
+        unread,
+        false,
+      )
     const identity = { ...unread, promptSha256: sha256Hex(prompt) }
     const result = await runner.run(worktree, prompt)
     if (result.exitCode !== 0)
-      return {
-        pagesTouched: [],
-        needsClaude: true,
-        skipped: false,
-        reason: `agy exited ${String(result.exitCode)}: ${result.stderrTail.slice(-500)}`,
+      return unwrittenResult(
+        `agy exited ${String(result.exitCode)}: ${result.stderrTail.slice(-500)}`,
         identity,
-      }
+        isAgyQuotaExhausted(result.stderrTail),
+      )
     const parsed = parseCodexOutput(result.lastMessage)
     if (parsed === null)
-      return {
-        pagesTouched: [],
-        needsClaude: true,
-        skipped: false,
-        reason: `agy produced no parseable output (PROMPT_OUTPUT_INVALID): ${result.stderrTail.slice(-300)}`,
+      return unwrittenResult(
+        `agy produced no parseable output (PROMPT_OUTPUT_INVALID): ${result.stderrTail.slice(-300)}`,
         identity,
-      }
+        isAgyQuotaExhausted(result.stderrTail),
+      )
     return { ...parsed, identity }
   },
 })

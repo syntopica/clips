@@ -8,8 +8,8 @@ export const trackWorkerJobIds = (
 ): TrackedWorkerJobIds => {
   const jobIds: string[] = []
   const track = (inner: WorkerSynthesisPort): WorkerSynthesisPort => ({
-    infer: async (step, prompt, schema, reserveBytes) => {
-      const answer = await inner.infer(step, prompt, schema, reserveBytes)
+    infer: async (step, prompt, schema, options) => {
+      const answer = await inner.infer(step, prompt, schema, options)
       if (answer.jobId !== undefined) jobIds.push(answer.jobId)
       return answer
     },

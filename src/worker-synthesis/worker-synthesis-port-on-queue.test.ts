@@ -91,7 +91,7 @@ describe('workerSynthesisPortOnQueue', () => {
       )
       return workerSynthesisPortOnQueue('q.synthesis', timing, {})
         .excluding(excludeProviders ?? [])
-        .infer('write', prompt, { type: 'object' }, reserveBytes)
+        .infer('write', prompt, { type: 'object' }, { reserveBytes })
     })
 
   it('submits a tool-less personal inference job pinned to the worker model', async () => {
@@ -145,6 +145,7 @@ describe('workerSynthesisPortOnQueue', () => {
 
   it('reports a job that ended without output as a failure', async () => {
     result = { result_id: 'r-1', control: 'failed', output: null }
+    afterAck = { state: 'failed', error: 'runner_failed', result: null }
     const answer = await infer(PROMPT)
 
     expect(answer).toEqual({

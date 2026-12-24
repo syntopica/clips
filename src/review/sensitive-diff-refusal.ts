@@ -1,5 +1,4 @@
-import { SENSITIVE_PAGE_DIRECTORIES } from '../grade/sensitive-page-directories.ts'
-import { repositoryPagePath } from '../layout/repository-page-path.ts'
+import { sensitiveDirectoryOf } from '../grade/sensitive-directory-of.ts'
 
 /** Why a diff must not be sent to an automatic reviewer, or null when it may
  * be.
@@ -16,11 +15,7 @@ import { repositoryPagePath } from '../layout/repository-page-path.ts'
  * each of those used to read as harmless, so a header that is not in the one
  * expected form now refuses. A match escalates to a person instead of refusing
  * outright: unlike grading, the work still has to be decided, and a human gate
- * is the reviewer these pages were always supposed to get.
- *
- * Both carry repository paths, so each directory is matched under the page
- * root: `business/` alone stopped matching anything the day the owner's pages
- * moved to `brain/business/`. */
+ * is the reviewer these pages were always supposed to get. */
 export const sensitiveDiffRefusal = (
   diff: string,
   changedPaths: readonly string[],
@@ -33,10 +28,9 @@ export const sensitiveDiffRefusal = (
       return 'the diff has a file header that cannot be read, so the pages it touches are unknown'
     touched.push(path)
   }
-  const directory = SENSITIVE_PAGE_DIRECTORIES.find((prefix) =>
-    touched.some((path) => path.startsWith(repositoryPagePath(prefix))),
-  )
-  return directory === undefined
+  const directory =
+    touched.map(sensitiveDirectoryOf).find((found) => found !== null) ?? null
+  return directory === null
     ? null
     : `the diff touches a ${directory} page, which is never sent to an automatic reviewer`
 }

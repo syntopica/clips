@@ -9,6 +9,7 @@ import { diffNeedsHuman } from './diff-needs-human.ts'
 import { readAgyVerdict } from './read-agy-verdict.ts'
 import type { Reviewer } from './reviewer.ts'
 import { sensitiveDiffRefusal } from './sensitive-diff-refusal.ts'
+import { unfinishedReview } from './unfinished-review.ts'
 
 /** The automatic review gate as a tool-less inference job on the worker.
  *
@@ -36,9 +37,10 @@ export const workerReviewer = (port: WorkerSynthesisPort): Reviewer => ({
       gradeTiersOfAuthor(input.authorModel) ?? EVERY_GRADE_TIER
     const answer = await port
       .excluding(providersOfGradeTiers(authorTiers))
-      .infer('review', agyReviewPrompt(diff), AGY_REVIEW_SCHEMA, 4096)
-    if ('failure' in answer)
-      return { verdict: 'claude', reason: `review: ${answer.failure}` }
+      .infer('review', agyReviewPrompt(diff), AGY_REVIEW_SCHEMA, {
+        reserveBytes: 4096,
+      })
+    if ('failure' in answer) return unfinishedReview(answer)
     // The grade lane's tier policy, not a model-name match: OpenRouter
     // reports whichever fallback answered, so two names on one tier prove
     // nothing, and an author the lane cannot place refuses every tier.

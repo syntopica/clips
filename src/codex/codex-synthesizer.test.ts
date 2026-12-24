@@ -51,6 +51,23 @@ describe('codexSynthesizer', () => {
     expect(result.identity.promptSha256).toHaveLength(64)
   })
 
+  it('leaves the clip pending and stops the run when the workspace has no credits', async () => {
+    const result = await codexSynthesizer(
+      runner(
+        1,
+        null,
+        'ERROR: Your workspace is out of credits. Ask your workspace owner to refill in order to continue.',
+      ),
+    ).synthesize(input)
+
+    expect(result).toMatchObject({
+      needsClaude: false,
+      skipped: true,
+      exhausted: true,
+    })
+    expect(result.reason).toContain('out of credits')
+  })
+
   it('escalates a non-zero exit with the stderr evidence', async () => {
     const result = await codexSynthesizer(
       runner(1, null, 'stream error: quota exhausted'),

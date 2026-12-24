@@ -2,6 +2,7 @@ import type { SubmittedWorkerJob } from './submitted-worker-job.ts'
 import type { WorkerJobInput } from './worker-job-input.ts'
 import type { WorkerJobState } from './worker-job-state.ts'
 import { workerRequest } from './worker-request.ts'
+import { WorkerRetriesExhaustedError } from './worker-retries-exhausted-error.ts'
 import { WORKER_RETRY_SUFFIXES } from './worker-retry-suffixes.ts'
 import { WORKER_TERMINAL_STATES } from './worker-terminal-states.ts'
 
@@ -28,5 +29,5 @@ export const submitWorkerJob = async (
       continue
     return posted.id
   }
-  throw new Error('worker job retries exhausted for this content')
+  throw new WorkerRetriesExhaustedError()
 }

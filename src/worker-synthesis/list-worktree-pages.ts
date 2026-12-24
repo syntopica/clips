@@ -1,7 +1,9 @@
 import { readdir } from 'node:fs/promises'
 import { join, posix } from 'node:path'
+import { sensitiveDirectoryOf } from '../grade/sensitive-directory-of.ts'
 
-/** Every markdown page under the page directories, as repository paths.
+/** Every markdown page under the page directories, as repository paths, except
+ * those in the sensitive ones, whose names are private too.
  *
  * Handed to the writing pass so its wikilinks name pages that exist - the
  * model sees only the pages it is rewriting, and a link it guesses resolves to
@@ -19,5 +21,5 @@ export const listWorktreePages = async (
       if (entry.endsWith('.md'))
         pages.push(posix.join(directory, entry.split('\\').join('/')))
   }
-  return pages.sort()
+  return pages.filter((page) => sensitiveDirectoryOf(page) === null).sort()
 }

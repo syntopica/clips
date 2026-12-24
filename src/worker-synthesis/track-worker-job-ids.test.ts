@@ -15,13 +15,15 @@ describe('trackWorkerJobIds', () => {
       excluding: () => port,
     }
     const tracked = trackWorkerJobIds(port)
-    expect(await tracked.port.infer('select', 'p', {}, 0)).toEqual({
+    expect(
+      await tracked.port.infer('select', 'p', {}, { reserveBytes: 0 }),
+    ).toEqual({
       text: 'a',
       executor: null,
       jobId: 'job-1',
     })
-    await tracked.port.infer('write', 'p', {}, 0)
-    await tracked.port.infer('write', 'p', {}, 0)
+    await tracked.port.infer('write', 'p', {}, { reserveBytes: 0 })
+    await tracked.port.infer('write', 'p', {}, { reserveBytes: 0 })
     expect(tracked.jobIds).toEqual(['job-1', 'job-2'])
   })
 
@@ -31,7 +33,9 @@ describe('trackWorkerJobIds', () => {
       excluding: () => port,
     }
     const tracked = trackWorkerJobIds(port)
-    await tracked.port.excluding(['agy']).infer('review', 'p', {}, 0)
+    await tracked.port
+      .excluding(['agy'])
+      .infer('review', 'p', {}, { reserveBytes: 0 })
     expect(tracked.jobIds).toEqual(['job-3'])
   })
 })

@@ -31,6 +31,14 @@ describe('workerSynthesizer', () => {
     expect(calls[1]?.reserveBytes).toBe(6 + 16 * 1024)
   })
 
+  it('asks a refused clip for its pages anew, under the rejection history', async () => {
+    const { port, calls } = fakePort(chose, chose)
+    await run(port, 'refused twice')
+
+    expect(calls[0]?.attempt).toBe('refused twice')
+    expect(calls[0]?.prompt).not.toContain('refused twice')
+  })
+
   it('shows a page the selection named without its suffix', async () => {
     const { port, calls } = fakePort(
       answer({ pages: ['topics/a'], needs_claude: false, reason: 'r' }),

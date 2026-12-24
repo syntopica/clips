@@ -47,6 +47,21 @@ describe('cursorSynthesizer', () => {
     expect(result.needsClaude).toBe(false)
   })
 
+  it('leaves the clip pending and stops the run when the usage limit is hit', async () => {
+    const limit = "ActionRequiredError: You've hit your usage limit"
+
+    expect(await synthesize(runner(1, null, limit))).toMatchObject({
+      needsClaude: false,
+      skipped: true,
+      exhausted: true,
+    })
+    // The same words from a run that answered are the model's own prose.
+    expect(await synthesize(runner(0, null, limit))).toMatchObject({
+      needsClaude: true,
+      skipped: false,
+    })
+  })
+
   it('hashes the prompt the model was actually sent', async () => {
     const result = await synthesize(runner(0, wrote))
 

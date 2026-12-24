@@ -33,12 +33,9 @@ export const runWorkerWriting = async (
     promptSha256: sha256Hex(prompt),
     boundary: WORKER_SYNTHESIS_BOUNDARY,
   }
-  const written = await port.infer(
-    'write',
-    prompt,
-    WORKER_WRITING_SCHEMA,
-    workerWritingReserveBytes(input.shown),
-  )
+  const written = await port.infer('write', prompt, WORKER_WRITING_SCHEMA, {
+    reserveBytes: workerWritingReserveBytes(input.shown),
+  })
   if ('failure' in written) return writingFailureResult(written, identity)
   const author = { ...identity, model: workerAuthorModel(written.executor) }
   const writing = parseWorkerWriting(written.text)

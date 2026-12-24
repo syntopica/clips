@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-8e71d413-8578-43c8-ad90-7d1465f8fea1",
   "title": "One failed request to the worker ends the whole ingest run",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found by code review on 2026-12-24.",
     "src/worker/worker-request.ts throws on a timeout or a refused request, and the loop in src/worker/await-worker-result.ts, which can poll every 10 seconds for 45 minutes, does not try again. Nothing in src/commands/ingest-clips.ts catches it.",
@@ -17,5 +21,10 @@
   ],
   "done_when": [
     "A test in which one status request fails shows that the run collects the result on the next poll."
+  ],
+  "closed": "2026-12-24",
+  "result": "One failed request to the worker ends the whole ingest run",
+  "evidence": [
+    "Polling survives network errors and 5xx until its deadline, then the clip is left pending; an answer whose acknowledgement fails is kept. Tests in src/worker/await-worker-result.outage.test.ts."
   ]
 }

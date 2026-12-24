@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-4e74b93c-a4fa-4034-bf03-27589be73fcf",
   "title": "A clip refused four times by review stops every later worker ingest run",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found by code review on 2026-12-24.",
     "src/worker/submit-worker-job.ts:18-31 has four keys for the same content and throws `worker job retries exhausted for this content` when they are used up. src/commands/ingest-clips.ts has no catch around one clip, so the error ends the whole run.",
@@ -18,5 +22,10 @@
   ],
   "done_when": [
     "A test with four used keys shows that the clip is reported and the next clip is still processed, and that a fifth attempt after a rejection gets a new key."
+  ],
+  "closed": "2026-12-24",
+  "result": "A clip refused four times by review stops every later worker ingest run",
+  "evidence": [
+    "Consumed keys leave the clip pending and reported while the run goes on, and the rejection history joins the selection key. Tests: submit-worker-job.test.ts, unsubmitted-job-failure.test.ts, worker-synthesis-digest.test.ts, worker-synthesizer.test.ts."
   ]
 }

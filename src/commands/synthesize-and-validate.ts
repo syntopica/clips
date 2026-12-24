@@ -3,6 +3,7 @@ import { routeToNeedsClaude } from '../reconcile/route-to-needs-claude.ts'
 import { validateSynthesis } from '../validation/validate-synthesis.ts'
 import type { ClipOutcomeResult } from './clip-outcome-result.ts'
 import { deriveWorktreePages } from './derive-worktree-pages.ts'
+import { leaveUnwrittenClip } from './leave-unwritten-clip.ts'
 import { observeSynthesis } from './observe-synthesis.ts'
 import type { SynthesizeAndValidateInput } from './synthesize-and-validate-input.ts'
 import type { SynthesizedPagesResult } from './synthesized-pages-result.ts'
@@ -18,8 +19,8 @@ export const synthesizeAndValidate = async (
   const { repositories, clip, worktree } = input
   const base = await resolveCommit(worktree, 'HEAD')
   const { synthesis, pagesRead } = await observeSynthesis(input)
-  if (synthesis.exhausted === true) return { outcome: 'exhausted' }
-  if (synthesis.skipped) return { outcome: 'skipped' }
+  if (synthesis.exhausted === true || synthesis.skipped)
+    return { outcome: await leaveUnwrittenClip(clip, worktree, synthesis) }
   if (synthesis.needsClaude) {
     await routeToNeedsClaude(repositories.clips, clip, {
       stage: 'synthesis',

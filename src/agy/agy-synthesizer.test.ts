@@ -63,6 +63,30 @@ describe('agySynthesizer', () => {
     expect(one.identity.promptSha256).not.toBe(second.identity.promptSha256)
   })
 
+  it.each([0, 1])(
+    'leaves the clip pending and stops the run when the quota is spent, exit %i',
+    async (exitCode) => {
+      const result = await agySynthesizer(
+        runner(
+          exitCode,
+          null,
+          'Error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 3h1m57s.',
+        ),
+        'm',
+      ).synthesize({
+        clipDirectory: await clipDirectory(),
+        worktree: '/wt',
+        guidance: '',
+      })
+
+      expect(result).toMatchObject({
+        needsClaude: false,
+        skipped: true,
+        exhausted: true,
+      })
+    },
+  )
+
   it('has no prompt to hash when the clip could not be read', async () => {
     const result = await agySynthesizer(runner(0, wrote), 'm').synthesize({
       clipDirectory: '/nowhere',

@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-8114e820-f0ba-43cb-850e-29da623e28b3",
   "title": "A review job that did not finish parks the clip as if a reviewer had escalated it",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found by code review on 2026-12-24.",
     "src/review/worker-reviewer.ts:40-41 returns `claude` for every failure and drops the `interrupted` and `exhausted` marks that the port sets.",
@@ -18,5 +22,10 @@
   ],
   "done_when": [
     "Tests with a lost executor and with an exhausted ladder during review show that the clip stays pending and no rejection is recorded."
+  ],
+  "closed": "2026-12-24",
+  "result": "A review job that did not finish parks the clip as if a reviewer had escalated it",
+  "evidence": [
+    "Review verdicts pending and exhausted leave the clip pending with no rejection and no kept branch. Tests: worker-reviewer.test.ts and ingest.unfinished.integration.test.ts, which also shows the next run publishing."
   ]
 }

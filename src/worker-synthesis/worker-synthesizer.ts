@@ -23,9 +23,9 @@ import type { WorkerSynthesisPort } from './worker-synthesis-port.ts'
  * guard sees the model that wrote the page and not the one that was asked for.
  * Every failure - an unreadable clip, a prompt too large for the window, a job
  * with no answer, an answer of the wrong shape, a path outside the page
- * directories - returns `needsClaude` with nothing written, except the two that
- * say nothing about the clip: an exhausted ladder and a job whose executor was
- * lost leave it pending. The validator and the human review gate still stand
+ * directories - returns `needsClaude` with nothing written, except those that
+ * say nothing about the clip: an exhausted ladder, and a job that was lost, has
+ * not ended or could not be submitted, leave it pending. The validator and the human review gate still stand
  * after a success.
  *
  * A correction skips the first pass - the pages are the refused draft's own -
@@ -58,7 +58,7 @@ export const workerSynthesizer = (
     const directories = repositoryPageDirectories()
     const selection = await selectWorkerPages(
       tracked.port,
-      { clipText, worktree, directories },
+      { clipText, worktree, directories, guidance },
       correction,
     )
     if ('refusal' in selection) {

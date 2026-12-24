@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-e103da93-423a-42d1-a256-5f21bbd2e61e",
   "title": "Worker synthesis sends pages from the sensitive directories to the model",
-  "state": "pending",
+  "state": "done",
   "category": "security",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found by code review on 2026-12-24.",
     "src/grade/sensitive-page-directories.ts lists the page directories that may never be transmitted, and only grading and review use the list. src/worker-synthesis/read-shown-pages.ts:24-31 checks only that a page is inside a configured directory, so a page under one of those directories goes whole into the writing prompt.",
@@ -18,5 +22,10 @@
   ],
   "done_when": [
     "A test in which the selection names a page in a sensitive directory shows that no prompt contains its text."
+  ],
+  "closed": "2026-12-24",
+  "result": "Worker synthesis sends pages from the sensitive directories to the model",
+  "evidence": [
+    "Pages in the sensitive directories are never read into a prompt, and their index entries and names are left out of both; a clip with no other page escalates. Tests: worker-synthesizer.sensitive.test.ts, shareable-index-text.test.ts. Both documents now state the same rule."
   ]
 }

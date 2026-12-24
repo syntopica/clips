@@ -11,8 +11,8 @@ export const fakeWorkerSynthesisPort = (
 ): FakeWorkerSynthesisPortResult => {
   const calls: WorkerPortCall[] = []
   const port: WorkerSynthesisPort = {
-    infer: async (step, prompt, _schema, reserveBytes) => {
-      calls.push({ step, prompt, reserveBytes })
+    infer: async (step, prompt, _schema, { reserveBytes, attempt }) => {
+      calls.push({ step, prompt, reserveBytes, attempt })
       return Promise.resolve(step === 'select' ? select : write)
     },
     excluding: () => port,

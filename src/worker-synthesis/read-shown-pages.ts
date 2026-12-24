@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import { sensitiveDirectoryOf } from '../grade/sensitive-directory-of.ts'
 import { currentWikiLayout } from '../layout/current-wiki-layout.ts'
 import { selectedPageCandidates } from './selected-page-candidates.ts'
 import { workerPagePathRefusal } from './worker-page-path-refusal.ts'
@@ -11,7 +12,11 @@ import type { WorkerShownPage } from './worker-shown-page.ts'
  * to no existing page is dropped rather than failing the clip: a model
  * misremembering a slug from the index is common and harmless, since the
  * writing pass may still create a page and the validator refuses one nothing
- * links to. */
+ * links to.
+ *
+ * A page in a sensitive directory is dropped too. The clip is captured text and
+ * can steer which page is named, and the review gate that refuses such a diff
+ * runs after the page would already have been sent. */
 export const readShownPages = async (
   worktree: string,
   names: readonly string[],
@@ -22,6 +27,7 @@ export const readShownPages = async (
   for (const name of names)
     for (const path of selectedPageCandidates(name, pageRoot)) {
       if (workerPagePathRefusal(path, directories) !== null) continue
+      if (sensitiveDirectoryOf(path) !== null) continue
       if (shown.some((page) => page.path === path)) break
       const content = await readFile(join(worktree, path), 'utf8').catch(
         () => null,

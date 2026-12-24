@@ -100,6 +100,18 @@ describe('workerReviewer', () => {
   })
 
   it.each([
+    ['lost its executor', { interrupted: true as const }, 'pending'],
+    ['found the ladder spent', { exhausted: true as const }, 'exhausted'],
+  ])('decides nothing when the job %s', async (_name, mark, verdict) => {
+    const port = answering({ failure: 'no answer', ...mark })
+
+    expect(await review(port, OPENROUTER_AUTHOR)).toEqual({
+      verdict,
+      reason: 'review: no answer',
+    })
+  })
+
+  it.each([
     ['worker:openrouter/qwen/qwen3.8-27b:free', ['openrouter']],
     ['worker:agy/gemini-4-carbon-low', ['agy']],
     ['worker:ollama/qwen3.6:35b', ['ollama', 'local-cpu']],
