@@ -1,0 +1,23 @@
+{
+  "tadu": 2,
+  "id": "t-6cc19cfe-26db-44cc-9466-659e09937b66",
+  "title": "The worker can put the wrong year into a wiki page",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24.",
+    "The worker transport masks years in the text it returns, and src/worker-synthesis/restore-masked-text.ts:31-34 fills them back in. It tries the committed page with every context window before it looks at the clip.",
+    "Two of the windows in src/worker-synthesis/mask-context-windows.ts:3-8 compare only one side of the mark, 16 characters. src/worker-synthesis/masked-year.ts:13-25 takes the first window that matches, so a common phrase in the old page wins over an exact match in the clip.",
+    "Probe with made-up text: the page says `The first tool was released in 2024 by a lab.` and the clip says `The second tool was released in 2026 with a new licence.` The model returned the clip's sentence with the year masked, and the restored page said the second tool was released in 2024.",
+    "Nothing later is certain to catch it: the validator does not compare years with the clip, and the review reads a page that looks correct.",
+    "Next step: for each window size compare the page and the clip together, longest match first, and refuse when they give different years. A one-sided match should count only when no other text matches."
+  ],
+  "done_when": [
+    "A test with this page and clip restores 2026, and a test where page and clip match equally well with different years refuses the page."
+  ]
+}

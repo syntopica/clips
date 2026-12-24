@@ -1,0 +1,22 @@
+{
+  "tadu": 2,
+  "id": "t-76569a8d-9239-405f-834b-64f4a46a715d",
+  "title": "One worker error during a grading run throws away the verdicts already finished",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24.",
+    "src/commands/grade.ts:47-51 grades every page first and prints the report after the loop. Its catch block at lines 60-65 prints only the error message.",
+    "src/grade/grade-page.ts:20-24 promises that one bad page does not lose the rest, but line 79 calls the runner without a catch, and src/grade/run-worker-grade.ts:61-62 lets submitWorkerJob and awaitWorkerResult throw. Found by reading; not run.",
+    "A refused or timed-out request to the coordinator is enough. So is the fifth grading of an unchanged page, because src/worker/worker-retry-suffixes.ts:4 allows four job keys for the same content and submitWorkerJob throws after the last one. The pages graded before that page are lost, and unsupported claims already found are never shown.",
+    "Next step: catch these errors in the worker runner and return a failed run with the message in stderrTail, as it already does for a page it cannot read."
+  ],
+  "done_when": [
+    "A test with two pages, where the second request fails, prints the first page's verdict, names the second as not graded and exits 2."
+  ]
+}

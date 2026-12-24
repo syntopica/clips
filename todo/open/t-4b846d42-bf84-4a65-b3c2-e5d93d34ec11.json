@@ -1,0 +1,24 @@
+{
+  "tadu": 2,
+  "id": "t-4b846d42-bf84-4a65-b3c2-e5d93d34ec11",
+  "title": "A page without claim markers can lose its earlier sources in a worker synthesis",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24.",
+    "The worker prompt asks for the complete frontmatter, and src/worker-synthesis/merge-frontmatter.ts:13-18 takes a returned `sources:` list in place of the committed one. When the model lists only the new clip, the older entries are gone.",
+    "src/citations/restore-append-only-sources.ts:23 puts them back only when the returned page has a numbered marker, and src/validation/sources-append-only-failure.ts:25 skips a page without markers. The comments there explain why reordering such a page is harmless, but not why dropping an entry would be.",
+    "Probe: a page with sources a and b and no markers, and an answer that lists only c, ends with c alone and no failure from either check.",
+    "A second probe shows the related case. When the only marker in the answer is `[SNEW]`, line 23 does not count it, so the list is not repaired. The marker then resolves to `[S1]`, and the append-only check refuses a clip that the repair could have saved.",
+    "The effect is that older claims on the page have no recorded source, and grading reads the page against the new clip only.",
+    "Next step: always keep committed entries that the answer left out, with or without markers, and count `[SNEW]` as a marker in the repair."
+  ],
+  "done_when": [
+    "Tests show that both answers end with the sources a, b, c in that order, and that a page without markers may still be reordered."
+  ]
+}

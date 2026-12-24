@@ -1,0 +1,23 @@
+{
+  "tadu": 2,
+  "id": "t-e29f49c4-3f1a-4bc1-b6f3-85ed3e8562c6",
+  "title": "Captures of short or redirecting links keep the short address",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24.",
+    "src/capture/capture_page_transport_fetch.py:24-33 follows redirects but returns only the body, so the final address is lost.",
+    "src/capture/capture-page.ts:41-44 and src/capture/extract-page.ts:30-31 then use the captured address. A probe with `https://short.example/x` resolved the page's relative link and image to `https://short.example/other` and `https://short.example/i.png`, which do not exist.",
+    "src/capture/write-captured-clip.ts:31-32 stores the short address too. The same article captured by its full address is saved twice, and a wiki citation of the full address does not match the clip.",
+    "The choice between a transcript and an article (src/capture/is-transcript-host.ts:14-20) is also made on the short host, so a shortened video link loses its transcript.",
+    "Next step: return the final address from the transport and use it for extraction, for the host checks and as the clip's normalized address, keeping the captured one as a second field."
+  ],
+  "done_when": [
+    "A test with a redirect shows links resolved against the final address and a clip whose normalized address is the final one."
+  ]
+}

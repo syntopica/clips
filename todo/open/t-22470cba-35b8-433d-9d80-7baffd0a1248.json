@@ -1,0 +1,23 @@
+{
+  "tadu": 2,
+  "id": "t-22470cba-35b8-433d-9d80-7baffd0a1248",
+  "title": "The safety documents and the help text describe older behaviour",
+  "state": "pending",
+  "category": "general",
+  "type": "chore",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24.",
+    "docs/boundary-decision.md:30 says that a human reads every diff before it is committed. `--auto-review` approves diffs without a person (src/cli/select-reviewer.ts, src/review/agy-reviewer.ts). Someone who accepts the documented risk of an unsandboxed model relies on that sentence.",
+    "docs/boundary-decision.md:27-28 says the validator accepts the index. The comment in src/validation/change-failure.ts:16-19 says a synthesis that touches it is refused.",
+    "src/cli/usage-text.ts:30-31 says that new pages and index.md still need a person under `--auto-review`. src/review/diff-needs-human.ts:11 says a new page is not reserved, and only a lost index entry is.",
+    "docs/sandbox-boundary.md:33 and 233 give commands for an older package name, line 147 says a human approves every diff, and line 168 says ingest is not implemented.",
+    "Next step: correct the three statements in boundary-decision.md and the help text, and mark sandbox-boundary.md as a historical record of the measurements or remove its command sections."
+  ],
+  "done_when": [
+    "The help text and both documents agree with diffNeedsHuman, the reviewers and the validator, and no document names a command that does not exist."
+  ]
+}

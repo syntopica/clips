@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-9faaf887-3475-48c5-81a3-527059d52ced",
+  "title": "A shared PDF or other file that is not a web page is saved as garbled text",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24.",
+    "src/capture/capture_page_transport_fetch.py:24-33 never looks at Content-Type, and src/capture/page_transport.py:84 decodes any bytes as UTF-8 with replacement characters. src/capture/extract-page.ts:30-48 then accepts the result as an article.",
+    "Probe with a small synthetic PDF: extractPage returned a body of 2,532 characters that starts with `%PDF-1.7 %`, with extractor `defuddle`. The clip counts as captured and is offered to the ingest, which pays a model to read noise.",
+    "Next step: when the content type or the first bytes are not HTML, XHTML or plain text, fail with a reason that names the type, so that the clip is saved without a body and reported. Extracting the text of a PDF can be a later feature."
+  ],
+  "done_when": [
+    "A test in which the transport receives application/pdf shows a clip without a body whose reason names the content type."
+  ]
+}

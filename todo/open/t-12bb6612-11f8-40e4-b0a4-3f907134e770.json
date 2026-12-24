@@ -1,0 +1,23 @@
+{
+  "tadu": 2,
+  "id": "t-12bb6612-11f8-40e4-b0a4-3f907134e770",
+  "title": "Draining turns a temporary fetch failure into a clip that never gets its text",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24.",
+    "src/capture/capture-page.ts:31-40 turns every fetch error into the same result, and src/commands/drain-capture.ts:35-42 then writes a clip without a body and marks the capture as drained. The address is now in the store, so later drains and harvests skip it.",
+    "src/capture/page_transport.py:88-100 tries again only after a Cloudflare challenge. A probe with stubbed answers showed one attempt and exit 1 for a 503, a 429 and a timeout. A name that does not resolve gave `fetch failed: ... nodename nor servname`. A short network outage during a drain therefore empties the whole inbox into clips without text.",
+    "Local errors take the same path: src/capture/page-request-headers.ts:22-29 reads the browser's cookies inside the same try block, so a locked keychain does the same to every Medium capture.",
+    "The design in docs/superpowers/specs/2026-08-04-general-extraction-design.md:111 chose this only for permanent failures. What it wanted to avoid was an endless retry of pages that always fail, and a limit on attempts avoids that too.",
+    "Next step: leave the capture in the inbox after a timeout, a name or connection error, 429, 5xx or a local error, and write the clip without a body only after a fixed number of attempts or a permanent answer such as 404 or 403."
+  ],
+  "done_when": [
+    "Tests show that a timeout, a 429 and a 503 leave the capture undrained and write no clip, and that a 404 still writes the clip without a body."
+  ]
+}
