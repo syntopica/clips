@@ -19,12 +19,8 @@ minimumReleaseAgeExclude:
   - '@types/node@26.6.12'
   - 'jsdom@31.1.0'
   - 'lru-cache@11.6.0'
-  - '@syntopica/prettier-config@0.3.0 || 0.3.1'
-  - '@syntopica/tsconfig@0.3.2'
-  - '@syntopica/test-quality@0.7.0 || 0.8.0'
-  - '@syntopica/eslint-config'
-  - '@syntopica/quality-config'
-  - 'eslint-plugin-code-policy'
+  - '@syntopica/*'
+  - eslint-plugin-code-policy
 overrides:
   brace-expansion: ^5.0.9
   # GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4: type-coverage and typescript-estree
