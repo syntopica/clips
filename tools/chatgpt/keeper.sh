@@ -92,7 +92,7 @@ publish() {
   # forbids outright.
   git -C "$DATA" add -- "$CHATGPT_SOURCES" || return 0
   local commit_output
-  if ! commit_output=$(node "$DIR/../../src/git/commit-chatgpt-export-cli.ts" "$DATA" "$new" 2>&1); then
+  if ! commit_output=$(node "$DIR/../../src/git/commit-chatgpt-export-cli.ts" "$DATA" "$new" "$CHATGPT_SOURCES" 2>&1); then
     say "$commit_output"
     printf '%s\n' "$commit_output" >&2
     return 1

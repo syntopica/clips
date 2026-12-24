@@ -24,6 +24,7 @@ export const collectInbox = async (
     await commitAndPushUntilSettled(
       clipsRepository,
       collectCommitMessage(fresh.length),
+      fresh,
       async () => copyClipsIntoArchive(inbox, clipsRepository, fresh),
     )
   const handed = [...fresh, ...duplicates]
@@ -31,6 +32,7 @@ export const collectInbox = async (
     await commitAndPushUntilSettled(
       inbox,
       handOverCommitMessage(handed.length),
+      handed,
       async () => removeClipsFromInbox(inbox, handed),
     )
   process.stdout.write(

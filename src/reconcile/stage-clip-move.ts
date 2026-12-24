@@ -10,10 +10,11 @@ import type { StageClipMoveInput } from './stage-clip-move-input.ts'
  * bucket, rewrite state.json there, stage the rewritten file. The caller owns the
  * commit, which is what lets `moveClip` commit one move and the cited
  * reconcile commit hundreds in one. Collision handling per SPEC:450-454: an
- * occupied destination is an error and nothing is ever overwritten. */
+ * occupied destination is an error and nothing is ever overwritten. Returns
+ * the paths to commit: both ends of the move. */
 export const stageClipMove = async (
   input: StageClipMoveInput,
-): Promise<void> => {
+): Promise<string[]> => {
   const { clipsRepository, clipDirectory, destinationBucket } = input
   const source = clipRelativePath(clipsRepository, clipDirectory)
   const destination = rebucketedPath(
@@ -46,4 +47,5 @@ export const stageClipMove = async (
   ])
   if (add.exitCode !== 0)
     throw new GitFailedError(['add'], add.exitCode, add.stderr)
+  return [source, destination]
 }

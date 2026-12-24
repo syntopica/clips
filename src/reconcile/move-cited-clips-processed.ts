@@ -25,14 +25,16 @@ export const moveCitedClipsProcessed = async (
     null,
     2,
   )}\n`
+  const paths: string[] = []
   for (const candidate of candidates) {
-    await stageClipMove({
+    const moved = await stageClipMove({
       clipsRepository,
       clipDirectory: candidate.clip.directory,
       sourceBucket: 'pending',
       destinationBucket: 'processed',
       state,
     })
+    paths.push(...moved)
   }
   await commitStagedChanges(
     clipsRepository,
@@ -40,5 +42,6 @@ export const moveCitedClipsProcessed = async (
       kind: 'process-cited',
       clipIds: candidates.map((candidate) => candidate.clip.metadata.clip_id),
     }),
+    paths,
   )
 }

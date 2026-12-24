@@ -1,19 +1,33 @@
 import { fastForward } from '../git/fast-forward.ts'
 import { fetchOrigin } from '../git/fetch-origin.ts'
+import { resolveCommit } from '../git/resolve-commit.ts'
 import { runGit } from '../git/run-git.ts'
 
 /** Push the clips repository's main, and when the remote advanced re-fetch,
  * rewind the local commit, fast-forward, and let the caller re-apply the
  * deterministic move - at most twice (SPEC:429-433). The rewind is safe
- * exactly because the caller's operation is deterministic and idempotent.
+ * for the caller's commit because that operation is deterministic and
+ * idempotent. Other sessions share this checkout and a push can take minutes,
+ * so `--keep` leaves their uncommitted edits alone, and a commit one of them
+ * made on top meanwhile stops the rewind instead of being the one dropped.
  * Returns true when pushed; false means the caller should re-apply and call
  * again. */
 export const pushClipsRepository = async (
   clipsRepository: string,
 ): Promise<boolean> => {
-  const push = await runGit(clipsRepository, ['push', 'origin', 'main'])
+  const pushed = await resolveCommit(clipsRepository, 'HEAD')
+  const push = await runGit(clipsRepository, [
+    'push',
+    'origin',
+    `${pushed}:refs/heads/main`,
+  ])
   if (push.exitCode === 0) return true
-  const reset = await runGit(clipsRepository, ['reset', '--hard', 'HEAD~1'])
+  if ((await resolveCommit(clipsRepository, 'HEAD')) !== pushed)
+    throw new Error(
+      `push of ${pushed} rejected and another commit now sits on top of it in ${clipsRepository}; ` +
+        `rebase and push by hand: ${push.stderr.trim()}`,
+    )
+  const reset = await runGit(clipsRepository, ['reset', '--keep', 'HEAD~1'])
   if (reset.exitCode !== 0)
     throw new Error(
       `push rejected and the local commit cannot be rewound: ${reset.stderr.trim()}`,

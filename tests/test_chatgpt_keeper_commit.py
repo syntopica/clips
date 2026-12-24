@@ -42,6 +42,10 @@ def test_keeper_commit_hook(tmp_path, refuse):
         encoding="utf-8",
     )
     hook.chmod(0o755)
+    if not refuse:
+        # Another session's staged page stays out of the unattended commit.
+        (repository / "page.md").write_text("page\n", encoding="utf-8")
+        subprocess.run(["git", "-C", str(repository), "add", "page.md"], check=True)
     keeper = (TOOLS / "keeper.sh").read_text(encoding="utf-8")
     publish = keeper.split("publish() {", 1)[1].split("\nwhile true; do", 1)[0]
     environment = {
@@ -83,5 +87,5 @@ def test_keeper_commit_hook(tmp_path, refuse):
         assert message.strip() == "docs(chatgpt): export 1 conversations"
         assert (
             subprocess.check_output(["git", "-C", str(repository), "status", "--short"], text=True)
-            == ""
+            == "A  page.md\n"
         )

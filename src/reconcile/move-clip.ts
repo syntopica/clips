@@ -7,6 +7,6 @@ import { stageClipMove } from './stage-clip-move.ts'
  * retry. The staged half lives in `stageClipMove`, shared with the cited
  * reconcile, which stages many moves under one commit. */
 export const moveClip = async (input: MoveClipInput): Promise<void> => {
-  await stageClipMove(input)
-  await commitStagedChanges(input.clipsRepository, input.subject)
+  const paths = await stageClipMove(input)
+  await commitStagedChanges(input.clipsRepository, input.subject, paths)
 }

@@ -12,7 +12,7 @@ import { rejectionsPath } from './rejections-path.ts'
 /** Append one rejection to the clip and push it, returning the new total.
  *
  * The retry loop is `routeToNeedsClaude`'s, and it is correct here for the same
- * reason: `pushClipsRepository` rewinds with `reset --hard` when the remote
+ * reason: `pushClipsRepository` rewinds its commit when the remote
  * advanced, so the re-read on the next attempt sees the file without this
  * entry and appends it exactly once. Re-reading inside the loop rather than
  * outside it is what makes that true - an append computed once and replayed
@@ -44,6 +44,7 @@ export const recordRejection = async (
         clipId: clip.metadata.clip_id,
         count: rejections.length,
       }),
+      [relative],
     )
     if (await pushClipsRepository(clipsRepository)) return rejections.length
   }

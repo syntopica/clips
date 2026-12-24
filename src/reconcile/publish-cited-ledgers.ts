@@ -27,7 +27,7 @@ export const publishCitedLedgers = async (
   const add = await runGit(brainRepository, ['add', '--', ...paths])
   if (add.exitCode !== 0)
     throw new GitFailedError(['add'], add.exitCode, add.stderr)
-  await commitStagedChanges(brainRepository, subject)
+  await commitStagedChanges(brainRepository, subject, paths)
   for (let attempt = 0; attempt < 3; attempt += 1) {
     const push = await runGit(brainRepository, ['push', 'origin', 'main'])
     if (push.exitCode === 0) {
