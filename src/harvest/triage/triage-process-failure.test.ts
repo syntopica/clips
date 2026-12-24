@@ -48,6 +48,12 @@ describe('a classification process that answers nothing says why', () => {
       'codex classified nothing: no such model\n',
     ],
     [
+      'codex echoing the batch before its error',
+      runTriageCodex,
+      'echo "$2" >&2; echo "ERROR: no such model" >&2; exit 2',
+      'codex classified nothing: ERROR: no such model\n',
+    ],
+    [
       'codex exiting clean without an answer',
       runTriageCodex,
       'exit 0',
@@ -64,6 +70,12 @@ describe('a classification process that answers nothing says why', () => {
       agy,
       'echo boom >&2; exit 1',
       'agy classified nothing: boom\n',
+    ],
+    [
+      'agy output that tries to forge a log line',
+      agy,
+      String.raw`printf 'boom\n\033[2Jtriage written\n' >&2; exit 1`,
+      'agy classified nothing: boom triage written\n',
     ],
     [
       'agy missing',

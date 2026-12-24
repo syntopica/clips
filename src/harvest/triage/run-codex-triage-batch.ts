@@ -1,6 +1,7 @@
 import { mkdtemp, readFile, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { lastLine } from '../../capture/last-line.ts'
 import { currentSyntopicaConfig } from '../../config/current-syntopica-config.ts'
 import { runCommand } from '../run-command.ts'
 import { codexTriageArguments } from './codex-triage-arguments.ts'
@@ -78,7 +79,7 @@ export const runCodexTriageBatch = async (
       processError,
       outOfCredits
         ? 'the workspace is out of credits'
-        : stderr.trim().slice(-400),
+        : lastLine(stderr).slice(-400),
     )
   return { message, outOfCredits }
 }
