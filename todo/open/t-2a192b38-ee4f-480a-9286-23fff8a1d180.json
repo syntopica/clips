@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-2a192b38-ee4f-480a-9286-23fff8a1d180",
   "title": "Resolve recurring citation and attribution issues in Codex clip drafts",
-  "state": "pending",
+  "state": "in_progress",
   "category": "general",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-11-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "related": [
     "t-295bc221-3d8e-4105-9d03-f87b2582638b"
   ],
