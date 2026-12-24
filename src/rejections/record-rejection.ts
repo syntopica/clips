@@ -22,13 +22,14 @@ export const recordRejection = async (
   clipsRepository: string,
   clip: Clip,
   reason: string,
+  automatic: boolean,
 ): Promise<number> => {
   const relative = `${clipRelativePath(clipsRepository, clip.directory)}/rejections.json`
   for (let attempt = 0; attempt < 3; attempt += 1) {
     await requireMainBranch(clipsRepository)
     const rejections = [
       ...(await readRejections(clip.directory)),
-      { at: new Date().toISOString(), reason },
+      { at: new Date().toISOString(), reason, automatic },
     ]
     await commitRejections(
       clipsRepository,

@@ -1,6 +1,7 @@
 import { CLAIM_MARKER_INSTRUCTION } from '../citations/claim-marker-instruction.ts'
 import { indexRepositoryPath } from '../layout/index-repository-path.ts'
 import { repositoryPageDirectories } from '../layout/repository-page-directories.ts'
+import { PROTECTED_FRONTMATTER_INSTRUCTION } from './protected-frontmatter-instruction.ts'
 import { SATURATION_INSTRUCTION } from './saturation-instruction.ts'
 import { SUPERSESSION_INSTRUCTION } from './supersession-instruction.ts'
 import { WIKI_REGISTER_INSTRUCTION } from './wiki-register-instruction.ts'
@@ -34,6 +35,8 @@ ${CLAIM_MARKER_INSTRUCTION}
 ${WIKI_REGISTER_INSTRUCTION}
 
 ${SUPERSESSION_INSTRUCTION}
+
+${PROTECTED_FRONTMATTER_INSTRUCTION}
 
 ${SATURATION_INSTRUCTION}`
 }

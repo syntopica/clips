@@ -4,15 +4,17 @@ import type { Clip } from '../clips/clip.ts'
 import type { ThinClip } from '../clips/thin-clip.ts'
 import { evidenceClipPaths } from '../grade/evidence-clip-paths.ts'
 import { resolveLocalSource } from '../grade/resolve-local-source.ts'
+import { evidenceText } from './evidence-text.ts'
 import { pageSources } from './page-sources.ts'
+import { xThreadSourcePath } from './x-thread-source-path.ts'
 
 /** What a marker points at, read off disk, or null when there is nothing to
  * read.
  *
  * Null covers four different things and deliberately does not distinguish
  * them: `OWN` names no source at all, a ref past the end of the list is
- * `findUnresolvedClaimRefs`' finding and not this one, a url whose clip is not
- * on disk is `findUnresolvedCitations`', and a local path that escapes the
+ * `findUnresolvedClaimRefs`' finding and not this one, a url with neither a
+ * clip nor a scraped X thread on disk is `findUnresolvedCitations`', and a local path that escapes the
  * repository or points at nothing is `resolveLocalSource`'s refusal. Each is
  * already reported where it belongs; repeating it here as an ungrounded
  * quotation would name the wrong defect.
@@ -30,11 +32,12 @@ export const sourceTextForRef = async (
   const source = pageSources(page)[Number(ref.slice(1)) - 1]
   if (source === undefined) return null
   const path = /^https?:\/\//.test(source)
-    ? evidenceClipPaths([source], clips)[0]
+    ? (evidenceClipPaths([source], clips)[0] ??
+      xThreadSourcePath(brainRepository, source))
     : resolveLocalSource(brainRepository, source)
-  if (path === undefined || path === null) return null
+  if (path === null) return null
   try {
-    return await readFile(path, 'utf8')
+    return evidenceText(path, await readFile(path, 'utf8'))
   } catch {
     return null
   }

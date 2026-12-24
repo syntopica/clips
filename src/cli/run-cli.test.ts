@@ -19,4 +19,19 @@ describe('runCli', () => {
       '--dry-run is not an option of this command, which takes none\n',
     )
   })
+
+  it.each(['abc', '0'])('names --limit and its value %s', async (value) => {
+    let code = 0
+    const { stderr } = await captureStderr(async () => {
+      code = await runCli(['--data', '/nowhere', 'drain', '--limit', value])
+      return code
+    })
+    expect(code).toBe(EXIT_CODE.fatalLocal)
+    expect(stderr).toBe(`--limit must be a positive integer: ${value}\n`)
+  })
+
+  it("prints an unexpected failure's own message", async () => {
+    const { stderr } = await captureStderr(async () => runCli(['doctor', 'x']))
+    expect(stderr).toBe('doctor does not accept additional arguments\n')
+  })
 })

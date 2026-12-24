@@ -13,7 +13,7 @@ import { collectLedgerFindings } from './collect-ledger-findings.ts'
  * was compiled from has been re-clipped, corrected or truncated underneath it.
  *
  * A clip with no ledger has never been synthesized and is not drift. An
- * unreadable ledger is `clips status`'s problem, not this one, and is skipped
+ * unreadable ledger is `findUnreadableFiles`' finding, and is skipped here
  * rather than reported twice. A clip whose directory can no longer be hashed at
  * all is reported, because a page citing it has lost its evidence entirely. */
 export const findSourceDrift = async (

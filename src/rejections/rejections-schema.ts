@@ -5,5 +5,9 @@ import { z } from 'zod'
  * rather than as a parse failure, because a clip whose rejection log went bad
  * must still be ingestable. */
 export const RejectionsSchema = z.array(
-  z.object({ at: z.string(), reason: z.string() }),
+  z.object({
+    at: z.string(),
+    reason: z.string(),
+    automatic: z.boolean().optional(),
+  }),
 )

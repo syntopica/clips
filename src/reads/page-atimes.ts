@@ -1,5 +1,6 @@
-import { readdir, stat } from 'node:fs/promises'
+import { stat } from 'node:fs/promises'
 import { join } from 'node:path'
+import { wikiPages } from '../audit/wiki-pages.ts'
 import { currentWikiLayout } from '../layout/current-wiki-layout.ts'
 import { wikiDirectory } from '../layout/wiki-directory.ts'
 
@@ -19,14 +20,9 @@ export const pageAtimes = async (
   const root = wikiDirectory(worktree)
   const index = await stat(join(root, layout.index)).catch(() => null)
   if (index !== null) atimes.set(layout.index, index.atimeMs)
-  for (const directory of layout.pageDirectories) {
-    const entries = await readdir(join(root, directory)).catch(() => [])
-    for (const entry of entries) {
-      if (!entry.endsWith('.md')) continue
-      const path = `${directory}/${entry}`
-      const stats = await stat(join(root, path)).catch(() => null)
-      if (stats !== null) atimes.set(path, stats.atimeMs)
-    }
+  for (const page of await wikiPages(worktree)) {
+    const stats = await stat(join(root, page)).catch(() => null)
+    if (stats !== null) atimes.set(page, stats.atimeMs)
   }
   return atimes
 }

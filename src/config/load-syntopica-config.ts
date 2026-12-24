@@ -1,3 +1,4 @@
+import { wikiLayoutOf } from '../layout/wiki-layout-of.ts'
 import { buildSyntopicaConfig } from './build-syntopica-config.ts'
 import { InvalidSyntopicaConfigError } from './invalid-syntopica-config-error.ts'
 import { isSyntopicaObject } from './is-syntopica-object.ts'
@@ -46,6 +47,8 @@ export function loadSyntopicaConfig(
       environ,
       schema,
     })
+    // Read lazily by every command; refused here, `doctor` sees it too.
+    wikiLayoutOf(config)
     validateSyntopicaGitRoots([
       resolvedRoot,
       config.archive,

@@ -3,6 +3,7 @@
  * reader has to open; `detail` says what is wrong with it in one line. */
 export type AuditFinding = {
   check:
+    | 'unreadable-file'
     | 'source-drift'
     | 'unresolved-citation'
     | 'missing-ledger-page'

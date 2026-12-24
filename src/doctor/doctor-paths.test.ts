@@ -68,8 +68,8 @@ it('does not exempt content sharing a location with state', () => {
   writeFileSync(
     `${fixture.data}/syntopica.local.json`,
     JSON.stringify({
-      brain: { pages: ['shared'] },
-      atrium: { path: 'shared' },
+      brain: { pages: ['brain/shared'] },
+      atrium: { path: 'brain/shared' },
     }),
   )
   const config = loadSyntopicaConfig(fixture.data, fixture.environ)
@@ -77,7 +77,8 @@ it('does not exempt content sharing a location with state', () => {
     name: 'paths',
     passed: false,
     code: 'paths_missing',
-    message: 'paths: 1 missing (shared); state not created yet (shared)',
+    message:
+      'paths: 1 missing (brain/shared); state not created yet (brain/shared)',
   })
 })
 

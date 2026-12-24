@@ -26,7 +26,8 @@ export const CLAIM_MARKER_INSTRUCTION = `- Attribute every factual claim. End th
   second, positional over that page's own list. Use [OWN] for something the wiki's
   owner knows first-hand and no source states. Never mark your own inference
   [OWN] - a claim you cannot attribute is a claim you should not write.
-  Validation rejects a marker naming a source the page does not have.
+  One marker a bracket: [S1] [S2], never [S1, S2] or [S1-S3]. Validation
+  rejects a grouped one and a marker naming a source the page does not have.
 - On a page that carries markers, sources: is append-only: add a new entry at
   the end, never reorder or remove one, because the existing markers already
   point at positions in that list.`

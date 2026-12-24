@@ -7,6 +7,7 @@ describe('formatAuditReport', () => {
 
     // A silent check and a check that never ran read identically otherwise,
     // which is the failure the grade report was already shaped to avoid.
+    expect(report).toContain('unreadable files')
     expect(report).toContain('source drift')
     expect(report).toContain('unresolved citations')
     expect(report).toContain('missing ledger pages')
@@ -21,7 +22,7 @@ describe('formatAuditReport', () => {
     expect(report).toContain('unreadable sources')
     expect(report).toContain('ungrounded quotes')
     expect(report).toContain('undated supersessions')
-    expect(report.match(/ {2}none/gu)).toHaveLength(14)
+    expect(report.match(/ {2}none/gu)).toHaveLength(15)
   })
 
   it('groups findings under their own check', () => {
@@ -31,6 +32,7 @@ describe('formatAuditReport', () => {
         subject: 'topics/a.md',
         detail: '1 of 2',
       },
+      { check: 'unreadable-file', subject: 'topics/z.md', detail: 'EACCES' },
       { check: 'source-drift', subject: '01ABC', detail: 'changed' },
       {
         check: 'missing-ledger-page',

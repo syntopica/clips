@@ -4,6 +4,8 @@ import type { AuditFinding } from './audit-finding.ts'
  * order. Keeping it here rather than inside the formatter means adding a check
  * is one entry plus one finder, with nothing to reorder. */
 export const AUDIT_CHECK_HEADINGS: Record<AuditFinding['check'], string> = {
+  'unreadable-file':
+    'unreadable files - a ledger or page left out of every check below',
   'source-drift': 'source drift - the clip changed after the page was written',
   'unresolved-citation':
     'unresolved citations - cited url with no clip on disk',

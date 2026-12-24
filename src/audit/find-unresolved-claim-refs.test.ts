@@ -18,6 +18,21 @@ describe('findUnresolvedClaimRefs', () => {
     ])
   })
 
+  it('reports a bracket that groups markers', async () => {
+    const brain = brainWith({
+      'topics/a.md': pageWithSources(['SCHEMA.md'], 'A claim [S1, S99].'),
+    })
+
+    expect(await findUnresolvedClaimRefs(brain)).toEqual([
+      {
+        check: 'unresolved-claim-ref',
+        subject: 'topics/a.md',
+        detail:
+          '[S1, S99] groups several markers in one bracket; split it, [S1] [S2]',
+      },
+    ])
+  })
+
   it('says nothing about a page whose markers all resolve', async () => {
     const brain = brainWith({
       'topics/a.md': pageWithSources(

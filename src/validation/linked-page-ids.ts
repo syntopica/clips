@@ -1,6 +1,6 @@
-import { readdir, readFile } from 'node:fs/promises'
+import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { currentWikiLayout } from '../layout/current-wiki-layout.ts'
+import { wikiPages } from '../audit/wiki-pages.ts'
 import { wikiDirectory } from '../layout/wiki-directory.ts'
 import { pageId } from './page-id.ts'
 import { wikilinkTargets } from './wikilink-targets.ts'
@@ -19,17 +19,12 @@ export const linkedPageIds = async (
 ): Promise<Map<string, Set<string>>> => {
   const links = new Map<string, Set<string>>()
   const root = wikiDirectory(worktree)
-  for (const directory of currentWikiLayout().pageDirectories) {
-    const entries = await readdir(join(root, directory)).catch(() => [])
-    for (const entry of entries) {
-      if (!entry.endsWith('.md')) continue
-      const path = `${directory}/${entry}`
-      const text = await readFile(join(root, path), 'utf8').catch(() => '')
-      for (const target of wikilinkTargets(text)) {
-        const linkers = links.get(target) ?? new Set<string>()
-        linkers.add(pageId(path))
-        links.set(target, linkers)
-      }
+  for (const page of await wikiPages(worktree)) {
+    const text = await readFile(join(root, page), 'utf8').catch(() => '')
+    for (const target of wikilinkTargets(text)) {
+      const linkers = links.get(target) ?? new Set<string>()
+      linkers.add(pageId(page))
+      links.set(target, linkers)
     }
   }
   return links

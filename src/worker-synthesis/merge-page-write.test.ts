@@ -79,6 +79,16 @@ describe('mergePageWrite', () => {
     )
   })
 
+  it('keeps a contradiction written on the key line, on either side', () => {
+    const inline = (text: string) =>
+      `---\ntitle: X\ncontradictions: ${text}\n---\n`
+    const result = mergePageWrite(inline('A says 1'), inline('B says 2'))
+
+    expect('content' in result && result.content).toContain(
+      'contradictions:\n  - A says 1\n  - B says 2\n',
+    )
+  })
+
   it('adds a section ahead of the closing lists', () => {
     expect(merged('## C\n\nText c.')).toBe(
       PAGE.replace('## Related', '## C\n\nText c.\n\n## Related'),

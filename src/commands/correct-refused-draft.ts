@@ -42,7 +42,7 @@ export const correctRefusedDraft = async (
     guidance: formatCorrectionGuidance(
       [
         ...(await readRejections(clip.directory)),
-        { at: new Date().toISOString(), reason },
+        { at: new Date().toISOString(), reason, automatic: true },
       ],
       pages,
     ),

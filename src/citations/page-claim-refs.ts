@@ -1,9 +1,6 @@
-import { linesOutsideCodeFences } from '../audit/lines-outside-code-fences.ts'
-import { withoutInlineCode } from '../audit/without-inline-code.ts'
-import { pageClaimsText } from '../grade/page-claims-text.ts'
-import { withoutFrontmatter } from '../grade/without-frontmatter.ts'
 import { CLAIM_REF_PATTERN } from './claim-ref-pattern.ts'
 import type { ClaimRef } from './claim-ref.ts'
+import { pageProse } from './page-prose.ts'
 
 /** Every distinct claim ref a page's prose carries, in first-appearance order.
  *
@@ -23,11 +20,8 @@ import type { ClaimRef } from './claim-ref.ts'
  * about the set - which refs name no source, and which sources no ref names.
  * A count of markers is not a question anything here asks. */
 export const pageClaimRefs = (page: string): readonly ClaimRef[] => {
-  const prose = linesOutsideCodeFences(pageClaimsText(withoutFrontmatter(page)))
-    .map(([, line]) => withoutInlineCode(line))
-    .join('\n')
   const refs: ClaimRef[] = []
-  for (const [, ref] of prose.matchAll(CLAIM_REF_PATTERN)) {
+  for (const [, ref] of pageProse(page).matchAll(CLAIM_REF_PATTERN)) {
     const claimRef = ref as ClaimRef
     if (!refs.includes(claimRef)) refs.push(claimRef)
   }

@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-cb148f46-2196-43f9-a4de-2040f83d27a4",
   "title": "Citation markers that group several sources are not checked",
-  "state": "in_progress",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "low",
@@ -20,5 +20,10 @@
   ],
   "done_when": [
     "A test with `[S1, S99]` on a page with one source gets a failure."
+  ],
+  "closed": "2026-12-24",
+  "result": "Citation markers that group several sources are not checked",
+  "evidence": [
+    "grouped-claim-refs.test.ts and claim-ref-failure.test.ts: grouped markers are refused when a draft adds them and listed by the audit."
   ]
 }

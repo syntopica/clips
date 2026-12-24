@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import { pageSources } from '../audit/page-sources.ts'
 import { citesNewSource } from '../citations/cites-new-source.ts'
 import { completeNumberedSources } from '../citations/complete-numbered-sources.ts'
+import { groupedClaimRefs } from '../citations/grouped-claim-refs.ts'
 import { pageClaimRefs } from '../citations/page-claim-refs.ts'
 import { resolveNewSourceMarker } from '../citations/resolve-new-source-marker.ts'
 import { unresolvedClaimRefs } from '../citations/unresolved-claim-refs.ts'
@@ -36,6 +37,9 @@ import { readPageText } from './read-page-text.ts'
  * lists an article a second time did add an entry, and that entry is the right
  * one.
  *
+ * A bracket grouping several markers is refused only when this change wrote it:
+ * a page that already had one can still be updated, and the audit names it.
+ *
  * A page whose file has already disqualified itself - a symlink, a binary, an
  * oversized blob - is left to `pageContentFailure`, which runs after this in the
  * same chain and names the real problem. */
@@ -45,8 +49,15 @@ export const claimRefFailure = async (
 ): Promise<string | null> => {
   const result = await readPageText(worktree, path)
   if (!result.ok) return null
+  const committed = (await committedPageText(worktree, path)) ?? ''
+  const known = groupedClaimRefs(committed)
+  const grouped = groupedClaimRefs(result.text).filter(
+    (text) => !known.includes(text),
+  )
+  if (grouped.length > 0)
+    return `${grouped.join(', ')} groups several markers in one bracket, which nothing can check: write one bracket each, [S1] [S2]`
   if (citesNewSource(result.text)) {
-    const before = pageSources((await committedPageText(worktree, path)) ?? '')
+    const before = pageSources(committed)
     const after = pageSources(result.text)
     if (
       after.length <= before.length &&

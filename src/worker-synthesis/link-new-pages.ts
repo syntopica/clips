@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { insertRelatedLink } from './insert-related-link.ts'
+import { linkSourcePath } from './link-source-path.ts'
 import { wikiLinkTarget } from './wiki-link-target.ts'
 import type { WorkerPageWrite } from './worker-page-write.ts'
 
@@ -15,7 +16,8 @@ import type { WorkerPageWrite } from './worker-page-write.ts'
  *
  * `link_from` must be one of `shown` - a page that exists and that the model
  * read - and a link to a page the answer also rewrites is added to that
- * rewrite, not to the file on disk it replaces. */
+ * rewrite, not to the file on disk it replaces. A page marked reviewed is not
+ * edited even for the link; `linkSourcePath` picks another one. */
 export const linkNewPages = async (
   worktree: string,
   writes: readonly WorkerPageWrite[],
@@ -23,12 +25,15 @@ export const linkNewPages = async (
   shown: readonly string[],
 ): Promise<WorkerPageWrite[] | string> => {
   const result = writes.map((write) => ({ ...write }))
-  for (const { path, link_from: from } of writes) {
+  for (const { path, link_from: named } of writes) {
     if (!created.has(path)) continue
-    if (from === undefined || from === '')
+    if (named === undefined || named === '')
       return `${path} is a new page and names no page to link it from`
-    if (!shown.includes(from))
-      return `${path} names ${from} to link it from, which is not a page the model was shown`
+    if (!shown.includes(named))
+      return `${path} names ${named} to link it from, which is not a page the model was shown`
+    const from = await linkSourcePath(worktree, named, shown)
+    if (from === null)
+      return `${path} has no page to be linked from: every page the model was shown is marked reviewed: true, so the pipeline may not edit it`
     let source = result.find((write) => write.path === from)
     if (source === undefined) {
       const content = await readFile(join(worktree, from), 'utf8').catch(

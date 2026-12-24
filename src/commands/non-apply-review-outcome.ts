@@ -10,7 +10,12 @@ export const nonApplyReviewOutcome = async (
 ): Promise<ClipOutcome | null> => {
   const { clipsRepository, clip, verdict, reason, automaticReviewer } = input
   if (verdict === 'skip')
-    return await recordReviewRejection(clipsRepository, clip, reason)
+    return await recordReviewRejection(
+      clipsRepository,
+      clip,
+      reason,
+      automaticReviewer,
+    )
   if (verdict === 'quit') return 'quit'
   if (verdict === 'claude')
     return await routeEscalatedClip(

@@ -1,4 +1,5 @@
 import { CLAIM_MARKER_INSTRUCTION } from '../citations/claim-marker-instruction.ts'
+import { PROTECTED_FRONTMATTER_INSTRUCTION } from '../synthesis/protected-frontmatter-instruction.ts'
 import { SATURATION_INSTRUCTION } from '../synthesis/saturation-instruction.ts'
 import { SUPERSESSION_INSTRUCTION } from '../synthesis/supersession-instruction.ts'
 import { WIKI_REGISTER_INSTRUCTION } from '../synthesis/wiki-register-instruction.ts'
@@ -46,9 +47,11 @@ ${WIKI_REGISTER_INSTRUCTION}
   source ranks higher in this order: the owner's own knowledge, then a primary
   source (a repository, an official record, the thing itself), then an ordinary
   web page, then a social post. Never decide it by which is newer.
+${PROTECTED_FRONTMATTER_INSTRUCTION}
 ${SUPERSESSION_INSTRUCTION}
 ${SATURATION_INSTRUCTION}
 - A page you create names, in link_from, the page shown above that should link
-  to it. The link is added for you; you need not return that page.
+  to it - never one that contains "reviewed: true". The link is added for you;
+  you need not return that page.
 - Never state a connection between the clip's subject and a wiki page, project
   or person that neither the clip nor a shown page states.`

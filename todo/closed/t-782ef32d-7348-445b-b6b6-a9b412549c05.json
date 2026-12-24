@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-782ef32d-7348-445b-b6b6-a9b412549c05",
   "title": "A new page linked from a reviewed page makes the engine edit that page, and validation then rejects the clip",
-  "state": "in_progress",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "normal",
@@ -19,5 +19,10 @@
     "Failing scenario: The shown pages include one with reviewed: true. The writer follows the rules, does not return it, creates a new page and names it in link_from. linkNewPages adds a Related link to the reviewed page, reviewedPageFailure rejects the change and the clip is parked.",
     "Evidence: readShownPages does not filter reviewed pages and linkNewPages never checks isReviewedPage. With only reviewed pages shown the refusal is arguably by design but the message blames the engine edit.",
     "Smallest fix: Tell the writer link_from must not be a reviewed page, and use another offered non-reviewed page or refuse with that explicit reason."
+  ],
+  "closed": "2026-12-24",
+  "result": "A new page linked from a reviewed page makes the engine edit that page, and validation then rejects the clip",
+  "evidence": [
+    "apply-worker-page-writes.test.ts: when the named page is reviewed the link goes on another shown page, and the draft is refused when all of them are."
   ]
 }

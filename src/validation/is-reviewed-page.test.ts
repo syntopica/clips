@@ -9,6 +9,29 @@ describe('isReviewedPage', () => {
     expect(isReviewedPage(page('reviewed: true\n'))).toBe(true)
   })
 
+  it.each([
+    'reviewed: True',
+    'reviewed: TRUE',
+    'reviewed:   true  # curated by hand',
+    "reviewed: 'true'",
+    'reviewed : true',
+  ])('protects a page marked %s', (line) => {
+    expect(isReviewedPage(page(`${line}\n`))).toBe(true)
+  })
+
+  it('protects a page saved with Windows line endings', () => {
+    expect(
+      isReviewedPage(page('reviewed: true\n').replaceAll('\n', '\r\n')),
+    ).toBe(true)
+  })
+
+  it.each(['reviewed: true-ish', 'reviewed: # true', 'unreviewed: true'])(
+    'does not read %s as the marker',
+    (line) => {
+      expect(isReviewedPage(page(`${line}\n`))).toBe(false)
+    },
+  )
+
   it('ignores an explicit false', () => {
     expect(isReviewedPage(page('reviewed: false\n'))).toBe(false)
   })

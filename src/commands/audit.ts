@@ -8,6 +8,7 @@ import { findStaleVerifications } from '../audit/find-stale-verifications.ts'
 import { findUncitedSources } from '../audit/find-uncited-sources.ts'
 import { findUndatedSupersessions } from '../audit/find-undated-supersessions.ts'
 import { findUngroundedQuotes } from '../audit/find-ungrounded-quotes.ts'
+import { findUnreadableFiles } from '../audit/find-unreadable-files.ts'
 import { findUnreadableSources } from '../audit/find-unreadable-sources.ts'
 import { findUnresolvedCitations } from '../audit/find-unresolved-citations.ts'
 import { findUnresolvedClaimRefs } from '../audit/find-unresolved-claim-refs.ts'
@@ -20,6 +21,9 @@ import { discoverClips } from '../clips/discover-clips.ts'
  * reading its own prose, all answered from data already on disk, with no model
  * and no network. Being free is the point - it is what makes this runnable on
  * every batch, where `clips grade` is not.
+ *
+ * Ahead of them comes what could not be read at all, because every question
+ * leaves such a ledger or page out of its answer.
  *
  * The first three ask whether the evidence still holds. The next four ask
  * about the pages themselves - how long since anyone touched one, how long
@@ -74,6 +78,7 @@ export const audit = async (
     }
     const clips = await discoverClips(clipsRepository)
     const findings = [
+      ...(await findUnreadableFiles(brainRepository, clips)),
       ...(await findSourceDrift(brainRepository, clips)),
       ...(await findUnresolvedCitations(brainRepository, clips)),
       ...(await findMissingLedgerPages(brainRepository, clips)),

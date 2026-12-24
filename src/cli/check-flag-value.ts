@@ -1,3 +1,4 @@
+import { drainLimit } from '../capture/drain-limit.ts'
 import { isHarvestDate } from '../harvest/is-harvest-date.ts'
 import { isClipIdPrefix } from './is-clip-id-prefix.ts'
 import type { ValueFlagKey } from './value-flag-key.ts'
@@ -11,6 +12,7 @@ import type { ValueFlagKey } from './value-flag-key.ts'
 export const checkFlagValue = (key: ValueFlagKey, value: string): void => {
   if ((key === 'date' || key === 'since') && !isHarvestDate(value))
     throw new Error(`--${key} must be a real YYYY-MM-DD day: ${value}`)
+  if (key === 'limit') drainLimit(value)
   if (key === 'clip' && !isClipIdPrefix(value))
     throw new Error(
       `--clip needs a clip id or at least its first 8 characters: "${value}"`,

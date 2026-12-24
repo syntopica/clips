@@ -7,13 +7,17 @@
  * would reject legitimate pages over formatting. A page whose frontmatter is
  * missing or unterminated carries no marker, which is the safe answer here:
  * unreadable means unprotected, never protected.
+ *
+ * Every spelling a person would take for true counts, quotes and a trailing
+ * comment included: this is the only mechanical guard on a curated page, and
+ * one read as unmarked is rewritten without a word.
  */
 export const isReviewedPage = (text: string): boolean => {
-  if (!text.startsWith('---\n')) return false
-  const end = text.indexOf('\n---\n', 4)
-  if (end === -1) return false
-  return text
-    .slice(4, end)
-    .split('\n')
-    .some((line) => line.trim() === 'reviewed: true')
+  const lines = text.split(/\r?\n/u)
+  const end = lines[0] === '---' ? lines.indexOf('---', 1) : -1
+  return lines
+    .slice(1, Math.max(end, 1))
+    .some((line) =>
+      /^\s*reviewed\s*:\s+(["']?)true\1\s*(?:\s#.*)?$/iu.test(line),
+    )
 }

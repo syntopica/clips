@@ -16,8 +16,14 @@ export const recordReviewRejection = async (
   clipsRepository: string,
   clip: Clip,
   reason: string,
+  automatic: boolean,
 ): Promise<ClipOutcome> => {
-  const rejections = await recordRejection(clipsRepository, clip, reason)
+  const rejections = await recordRejection(
+    clipsRepository,
+    clip,
+    reason,
+    automatic,
+  )
   process.stdout.write(
     `${clip.metadata.clip_id}: rejection ${String(rejections)}/${String(MAX_REJECTIONS)} recorded\n`,
   )

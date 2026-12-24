@@ -1,3 +1,4 @@
+import { groupedClaimRefs } from '../citations/grouped-claim-refs.ts'
 import { pageClaimRefs } from '../citations/page-claim-refs.ts'
 import { unresolvedClaimRefs } from '../citations/unresolved-claim-refs.ts'
 import type { AuditFinding } from './audit-finding.ts'
@@ -23,6 +24,13 @@ export const findUnresolvedClaimRefs = async (
 ): Promise<AuditFinding[]> => {
   const findings: AuditFinding[] = []
   for (const [page, text] of await pagesWithText(brainRepository)) {
+    const grouped = groupedClaimRefs(text)
+    if (grouped.length > 0)
+      findings.push({
+        check: 'unresolved-claim-ref',
+        subject: page,
+        detail: `${grouped.join(', ')} groups several markers in one bracket; split it, [S1] [S2]`,
+      })
     const unresolved = unresolvedClaimRefs(
       pageClaimRefs(text),
       pageSources(text),

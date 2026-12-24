@@ -16,7 +16,7 @@ describe('recordRejection', () => {
     const clip = { directory, metadata: { clip_id: 'one' } } as Clip
     installHook(clone, 'commit-msg', 'echo refused >&2; exit 1')
 
-    await expect(recordRejection(clone, clip, 'first')).rejects.toThrow(
+    await expect(recordRejection(clone, clip, 'first', false)).rejects.toThrow(
       'refused',
     )
 
@@ -25,10 +25,10 @@ describe('recordRejection', () => {
     expect(git(clone, 'status', '--porcelain')).toBe('')
 
     rmSync(join(clone, '.git/test-hooks/commit-msg'))
-    await expect(recordRejection(clone, clip, 'first')).resolves.toBe(1)
+    await expect(recordRejection(clone, clip, 'first', false)).resolves.toBe(1)
     const recorded = readFileSync(path, 'utf8')
     installHook(clone, 'commit-msg', 'exit 1')
-    await expect(recordRejection(clone, clip, 'second')).rejects.toThrow()
+    await expect(recordRejection(clone, clip, 'second', true)).rejects.toThrow()
 
     expect(readFileSync(path, 'utf8')).toBe(recorded)
     expect(git(clone, 'status', '--porcelain')).toBe('')

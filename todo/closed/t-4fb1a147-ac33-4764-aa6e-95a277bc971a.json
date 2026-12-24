@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-4fb1a147-ac33-4764-aa6e-95a277bc971a",
   "title": "The gate lets a synthesis delete recorded contradictions",
-  "state": "in_progress",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "normal",
@@ -19,5 +19,10 @@
     "Failing scenario: A page has two contradictions entries. A synthesis that edits files directly (codex, agy, cursor, interactive) drops the field or an entry; no validation rule reads it, so the change passes and, if review approves, is published.",
     "Evidence: changeFailure rules never read contradictions; only the worker merge protects them. Review criteria and prompt instructions are the only backstop.",
     "Smallest fix: Add a rule to the synthesis gate refusing a modified page that lacks a committed contradictions entry (keep it out of the settling path: find-undated-supersessions.ts expects settled ones to be dropped)."
+  ],
+  "closed": "2026-12-24",
+  "result": "The gate lets a synthesis delete recorded contradictions",
+  "evidence": [
+    "validate-worktree.protected-frontmatter.integration.test.ts: a draft that drops a committed contradictions entry is refused; adding, reordering and requoting pass."
   ]
 }

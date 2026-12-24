@@ -33,10 +33,13 @@ export const removedSectionFailure = async (
 ): Promise<string | null> => {
   const texts = await modifiedPageTexts(worktree, change)
   if (texts === null) return null
-  const kept = new Set(pageHeadings(texts.current))
-  const dropped = pageHeadings(texts.committed).filter(
-    (heading) => !kept.has(heading),
-  )
+  // Counted, not looked up: two sections may share a heading.
+  const kept = pageHeadings(texts.current)
+  const dropped = pageHeadings(texts.committed).filter((heading) => {
+    const index = kept.indexOf(heading)
+    if (index !== -1) kept.splice(index, 1)
+    return index === -1
+  })
   return dropped.length === 0
     ? null
     : `it removes ${String(dropped.length)} section(s) the page already had: ${dropped.slice(0, 3).join(' / ')}. An ingest adds to what the wiki knows; a contradiction is noted, not written over`

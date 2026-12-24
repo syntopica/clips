@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-99c96c29-5ae1-4572-a379-bb23d6bbcdef",
   "title": "A web address inside a free-text setting stops every command with a misleading message",
-  "state": "in_progress",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "low",
@@ -21,5 +21,10 @@
   ],
   "done_when": [
     "A test loads a configuration with an address inside the screening scope, and a remote with credentials is still refused with the name of its setting."
+  ],
+  "closed": "2026-12-24",
+  "result": "A web address inside a free-text setting stops every command with a misleading message",
+  "evidence": [
+    "validate-syntopica-urls.test.ts: the screening scope and the triage profile may mention addresses, and a refusal names its setting."
   ]
 }

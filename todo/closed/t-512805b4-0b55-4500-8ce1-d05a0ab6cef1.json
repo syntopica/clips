@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-512805b4-0b55-4500-8ce1-d05a0ab6cef1",
   "title": "The audit leaves out ledgers and pages it cannot read, and says nothing",
-  "state": "in_progress",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "low",
@@ -21,5 +21,10 @@
   ],
   "done_when": [
     "Tests with a corrupt ledger and an unreadable page each show one finding."
+  ],
+  "closed": "2026-12-24",
+  "result": "The audit leaves out ledgers and pages it cannot read, and says nothing",
+  "evidence": [
+    "find-unreadable-files.test.ts: each corrupt ledger or unreadable page is one finding."
   ]
 }

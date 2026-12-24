@@ -3,6 +3,7 @@ import { currentWikiLayout } from '../layout/current-wiki-layout.ts'
 import { indexRepositoryPath } from '../layout/index-repository-path.ts'
 import { repositoryPageDirectories } from '../layout/repository-page-directories.ts'
 import { EXISTING_FRONTMATTER_INSTRUCTION } from '../synthesis/existing-frontmatter-instruction.ts'
+import { PROTECTED_FRONTMATTER_INSTRUCTION } from '../synthesis/protected-frontmatter-instruction.ts'
 import { SATURATION_INSTRUCTION } from '../synthesis/saturation-instruction.ts'
 import { SUPERSESSION_INSTRUCTION } from '../synthesis/supersession-instruction.ts'
 import { WIKI_REGISTER_INSTRUCTION } from '../synthesis/wiki-register-instruction.ts'
@@ -54,6 +55,7 @@ ${WIKI_REGISTER_INSTRUCTION}
   source ranks higher in this order: the owner's own knowledge, then a primary
   source (a repository, an official record, the thing itself), then an ordinary
   web page, then a social post. Never decide it by which is newer.
+${PROTECTED_FRONTMATTER_INSTRUCTION}
 ${SUPERSESSION_INSTRUCTION}
 ${SATURATION_INSTRUCTION}
 ${EXISTING_FRONTMATTER_INSTRUCTION}
