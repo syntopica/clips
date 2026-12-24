@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-fe57c699-d1eb-4ccb-9dbe-36dd95bbdb25",
+  "title": "A failed harvest classification blames codex exec whatever runner is configured, and drops the reason the runner gave",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:lane",
+  "assignees": [
+    "agent:lane"
+  ],
+  "notes": [
+    "2026-12-24: every harvest from 2026-12-18 to 2026-12-21 filed all its articles unexamined because both worker jobs of the day ended 'failed: runner_failed' after 34 to 55 s (coordinator job table, read-only; older jobs are pruned). The harvest log said to check codex exec, which was not in use, and nothing in it named the job or its error. The log shows the same message on every day since 2026-12-01."
+  ],
+  "done_when": [
+    "A batch with no answer logs which transport failed and why (worker job error, still queued, quota wall, or the CLI's own last words), and the closing message names the configured runner. Tests cover each."
+  ]
+}
