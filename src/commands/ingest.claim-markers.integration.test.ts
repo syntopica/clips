@@ -29,6 +29,26 @@ describe.skipIf(!BRAIN_ENGINE_PRESENT)('clips ingest - claim markers', () => {
     expect(published).toContain('[[OWN]](#sources)')
   })
 
+  it('tells the reviewer which source an added marker names', async () => {
+    const { brain, clips } = fixture()
+    let shown = ''
+    await ingestInInstance({ brain, clips }, options, {
+      synthesizer: writingSynthesizer(`${PAGE_BODY}\nA claim [S1].\n`),
+      grader: null,
+      reviewer: {
+        automatic: true,
+        review: async (input) => {
+          shown = await input.fullDiff()
+          return { verdict: 'skip', reason: 'seen' }
+        },
+      },
+    })
+
+    expect(shown).toContain(
+      `Sources the added markers name:\n${PAGE} S1 = https://example.com/\n`,
+    )
+  })
+
   it('refuses a marker naming a source the page does not have', async () => {
     const { brain, clips, brainOrigin } = fixture()
     const before = git(brainOrigin, 'rev-parse', 'main')

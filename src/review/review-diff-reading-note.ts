@@ -7,8 +7,9 @@
  * escalated because the page's `summary` had not been updated, which
  * EXISTING_FRONTMATTER_INSTRUCTION forbids the synthesis to do. */
 export const REVIEW_DIFF_READING_NOTE = `The pipeline has already resolved every [[S<n>]] marker by position against
-the sources: list in the page's frontmatter, so a number whose entry you
-cannot see is not a defect. "[REDACTED]" is a mask the transport puts on
+the sources: list in the page's frontmatter, and the lines after the diff say
+which entry each added marker names, so a number whose entry the diff does not
+show is not a defect. "[REDACTED]" is a mask the transport puts on
 your copy of the diff; the page holds the real text. An existing page keeps
 its title and summary as they were on purpose, so a summary that does not
 mention the new material is not a defect. None of these is a reason to skip
