@@ -1,4 +1,5 @@
 import { readFileIfPresent } from '../clips/read-file-if-present.ts'
+import { sensitiveDomainEntry } from './sensitive-domain-entry.ts'
 import { sensitiveDomainsPath } from './sensitive-domains-path.ts'
 
 /** One hostname per line, `#` comments (SPEC:326-329). An absent file is an
@@ -14,6 +15,6 @@ export const readSensitiveDomains = async (
   return raw
     .toString('utf8')
     .split('\n')
-    .map((line) => line.trim().toLowerCase())
-    .filter((line) => line !== '' && !line.startsWith('#'))
+    .map((line, index) => sensitiveDomainEntry(line, index + 1))
+    .filter((entry) => entry !== null)
 }

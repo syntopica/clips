@@ -8,6 +8,7 @@ so they never reach the process table. Each test below pins one of those.
 """
 
 import gzip
+import http.client
 import json
 import re
 import urllib.error
@@ -34,6 +35,7 @@ class FakeResponse:
         self.body = body
         self.headers = headers or {}
         self.url = "https://example.com/served"
+        self.length: int | None = 0
 
     def geturl(self) -> str:
         return self.url
@@ -125,6 +127,17 @@ def test_fetch_accepts_a_body_exactly_at_the_cap(
     opener_for(FakeResponse(b"x" * page_transport.MAX_BYTES))
 
     assert len(page_transport.fetch("https://example.com", {})[0]) == page_transport.MAX_BYTES
+
+
+def test_fetch_refuses_a_body_shorter_than_it_was_announced(
+    page_transport: ModuleType, opener_for: Install
+) -> None:
+    cut_short = FakeResponse(b"<html>half")
+    cut_short.length = 90
+    opener_for(cut_short)
+
+    with pytest.raises(http.client.IncompleteRead):
+        page_transport.fetch("https://example.com", {})
 
 
 def test_fetch_gunzips_only_when_the_response_says_gzip(
@@ -275,6 +288,17 @@ def test_run_writes_the_decoded_page_and_takes_headers_from_the_environment(
             '<META http-equiv=Content-Type content="text/html; charset=shift_jis">日',
         ),
         ("café".encode(), "text/html; charset=utf-8", "café"),
+        ("镕".encode("gb18030"), "text/html; charset=gb2312", "镕"),
+        ("髙①".encode("cp932"), "text/html; charset=x-sjis", "髙①"),
+        ("똠".encode("cp949"), "text/html; charset=euc-kr", "똠"),
+        ("“ğ”".encode("cp1254"), "text/html; charset=iso-8859-9", "“ğ”"),
+        ("ไทย…".encode("cp874"), "text/html; charset=windows-874", "ไทย…"),
+        ("café".encode(), "text/html, text/html; charset=utf-8", "café"),
+        (
+            b'<?xml version="1.0" encoding="iso-8859-1"?><html>caf\xe9</html>',
+            "application/xml",
+            '<?xml version="1.0" encoding="iso-8859-1"?><html>café</html>',
+        ),
         ("<meta charset=latin1>é".encode(), "text/html; charset=utf-8", "<meta charset=latin1>é"),
         ("café".encode(), "text/html; charset=no-such-thing", "café"),
         ("café".encode("utf-16"), "text/html", "café"),

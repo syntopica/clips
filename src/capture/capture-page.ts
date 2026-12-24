@@ -5,10 +5,10 @@ import { extractPage } from './extract-page.ts'
 import { extractTranscriptPage } from './extract-transcript-page.ts'
 import { fetchWithSession } from './fetch-with-session.ts'
 import type { FetchedPage } from './fetched-page.ts'
-import { isMediumHost } from './is-medium-host.ts'
 import { isPermanentFetchFailure } from './is-permanent-fetch-failure.ts'
 import { isTranscriptHost } from './is-transcript-host.ts'
 import { lastLine } from './last-line.ts'
+import { missingTranscript } from './missing-transcript.ts'
 import { pageAddress } from './page-address.ts'
 import { renderedCapture } from './rendered-capture.ts'
 
@@ -32,7 +32,8 @@ import { renderedCapture } from './rendered-capture.ts'
  * A transcript host does not reach the reserve. `extractTranscriptPage` already
  * makes the second request, deliberately with no fallback chain under it,
  * because a video with no captions genuinely has no text and every step below
- * that point returns the player's chrome instead.
+ * that point returns the player's chrome instead. The page that was served is
+ * what everything reads; the address the clip is known by is `pageAddress`'s.
  * SPEC: docs/superpowers/specs/2026-08-04-general-extraction-design.md */
 export const capturePage = async (url: string): Promise<CapturedPage> => {
   let fetched: FetchedPage
@@ -48,11 +49,12 @@ export const capturePage = async (url: string): Promise<CapturedPage> => {
     }
   }
   const { html } = fetched
-  const address = pageAddress(url, fetched.url)
-  if (isMediumHost(address) && isMediumPreview(html))
+  const address = fetched.url
+  const identity = pageAddress(url, address)
+  if (isMediumPreview(html))
     return {
       html,
-      url: address,
+      url: identity,
       page: null,
       reason: MEDIUM_PREVIEW_REASON,
       temporary: true,
@@ -62,14 +64,8 @@ export const capturePage = async (url: string): Promise<CapturedPage> => {
     ? await extractTranscriptPage(html, address)
     : extractPage(html, address)
   if (page !== null)
-    return { html, url: address, page, reason: null, temporary: false }
+    return { html, url: identity, page, reason: null, temporary: false }
   return transcriptHost
-    ? {
-        html,
-        url: address,
-        page: null,
-        reason: 'no readable content in the page',
-        temporary: false,
-      }
-    : renderedCapture(address, html)
+    ? { html, url: identity, page: null, ...missingTranscript(html) }
+    : { ...(await renderedCapture(address, html)), url: identity }
 }

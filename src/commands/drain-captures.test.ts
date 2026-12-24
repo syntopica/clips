@@ -73,6 +73,24 @@ describe('drainCaptures', () => {
     expect(markCaptureDrained).toHaveBeenCalledTimes(2)
   })
 
+  it('keeps two pages of one site that differ only in their query', async () => {
+    vi.mocked(capturePage).mockImplementation(async (url) =>
+      Promise.resolve(page(url)),
+    )
+
+    const counts = await drainCaptures(
+      [
+        capture('1', 'https://forum.example/item?id=1'),
+        capture('2', 'https://forum.example/item?id=2'),
+      ],
+      store,
+      new Set(),
+    )
+
+    expect(counts).toMatchObject({ clipped: 2, alreadyClipped: 0 })
+    expect(clipsIn(store)).toHaveLength(2)
+  })
+
   it('knows an article by the address a short link led to', async () => {
     vi.mocked(capturePage).mockResolvedValue(page(ARTICLE))
 

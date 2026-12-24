@@ -145,3 +145,18 @@ def test_recording_never_drops_verdicts_already_on_disk(repo, monkeypatch, capsy
 
     assert "verdicts for 2 article(s)" in capsys.readouterr().err
     assert _recorded(repo) == before
+
+
+def test_a_batch_does_not_replace_the_list_findings_were_made_from(
+    repo, monkeypatch, capsys
+) -> None:
+    _read(monkeypatch, repo, offset=0, count=2)
+    _findings(repo)
+    listed = (repo / "pass" / "review-b1-articles.json").read_text()
+
+    # The same number, for other articles: the numbers count batches of one size.
+    output = repo / "pass" / "b.txt"
+    assert _run(monkeypatch, "read_batch", "review", 0, 3, output) == 1
+    assert "another directory" in capsys.readouterr().err
+    assert (repo / "pass" / "review-b1-articles.json").read_text() == listed
+    assert _run(monkeypatch, "read_batch", "review", 0, 2, output) == 0

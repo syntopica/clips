@@ -23,24 +23,50 @@ BYTE_ORDER_MARKS = {
     codecs.BOM_UTF16_BE: "utf-16",
 }
 
+XML_TYPES = frozenset({"text/xml", "application/xml"})
+
+# The WHATWG Encoding Standard's names for what browsers decode with a wider
+# table than the one the name says. Read by the narrow one, a page loses each
+# character that is only in the wide one.
+WIDER_CODECS = {
+    "iso8859-1": "cp1252",
+    "ascii": "cp1252",
+    "iso8859-9": "cp1254",
+    "iso8859-11": "cp874",
+    "tis-620": "cp874",
+    "gb2312": "gb18030",
+    "gbk": "gb18030",
+    "shift_jis": "cp932",
+    "euc_kr": "cp949",
+}
+# Names browsers know and Python does not.
+CODEC_NAMES = {"x-sjis": "cp932", "x-gbk": "gb18030", "windows-874": "cp874"}
+
+XML_CHARSET = re.compile(rb"""^\s*<\?xml\b[^>]*?encoding\s*=\s*["']([\w.:-]+)""")
 META_CHARSET = re.compile(rb"""<meta\b[^>]*?charset\s*=\s*["']?\s*([\w.:-]+)""", re.IGNORECASE)
 # A meta tag has to come early to count; browsers look at the first 1024 bytes.
 META_SCAN_BYTES = 4096
 
 
 def page_text(body: bytes, content_type: str) -> str:
-    """The page as text, by its byte order mark, header, meta tag, then UTF-8.
+    """The page as text, by its byte order mark, header, own declaration, then UTF-8.
 
     Decoding everything as UTF-8 turned each accented letter of a Latin-1 page
     into a replacement character, and turned a PDF into an article of noise that
     ingest then paid a model to read.
     """
     declared, _, parameters = content_type.partition(";")
-    media_type = declared.strip().lower()
+    # A header sent twice arrives as one value with a comma in it.
+    media_type = declared.partition(",")[0].strip().lower()
     signature = next(
         (name for start, name in BINARY_SIGNATURES.items() if body.startswith(start)), None
     )
-    if signature is not None or (media_type and media_type not in READABLE_TYPES):
+    readable = (
+        not media_type
+        or media_type in READABLE_TYPES
+        or (media_type in XML_TYPES and b"<html" in body[:META_SCAN_BYTES].lower())
+    )
+    if signature is not None or not readable:
         raise ValueError(f"not a web page: {signature or media_type}")
     return body.decode(_encoding(body, parameters), errors="replace")
 
@@ -50,7 +76,7 @@ def _encoding(body: bytes, parameters: str) -> str:
         if body.startswith(mark):
             return encoding
     header = re.search(r"""charset\s*=\s*["']?([\w.:-]+)""", parameters, re.IGNORECASE)
-    meta = META_CHARSET.search(body[:META_SCAN_BYTES])
+    meta = XML_CHARSET.search(body[:META_SCAN_BYTES]) or META_CHARSET.search(body[:META_SCAN_BYTES])
     # A meta tag that could be read as ASCII is not in UTF-16, whatever it says.
     for name in (
         header.group(1) if header else "",
@@ -65,9 +91,9 @@ def _encoding(body: bytes, parameters: str) -> str:
 def _python_encoding(name: str) -> str | None:
     """The codec for a declared name, or None when Python knows no text codec by it."""
     try:
-        "".encode(name)
-        encoding = codecs.lookup(name).name
+        known = CODEC_NAMES.get(name.lower(), name)
+        "".encode(known)
+        encoding = codecs.lookup(known).name
     except (LookupError, ValueError):
         return None
-    # Pages that say Latin-1 are written in Windows-1252, and browsers read them so.
-    return "cp1252" if encoding in {"iso8859-1", "ascii"} else encoding
+    return WIDER_CODECS.get(encoding, encoding)

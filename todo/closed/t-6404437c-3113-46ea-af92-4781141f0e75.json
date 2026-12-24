@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-6404437c-3113-46ea-af92-4781141f0e75",
   "title": "A video whose transcript request fails is saved with only its description and counted as complete",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "related": [
     "t-12bb6612-11f8-40e4-b0a4-3f907134e770"
   ],
@@ -22,5 +26,10 @@
   ],
   "done_when": [
     "Tests show that a watch page with a long description gives no complete clip when the caption request answers 429, and when the video has no caption tracks."
+  ],
+  "closed": "2026-12-24",
+  "result": "A video whose transcript request fails is saved with only its description and counted as complete",
+  "evidence": [
+    "extract-transcript-page.test.ts: captions answering 429 and a video without caption tracks both give no page, and only the first is retried."
   ]
 }

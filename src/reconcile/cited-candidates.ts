@@ -1,6 +1,7 @@
+import { clipAddress } from '../clips/clip-address.ts'
 import type { Clip } from '../clips/clip.ts'
 import type { ThinClip } from '../clips/thin-clip.ts'
-import { articleDedupKey } from '../harvest/newsletter/article-dedup-key.ts'
+import { clipArticleKeys } from '../harvest/promote/clip-article-keys.ts'
 import type { CitedCandidate } from './cited-candidate.ts'
 
 /** The pending clips whose url a wiki page already cites.
@@ -21,9 +22,9 @@ export const citedCandidates = (
     if (clip.kind !== 'clip') continue
     if (clip.bucket !== 'pending') continue
     if (clip.metadata.snapshot_mode === 'omitted') continue
-    const pages = citedPages.get(articleDedupKey(clip.metadata.normalized_url))
-    if (pages === undefined || pages.length === 0) continue
-    candidates.push({ clip, pages: [...pages] })
+    const keys = clipArticleKeys(clip.metadata.url, clipAddress(clip.metadata))
+    const pages = new Set(keys.flatMap((key) => citedPages.get(key) ?? []))
+    if (pages.size > 0) candidates.push({ clip, pages: [...pages] })
   }
   return candidates
 }

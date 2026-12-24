@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-173409dc-f323-4e8d-8b72-78c7a5b0da6e",
   "title": "Two different pages whose addresses differ only after the question mark count as the same article, and the second is lost",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found by code review on 2026-12-24 and confirmed with a small script.",
     "src/harvest/newsletter/normalize-article-url.ts:15-28 removes the whole query from an address. The exceptions in src/harvest/newsletter/identity-query-params.ts are three YouTube hosts. The rule was written for Medium links, but drained captures from any site use it too.",
@@ -20,5 +24,10 @@
   ],
   "done_when": [
     "A test drains two captures from one host that differ only in an `id` parameter and gets two clips, and the Medium tracking tests still pass."
+  ],
+  "closed": "2026-12-24",
+  "result": "Two different pages whose addresses differ only after the question mark count as the same article, and the second is lost",
+  "evidence": [
+    "A page address keeps the query parameters that name the page and drops known tracking ones, by one rule in both languages checked against the shared list tests/data/article-addresses.json. drain-captures.test.ts keeps two captures that differ only in id as two clips. vitest and pytest green."
   ]
 }

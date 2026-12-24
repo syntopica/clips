@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-26ee267d-a5ee-440b-b635-82806183232c",
   "title": "An entry with a comment in the sensitive domains file is ignored, and its clips go to a model",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found by code review on 2026-12-24 and confirmed with a small script.",
     "src/routing/read-sensitive-domains.ts:14-18 drops only the lines that start with `#`. A line such as `example.com # my bank` becomes the entry `example.com # my bank`, which no site can match. `https://example.com` and `*.example.com` are kept in the same way and never match either (src/routing/matches-sensitive-domain.ts:10-12).",
@@ -17,5 +21,10 @@
   ],
   "done_when": [
     "A test shows that `example.com # note` matches example.com, and that an entry with a scheme or a wildcard is refused with its line number."
+  ],
+  "closed": "2026-12-24",
+  "result": "An entry with a comment in the sensitive domains file is ignored, and its clips go to a model",
+  "evidence": [
+    "sensitive-domain-entry.test.ts: text after # is left out, and an entry with a scheme, wildcard or path is refused with its line number. The screening tool reads the file by the same rule."
   ]
 }

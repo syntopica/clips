@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-2ead69e6-119f-45b8-8739-473d35b4be40",
   "title": "The bulk screening tool hides why the model did not answer, and succeeds with nothing screened",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found by code review on 2026-12-24 and confirmed with a stand-in for the model command.",
     "tools/capture/capture_screen_pending_run_agy.py:46-47 returns None when the command fails and drops its error text. tools/capture/screen.py:86-90 counts the batch as unanswered and calls the next one, and line 120 always returns 0.",
@@ -17,5 +21,10 @@
   ],
   "done_when": [
     "A test with a command that always fails shows its error text, no result file and a non-zero exit code."
+  ],
+  "closed": "2026-12-24",
+  "result": "The bulk screening tool hides why the model did not answer, and succeeds with nothing screened",
+  "evidence": [
+    "tests/test_capture_screening.py: a failing model command is called once, its error text is printed, no result file is written and the exit code is 1."
   ]
 }

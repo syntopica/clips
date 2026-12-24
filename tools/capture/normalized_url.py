@@ -1,6 +1,12 @@
 """Normalized url: extracted from normalize_thin_clip.py."""
 
+from typing import TYPE_CHECKING
 from urllib.parse import urlsplit
+
+if TYPE_CHECKING:
+    from tools.capture.identity_query import identity_query
+else:
+    from identity_query import identity_query
 
 
 def normalized_url(url: str) -> str:
@@ -13,4 +19,4 @@ def normalized_url(url: str) -> str:
     """
     parts = urlsplit(url.strip())
     path = parts.path[:-1] if parts.path.endswith("/") else parts.path
-    return f"{parts.scheme}://{parts.netloc.lower()}{path}"
+    return f"{parts.scheme}://{parts.netloc.lower()}{path}{identity_query(url)}"

@@ -2,6 +2,14 @@
 
 import urllib.error
 import urllib.request
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from tools.capture.public_redirect_handler import PublicRedirectHandler
+    from tools.capture.public_web_address import public_web_address
+else:
+    from public_redirect_handler import PublicRedirectHandler
+    from public_web_address import public_web_address
 
 TIMEOUT_SECONDS = 30
 
@@ -15,9 +23,12 @@ USER_AGENT = (
 
 def capture_backfill_assets_fetch(url: str) -> tuple[bytes | None, str, str | None]:
     """Returns (body, status, content_type). Status is 'ok' or a reason."""
-    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     try:
-        with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
+        request = urllib.request.Request(
+            public_web_address(url), headers={"User-Agent": USER_AGENT}
+        )
+        opener = urllib.request.build_opener(PublicRedirectHandler)
+        with opener.open(request, timeout=TIMEOUT_SECONDS) as response:
             body = response.read(MAX_ASSET_BYTES + 1)
             if len(body) > MAX_ASSET_BYTES:
                 return None, "too-large", None

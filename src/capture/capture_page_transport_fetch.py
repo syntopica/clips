@@ -1,6 +1,7 @@
 """Fetch: extracted from page_transport.py."""
 
 import gzip
+import http.client
 import urllib.error
 import urllib.request
 from typing import TYPE_CHECKING
@@ -31,6 +32,9 @@ def capture_page_transport_fetch(url: str, headers: dict[str, str]) -> tuple[str
         body: bytes = response.read(MAX_BYTES + 1)
         if len(body) > MAX_BYTES:
             raise ValueError(f"response exceeds {MAX_BYTES} bytes")
+        # A read with a size says nothing when the connection closed early.
+        if response.length:
+            raise http.client.IncompleteRead(body, response.length)
         if response.headers.get("Content-Encoding") == "gzip":
             body = gzip.decompress(body)
         return page_text(body, response.headers.get("Content-Type") or ""), response.geturl()

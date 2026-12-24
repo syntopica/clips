@@ -18,6 +18,10 @@ import { MIN_EXTRACTED_LENGTH } from './min-extracted-length.ts'
  * A video with no captions has no readable text, so `null` here becomes a
  * body-less clip that keeps the URL - the outcome this repository already
  * chose for a page nothing can read.
+ *
+ * When the caption request fails the extractor says nothing and returns the
+ * description, which read as a complete capture, so the transcript itself is
+ * what is asked for.
  * SPEC: docs/superpowers/specs/2026-08-04-general-extraction-design.md */
 export const extractTranscriptPage = async (
   html: string,
@@ -26,7 +30,8 @@ export const extractTranscriptPage = async (
   const { window } = new JSDOM(html, { url })
   const parsed = await new Defuddle(window.document, { url }).parseAsync()
   const body = htmlToMarkdown(parsed.content)
-  if (body.length < MIN_EXTRACTED_LENGTH) return null
+  const spoken = parsed.variables?.['transcript']?.trim() ?? ''
+  if (spoken === '' || body.length < MIN_EXTRACTED_LENGTH) return null
   return {
     title: parsed.title === '' ? window.document.title : parsed.title,
     url,

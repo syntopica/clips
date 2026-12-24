@@ -1,28 +1,23 @@
-import { IDENTITY_QUERY_PARAMS } from './identity-query-params.ts'
+import { identityQuery } from './identity-query.ts'
 
-/** Medium stamps every digest link with `?source=email-<hash>-<send>-digest.reader`,
- * which differs per recipient and per send, so the same article arrives as a
- * different string in every email. Stripping the query is what makes
- * deduplication work at all: 4835 links collapsed to 1462 articles across 183
- * emails only because the tracking parameters were removed first
- * (docs/superpowers/specs/2026-07-29-newsletter-harvest-design.md:196-198).
+/** One address for an article, whatever link led to it: the host in lower case,
+ * no fragment, no slash at the end, and only the part of the query that says
+ * which page it is.
  *
- * `IDENTITY_QUERY_PARAMS` is the exception, added 2026-08-04: on the handful of
- * hosts that put the page's identity in the query, the same rule erases the
- * page. Only the named parameters survive, and in a fixed order, so a URL
- * carrying tracking parameters alongside the identity still normalizes to one
- * string. */
+ * Medium stamps every digest link with `?source=email-<hash>-<send>-digest.reader`,
+ * which differs per recipient and per send. Stripping that is what makes
+ * deduplication work at all: 4835 links collapsed to 1462 articles across 183
+ * emails (docs/superpowers/specs/2026-07-29-newsletter-harvest-design.md:196-198).
+ *
+ * Stripping every query, as this did until 2026-12-24, made one page of all the
+ * pages of a forum: the second one drained was dropped as a duplicate of the
+ * first. Clips saved before that keep the short address, which is why
+ * `clipArticleKeys` also asks for the address a clip was captured from. */
 export const normalizeArticleUrl = (raw: string): string => {
   const parsed = new URL(raw.trim())
   const host = parsed.host.toLowerCase()
   const path = parsed.pathname.endsWith('/')
     ? parsed.pathname.slice(0, -1)
     : parsed.pathname
-  const identity = (IDENTITY_QUERY_PARAMS.get(host) ?? [])
-    .map((name) => [name, parsed.searchParams.get(name)] as const)
-    .filter((pair): pair is readonly [string, string] => pair[1] !== null)
-    .map(([name, value]) => `${name}=${value}`)
-    .join('&')
-  const query = identity === '' ? '' : `?${identity}`
-  return `${parsed.protocol}//${host}${path}${query}`
+  return `${parsed.protocol}//${host}${path}${identityQuery(host, path, parsed.search)}`
 }

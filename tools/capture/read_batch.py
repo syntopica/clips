@@ -87,7 +87,16 @@ def main() -> int:
         parts.append(f"===== ARTICLE {url}\n{text}")
         articles.append(url)
     listed = batch_articles_path(output.parent, bucket, offset // count + 1)
-    listed.write_text(json.dumps(articles, indent=2, ensure_ascii=False) + "\n")
+    contents = json.dumps(articles, indent=2, ensure_ascii=False) + "\n"
+    findings = listed.with_name(listed.name.replace("-articles.json", "-findings.md"))
+    if findings.exists() and (not listed.exists() or listed.read_text() != contents):
+        print(
+            f"nothing written: {findings} was made from another list of articles, and would"
+            " be recorded for this one; write this batch into another directory",
+            file=sys.stderr,
+        )
+        return 1
+    listed.write_text(contents)
     output.write_text("\n\n".join(parts))
     print(f"{len(parts)} articles, {output.stat().st_size / 1e6:.1f} MB -> {output}")
     if without_text:

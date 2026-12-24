@@ -21,7 +21,7 @@ appears in the process table.
 The page goes to stdout as one JSON object, `{"html": ..., "url": ...}`, where
 `url` is the address that served it after any redirect. A failure is one line on
 stderr and an exit code the drain acts on: 75 when asking again later may work,
-1 when it will not.
+65 when it will not. A crash of this script is Python's own 1, and is no answer.
 
 SPEC: docs/superpowers/specs/2026-08-04-general-extraction-design.md
 
@@ -40,6 +40,7 @@ import os
 import time
 import urllib.error
 import urllib.request
+import zlib
 from http.client import HTTPMessage
 from typing import IO, TYPE_CHECKING
 
@@ -76,21 +77,25 @@ CHALLENGE_PAUSES = (5, 20)
 # sysexits.h EX_TEMPFAIL. The drain keeps the capture in the inbox on this one;
 # any other failure writes the clip without a body and never fetches it again.
 TEMPORARY_FAILURE = 75
+# EX_DATAERR: the far end answered, and the answer will not change.
+FINAL_FAILURE = 65
 # Request timeout, too early and too many requests. Every 5xx is temporary too.
 TEMPORARY_STATUS = frozenset({408, 425, 429})
 FIRST_SERVER_ERROR = 500
 
 
 def main() -> int:
-    """Write the page to stdout; 2 for a non-https url, 75 or 1 for a failed fetch, 0 otherwise."""
+    """Write the page to stdout; 2 for a non-https url, 75 or 65 for a failed fetch, 0 otherwise."""
     url = sys.argv[1]
     if not url.lower().startswith("https://"):
         sys.stderr.write(f"refusing a non-https url: {url}\n")
         return 2
+    # Read before anything is asked: a fault here says nothing about the page.
+    headers = json.loads(os.environ["PAGE_HEADERS"])
     pauses = iter(CHALLENGE_PAUSES)
     while True:
         try:
-            text, served_from = fetch(url, json.loads(os.environ["PAGE_HEADERS"]))
+            text, served_from = fetch(url, headers)
             sys.stdout.write(json.dumps({"html": text, "url": served_from}))
             return 0
         except urllib.error.HTTPError as error:
@@ -106,15 +111,15 @@ def main() -> int:
             temporary = (
                 challenged or error.code in TEMPORARY_STATUS or error.code >= FIRST_SERVER_ERROR
             )
-            return TEMPORARY_FAILURE if temporary else 1
-        except (OSError, http.client.HTTPException) as error:
+            return TEMPORARY_FAILURE if temporary else FINAL_FAILURE
+        except (OSError, http.client.HTTPException, EOFError, zlib.error) as error:
             # No answer at all: a timeout, a refused connection, a name that does
-            # not resolve, or a body that stopped half-way.
+            # not resolve, or a body that stopped half-way or arrived damaged.
             sys.stderr.write(f"{url}: {error}\n")
             return TEMPORARY_FAILURE
-        except Exception as error:
+        except ValueError as error:
             sys.stderr.write(f"{url}: {error}\n")
-            return 1
+            return FINAL_FAILURE
 
 
 run = main

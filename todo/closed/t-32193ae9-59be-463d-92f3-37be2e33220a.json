@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-32193ae9-59be-463d-92f3-37be2e33220a",
   "title": "The bulk screening tool sends private and restricted clips to an outside model",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found by code review on 2026-12-24 and confirmed with a small script.",
     "tools/capture/pending_clips.py:18-31 takes every clip under clips/pending/ and never reads `sensitivity`, `tags` or the list of sensitive domains. tools/capture/build_prompt.py puts the title, the site and the first 1400 characters of each clip in the prompt that tools/capture/screen.py sends to the bulk model.",
@@ -18,5 +22,10 @@
   ],
   "done_when": [
     "A test screens an archive with one public, one private and one restricted clip, and only the public one reaches the model function."
+  ],
+  "closed": "2026-12-24",
+  "result": "The bulk screening tool sends private and restricted clips to an outside model",
+  "evidence": [
+    "tests/test_capture_screening.py: of five clips only the public one reaches the model function; private, restricted, sensitive-site and sensitive-tag clips are counted and left out."
   ]
 }

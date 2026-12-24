@@ -86,6 +86,16 @@ describe('writeClip', () => {
     expect(ClipStateSchema.safeParse(state).success).toBe(true)
   })
 
+  it('does not write over another clip of the same second, site and title', () => {
+    const repository = temporaryDir(WRITE_PREFIX)
+    const first = writeClip(repository, metadata, 'first', SOURCE_HTML)
+    const other = { ...metadata, clip_id: '01KYNM2FHGZZZZZZZZZZZZZZZZ' }
+    const second = writeClip(repository, other, 'second', SOURCE_HTML)
+
+    expect(second).not.toBe(first)
+    expect(readFileSync(join(first, 'index.md'), 'utf8')).toContain('first')
+  })
+
   it('puts the frontmatter above the body in index.md', () => {
     const repository = temporaryDir(WRITE_PREFIX)
     const directory = writeClip(

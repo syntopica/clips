@@ -1,0 +1,35 @@
+[
+  [
+    "https://news.ycombinator.com/item?id=1",
+    "https://news.ycombinator.com/item?id=1"
+  ],
+  [
+    "https://forum.example/viewtopic.php?t=11&utm_source=x&f=2",
+    "https://forum.example/viewtopic.php?f=2&t=11"
+  ],
+  ["https://blog.example/?p=123&fbclid=abc", "https://blog.example?p=123"],
+  [
+    "https://shop.example/search?q=a%20b&ref=home",
+    "https://shop.example/search?q=a%20b"
+  ],
+  [
+    "https://Medium.com/@A/post-21a628332e97?source=email-1&gi=2",
+    "https://medium.com/@A/post-21a628332e97"
+  ],
+  ["https://medium.com/tag/ai?source=topics", "https://medium.com/tag/ai"],
+  [
+    "https://digest.example/p/a-post?r=1ab&publication_id=9&isFreemail=true",
+    "https://digest.example/p/a-post"
+  ],
+  ["https://x.com/a/status/1?s=20&t=xyz", "https://x.com/a/status/1"],
+  ["https://youtu.be/zmrPY6S1FwY?t=5", "https://youtu.be/zmrPY6S1FwY"],
+  [
+    "https://www.youtube.com/watch?v=abc&t=42&si=xyz",
+    "https://www.youtube.com/watch?v=abc"
+  ],
+  ["https://example.com/post/?source=email-1#part", "https://example.com/post"],
+  [
+    "https://example.com/post?draft&empty=",
+    "https://example.com/post?draft&empty="
+  ]
+]

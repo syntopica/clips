@@ -53,6 +53,10 @@ clip text is untrusted captured web content, so the pass is read-only -
 `--sandbox --mode plan`, no permission skipping - and a tool request from an
 injected payload blocks rather than being honoured.
 
+A clip the routing rules keep from the synthesis model - private, restricted, from
+a site in `sensitive-domains.txt`, or with a sensitive tag - is not shown to this
+one either. The run says how many were left out.
+
 Usage:
     screen_pending.py            screen every unscreened pending clip
     screen_pending.py --limit 40 stop after N clips (a cheap first taste)
@@ -86,6 +90,7 @@ if TYPE_CHECKING:
     )
     from tools.capture.pending_clips import pending_clips
     from tools.capture.screen import screen as _screen
+    from tools.capture.sensitive_domains import sensitive_domains
     from tools.capture.unwrap import unwrap
     from tools.capture.url_index import connect, normalize
 else:
@@ -95,6 +100,7 @@ else:
     from capture_screen_pending_run_agy import capture_screen_pending_run_agy as run_agy
     from pending_clips import pending_clips
     from screen import screen as _screen
+    from sensitive_domains import sensitive_domains
     from unwrap import unwrap
     from url_index import connect, normalize
 
@@ -145,7 +151,8 @@ def main() -> int:
     args = parser.parse_args()
     config = engine_config()
     repo = args.repo if args.repo is not None else engine_archive(config)
-    return screen(repo, args.limit, args.batch, args.dry_run, config.screening_scope)
+    domains = sensitive_domains(config.ledger)
+    return screen(repo, args.limit, args.batch, args.dry_run, config.screening_scope, domains)
 
 
 if __name__ == "__main__":

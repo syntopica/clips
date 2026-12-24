@@ -85,23 +85,6 @@ INDEX_NAME = "url-index.sqlite3"
 SCHEMA = load_sql("url-index-1")
 
 
-# Hosts where the query carries the page's identity, and which parameters carry
-# it. Everywhere else the query is tracking noise and is dropped; on
-# `youtube.com/watch` the same rule erases the video, so every watch URL keys as
-# `https://www.youtube.com/watch` and the second video captured is read as a
-# duplicate of the first. Found 2026-08-04, when a citation backfill posted a
-# video and the service answered `already_captured` with an unrelated clip from
-# a week earlier. `youtu.be` is absent on purpose: it carries the id in the path.
-#
-# This table and the one in `capture-service`'s `identityQueryParams.ts` must stay
-# in step, for the same reason the two `normalize` implementations do.
-IDENTITY_QUERY_PARAMS = {
-    "youtube.com": ("v",),
-    "www.youtube.com": ("v",),
-    "m.youtube.com": ("v",),
-}
-
-
 def main() -> int:
     """Dispatch `rebuild`, `lookup` or `stats`; anything else prints the usage."""
     arguments = sys.argv[1:]

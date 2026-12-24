@@ -30,7 +30,8 @@ describe('capturePage', () => {
     [75, true],
     ['ENOENT', true],
     [undefined, true],
-    [1, false],
+    [1, true],
+    [65, false],
     [2, false],
   ])('reads a transport failure with code %s', async (code, temporary) => {
     vi.mocked(fetchPage).mockRejectedValue(failure(code))

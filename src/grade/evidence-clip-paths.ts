@@ -1,6 +1,6 @@
 import type { Clip } from '../clips/clip.ts'
 import type { ThinClip } from '../clips/thin-clip.ts'
-import { citationDedupKey } from './citation-dedup-key.ts'
+import { citedClipPaths } from './cited-clip-paths.ts'
 import { clipPathsByArticle } from './clip-paths-by-article.ts'
 
 /** The `index.md` of every clip a page cites, matched on the same dedup key the
@@ -24,6 +24,7 @@ export const evidenceClipPaths = (
   clips: readonly (Clip | ThinClip)[],
 ): string[] => {
   const byArticle = clipPathsByArticle(clips)
-  const wanted = new Set(sourceUrls.map((url) => citationDedupKey(url)))
-  return [...wanted].flatMap((key) => byArticle.get(key) ?? [])
+  return [
+    ...new Set(sourceUrls.flatMap((url) => citedClipPaths(byArticle, url))),
+  ]
 }

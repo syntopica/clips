@@ -1,7 +1,7 @@
 import { frontmatterListLines } from '../audit/frontmatter-list-lines.ts'
 import type { Clip } from '../clips/clip.ts'
 import type { ThinClip } from '../clips/thin-clip.ts'
-import { citationDedupKey } from './citation-dedup-key.ts'
+import { citedClipPaths } from './cited-clip-paths.ts'
 import type { CitedEvidence } from './cited-evidence.ts'
 import { clipPathsByArticle } from './clip-paths-by-article.ts'
 import { namesSource } from './names-source.ts'
@@ -36,7 +36,7 @@ export const pageCitedEvidence = (
     const local = resolveLocalSource(brainRepository, entry)
     const paths = /^(?:https?|vexa):\/\//.test(entry)
       ? [
-          ...(byArticle.get(citationDedupKey(entry)) ?? []),
+          ...citedClipPaths(byArticle, entry),
           ...xThreadEvidencePaths(brainRepository, [entry]),
         ]
       : local === null

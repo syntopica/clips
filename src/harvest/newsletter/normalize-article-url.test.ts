@@ -1,7 +1,21 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { normalizeArticleUrl } from './normalize-article-url.ts'
 
 describe('normalizeArticleUrl', () => {
+  // The same list is read by tests/test_capture_article_addresses.py.
+  it.each(
+    JSON.parse(
+      readFileSync(
+        new URL('../../../tests/data/article-addresses.json', import.meta.url),
+        'utf8',
+      ),
+    ) as [string, string][],
+  )('makes %s one address', (address, normalized) => {
+    expect(normalizeArticleUrl(address)).toBe(normalized)
+    expect(normalizeArticleUrl(normalized)).toBe(normalized)
+  })
+
   it('strips the per-send Medium tracking query', () => {
     expect(
       normalizeArticleUrl(
@@ -72,7 +86,7 @@ describe('identity-bearing query parameters', () => {
     ).toBe('https://www.youtube.com/watch?v=abc')
   })
 
-  it('leaves every other host stripped', () => {
+  it('strips a known tracking parameter on any other host', () => {
     expect(normalizeArticleUrl('https://example.com/post?source=email-1')).toBe(
       'https://example.com/post',
     )

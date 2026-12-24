@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { ClipMetadata } from '../../clips/clip-metadata.ts'
 import { buildFrontmatter } from './build-frontmatter.ts'
@@ -25,7 +25,12 @@ export const writeClip = (
     metadata.title,
     metadata.clip_id,
   )
-  const directory = join(clipsRepository, 'clips', 'pending', year, month, name)
+  const parent = join(clipsRepository, 'clips', 'pending', year, month)
+  // The eight characters of the id in the name are its time, to about a second.
+  // Two pages of one site with one title, drained together, have one name.
+  const directory = existsSync(join(parent, name))
+    ? join(parent, `${name}-${metadata.clip_id.slice(8).toLowerCase()}`)
+    : join(parent, name)
   mkdirSync(directory, { recursive: true })
   writeFileSync(
     join(directory, 'metadata.json'),

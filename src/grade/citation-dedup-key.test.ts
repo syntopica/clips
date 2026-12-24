@@ -9,9 +9,11 @@ describe('citationDedupKey', () => {
     )
   })
 
-  it('matches a cited url carrying a query the store dropped', () => {
+  it('matches a cited url carrying a tracking parameter', () => {
     expect(
-      citationDedupKey('https://developers.openai.com/guides/x?model=gpt-5.6'),
+      citationDedupKey(
+        'https://developers.openai.com/guides/x?utm_source=chatgpt',
+      ),
     ).toBe(articleDedupKey('https://developers.openai.com/guides/x'))
   })
 

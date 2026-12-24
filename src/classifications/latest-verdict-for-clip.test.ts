@@ -32,6 +32,20 @@ describe('latestVerdictForClip', () => {
     expect(latestVerdictForClip(verdicts, clip)?.bucket).toBe('ingest')
   })
 
+  it('does not take the verdict of another page of the same forum', () => {
+    const metadata = {
+      ...clip.metadata,
+      url: 'https://forum.example/item?id=2',
+      normalized_url: 'https://forum.example/item',
+    }
+    const verdicts = new Map([
+      ['https://forum.example/item', verdict('read-no-value')],
+      ['https://forum.example/item?id=1', verdict('read-no-value')],
+    ])
+
+    expect(latestVerdictForClip(verdicts, { ...clip, metadata })).toBeNull()
+  })
+
   it('falls back to the clip_id when only that key exists', () => {
     const verdicts = new Map([
       ['01KYFX6NFRDVW03ZFJXQ6W1VVG', verdict('review')],

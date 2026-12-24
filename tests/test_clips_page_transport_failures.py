@@ -1,7 +1,9 @@
 """What the page transport's exit code and stderr say about each way a fetch can fail."""
 
+import http.client
 import json
 import urllib.error
+import zlib
 from http.client import HTTPMessage
 from types import ModuleType
 
@@ -27,19 +29,22 @@ def test_run_reports_the_status_code_on_an_http_error(
     monkeypatch.setattr(page_transport.sys, "argv", ["p", "https://example.com"])
     monkeypatch.setenv("PAGE_HEADERS", "{}")
 
-    assert page_transport.run() == 1
+    assert page_transport.run() == 65
     assert capsys.readouterr().err == "https://example.com returned 403\n"
 
 
 @pytest.mark.parametrize(
     ("failure", "code"),
     [
-        (urllib.error.HTTPError("u", 404, "", HTTPMessage(), None), 1),
+        (urllib.error.HTTPError("u", 404, "", HTTPMessage(), None), 65),
         (urllib.error.HTTPError("u", 429, "", HTTPMessage(), None), 75),
         (urllib.error.HTTPError("u", 503, "", HTTPMessage(), None), 75),
         (TimeoutError("timed out"), 75),
+        (http.client.IncompleteRead(b"<html>", 90), 75),
+        (EOFError("Compressed file ended"), 75),
+        (zlib.error("invalid stored block lengths"), 75),
         (urllib.error.URLError("nodename nor servname provided"), 75),
-        (ValueError("not a web page: application/pdf"), 1),
+        (ValueError("not a web page: application/pdf"), 65),
     ],
 )
 def test_run_tells_a_failure_worth_retrying_from_a_final_one(
@@ -98,18 +103,17 @@ def test_run_reports_any_other_failure_on_stderr(
     monkeypatch.setattr(page_transport.sys, "argv", ["p", "https://example.com"])
     monkeypatch.setenv("PAGE_HEADERS", "{}")
 
-    assert page_transport.run() == 1
+    assert page_transport.run() == 65
     assert "response exceeds 16777216 bytes" in capsys.readouterr().err
 
 
-def test_run_reports_a_malformed_headers_environment_variable(
-    page_transport: ModuleType,
-    monkeypatch: pytest.MonkeyPatch,
-    capsys: pytest.CaptureFixture[str],
+def test_malformed_headers_are_a_fault_of_this_machine_and_not_an_answer(
+    page_transport: ModuleType, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(page_transport, "fetch", lambda *a: ("", ""))
     monkeypatch.setattr(page_transport.sys, "argv", ["p", "https://example.com"])
     monkeypatch.setenv("PAGE_HEADERS", "not json")
 
-    assert page_transport.run() == 1
-    assert "Expecting value" in capsys.readouterr().err
+    # Raised, so the script ends with Python's 1, which the drain tries again.
+    with pytest.raises(json.JSONDecodeError):
+        page_transport.run()
