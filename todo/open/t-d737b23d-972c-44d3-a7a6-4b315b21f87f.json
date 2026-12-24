@@ -1,0 +1,22 @@
+{
+  "tadu": 2,
+  "id": "t-d737b23d-972c-44d3-a7a6-4b315b21f87f",
+  "title": "A refused clip push discards other sessions' uncommitted edits, and clip commits sweep in their staged files",
+  "state": "in_progress",
+  "category": "general",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
+  "notes": [
+    "pushClipsRepository answers any failed push with 'git reset --hard HEAD~1' in the shared main checkout, and preflight never asks for a clean tree. The wiki reflog holds 129 such rewinds, each of which would erase any uncommitted tracked edit of another session. A commit made by another session during the push would be the one dropped.",
+    "commitStagedChanges commits the whole index: wiki commit 1b0871f56 (2026-12-22, a clip marked processed) carries another session's brain/business/apis.md."
+  ],
+  "done_when": [
+    "A refused push keeps every other uncommitted edit and never drops a commit it did not make. A clip commit in the shared checkout holds only the paths it staged."
+  ]
+}
