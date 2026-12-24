@@ -31,7 +31,7 @@ describe.skipIf(!BRAIN_ENGINE_PRESENT)('ingest commit messages', () => {
     )
   })
 
-  it('reports the attempted message, both hook streams and the uncommitted move', async () => {
+  it('reports the attempted message, both hook streams and the undone move', async () => {
     const { brain, clips } = fixture()
     const before = git(clips, 'rev-parse', 'HEAD')
     installCommitMessageHook(clips, true)
@@ -42,7 +42,7 @@ describe.skipIf(!BRAIN_ENGINE_PRESENT)('ingest commit messages', () => {
     }).catch((error: unknown) => error)
     expect(failure).toBeInstanceOf(Error)
     const message = (failure as Error).message
-    expect(message).toContain('staged but uncommitted')
+    expect(message).toContain('The clip move was undone')
     expect(message).toContain(CLIP_ID)
     expect(message).toContain('CONTENT_VALIDATION_FAILED')
     expect(message).toContain('chore(clips): route clip')
@@ -51,8 +51,6 @@ describe.skipIf(!BRAIN_ENGINE_PRESENT)('ingest commit messages', () => {
     expect(message).toContain(clips)
     expect(git(clips, 'rev-parse', 'HEAD')).toBe(before)
     expect(git(clips, 'rev-parse', 'origin/main')).toBe(before)
-    expect(git(clips, 'diff', '--cached', '--name-only')).toContain(
-      'clips/needs-claude/',
-    )
+    expect(git(clips, 'status', '--short')).toBe('')
   })
 })

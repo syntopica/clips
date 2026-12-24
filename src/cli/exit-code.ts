@@ -8,9 +8,10 @@ export const EXIT_CODE = {
   /** The synthesis transport ran out of capacity; the run stopped with the
    * clip still pending. */
   exhausted: 4,
-  /** A repository is off main, out of step with origin/main, or could not be
-   * fetched. Another session's push usually clears it, so the caller can wait
-   * and run the same clip again. */
+  /** A repository is off main, out of step with origin/main, could not be
+   * fetched, or holds pending clips no commit has. Every clip is refused the
+   * same way until someone commits or pushes, so the caller can wait and run
+   * the same clip again. */
   repositoryNotReady: 5,
   interrupted: 130,
 } as const

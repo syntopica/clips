@@ -75,60 +75,65 @@ remaining() {
   python3 "$DIR/queue.py" "$INDEX" "$OUT" 2>&1 >/dev/null | sed -n 's/^\([0-9]*\) to fetch.*/\1/p'
 }
 
+# shellcheck source=tools/lib/publish-main.sh
+. "$DIR/../lib/publish-main.sh"
+
 # Commits of exported pages no remote has, whichever run made them.
 unpushed() {
   [ -n "$(git -C "$DATA" remote)" ] || { echo 0; return; }
-  git -C "$DATA" rev-list --count HEAD --not --remotes -- "$CHATGPT_SOURCES" 2>/dev/null || echo 0
+  git -C "$DATA" rev-list --count main --not --remotes -- "$CHATGPT_SOURCES" 2>/dev/null || echo 0
 }
 
+# Exported pages with a change no commit has.
+uncommitted() {
+  # `--untracked-files=all`: git collapses a wholly-untracked directory into
+  # a single `?? sources/chatgpt/` line, so the default count says 1 for two
+  # thousand new files and the batch threshold never fires. The optional quote
+  # closes a name git had to quote.
+  git -C "$DATA" status --porcelain --untracked-files=all -- "$CHATGPT_SOURCES" | grep -c '\.md"\{0,1\}$'
+}
+
+# Pages and commits still to publish; the export is complete only at 0.
+unpublished() { echo $(($(uncommitted) + $(unpushed))); }
+
 publish() {
-  commit_pages "$1" || return 1
+  local new reason
+  new=$(uncommitted)
+  [ "$new" -ge "$1" ] || [ "$(unpushed)" != 0 ] || return 0
+  # Before the commit too: it would land on another session's branch or rebase.
+  if reason=$(checkout_blocked "$DATA"); then
+    say "$reason; nothing is committed or pushed until it is clear"
+    return 0
+  fi
+  if [ "$new" -ge "$1" ]; then
+    commit_pages "$new" || return 1
+  fi
   [ "$(unpushed)" = 0 ] || push_pages
 }
 
 commit_pages() {
-  local new
-  # `--untracked-files=all`: git collapses a wholly-untracked directory into
-  # a single `?? sources/chatgpt/` line, so the default count says 1 for two
-  # thousand new files and the batch threshold never fires.
-  new=$(git -C "$DATA" status --porcelain --untracked-files=all -- "$CHATGPT_SOURCES" | grep -c '\.md$' || true)
-  [ "${new:-0}" -lt "$1" ] && return 0
   # Explicit paths only. `git add -A` here would sweep whatever another session
   # has dirty into an unattended commit, which is the one thing CLAUDE.md
   # forbids outright.
-  git -C "$DATA" add -- "$CHATGPT_SOURCES" || return 0
+  if ! git -C "$DATA" add -- "$CHATGPT_SOURCES"; then
+    say "the new pages could not be staged; will retry"
+    return 0
+  fi
   local commit_output
-  if ! commit_output=$(node "$DIR/../../src/git/commit-chatgpt-export-cli.ts" "$DATA" "$new" "$CHATGPT_SOURCES" 2>&1); then
+  if ! commit_output=$(node "$DIR/../../src/git/commit-chatgpt-export-cli.ts" "$DATA" "$1" "$CHATGPT_SOURCES" 2>&1); then
     say "$commit_output"
     printf '%s\n' "$commit_output" >&2
     return 1
   fi
-  say "committed $new conversations"
+  say "committed $1 conversations"
 }
 
 push_pages() {
-  if ! git -C "$DATA" push -q 2>/dev/null; then
-    git -C "$DATA" fetch -q origin
-    # Autostash only when nobody else's uncommitted work is in the way of the
-    # incoming commits. A stash-and-restore of files the incoming diff does not
-    # touch cannot conflict, so it moves nothing; where the sets overlap the
-    # rebase is skipped and retried, because another session's work in flight is
-    # not this job's to carry. Without this test a dirty tree - the normal state
-    # of this repo - stalls every push indefinitely.
-    local stash=
-    if [ -z "$(comm -12 \
-        <(git -C "$DATA" diff --name-only | sort) \
-        <(git -C "$DATA" diff --name-only HEAD...origin/main | sort))" ]; then
-      stash=--autostash
-    fi
-    if git -C "$DATA" rebase -q $stash origin/main 2>/dev/null; then
-      git -C "$DATA" push -q 2>/dev/null && say "pushed after rebase" || say "push still refused; will retry"
-    else
-      git -C "$DATA" rebase --abort 2>/dev/null
-      say "rebase skipped (conflict, or another session is editing an incoming path); commit stays local, will retry"
-    fi
-  else
+  local reason
+  if reason=$(publish_main "$DATA" 2>/dev/null); then
     say "pushed"
+  else
+    say "not pushed: $reason; the commits stay local, will retry"
   fi
 }
 
@@ -157,11 +162,11 @@ while true; do
   if [ "${left:-1}" = "0" ] && [ "$resume" = "1" ]; then
     publish 1 || exit 1
     python3 "$DIR/queue.py" "$INDEX" "$OUT" 2>&1 >/dev/null | grep '^gave up on' >> "$LOG"
-    if [ "$(unpushed)" = 0 ]; then
+    if [ "$(unpublished)" = 0 ]; then
       say "export complete; nothing left to fetch"
       exit 0
     fi
-    say "nothing left to fetch; staying until the push goes through"
+    say "nothing left to fetch; staying until everything is pushed"
     sleep "$INTERVAL" &
     wait $!
     continue

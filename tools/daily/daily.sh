@@ -13,9 +13,11 @@
 # escalations in a row end it: that is a quota wall or a systemic failure, and
 # carrying on would park the whole queue in needs-claude for a person.
 #
-# Ingest exits 5 when a repository is out of step with its origin, which other
-# sessions sharing the checkout cause and clear. Every clip would be refused the
-# same way, so the run waits and tries the same clip again, two hours at most.
+# Ingest exits 5 when a repository is out of step with its origin or holds
+# captures no commit has, and 3 when another run holds the ingest lock. Other
+# sessions sharing the checkout cause and clear both. Every clip would be refused
+# the same way, so the run waits and tries the same clip again, two hours at most,
+# and exits 5 if that did not help.
 #
 # Usage:  tools/daily/daily.sh
 # Env:    SYNTOPICA_DATA instance directory (required)
@@ -43,6 +45,8 @@ ENGINE="$(cd "$(dirname "$0")/../.." && pwd)"
 # PATH - this checkout only by coincidence, and `command not found` elsewhere.
 CLIPS=(node "$ENGINE/bin/clips")
 stamp() { date -u +%FT%TZ; }
+# shellcheck source=tools/lib/publish-main.sh
+. "$ENGINE/tools/lib/publish-main.sh"
 cd "$DATA" || exit 1
 
 # The 2026-10-09 run logged two clips and then nothing - no clip line, no
@@ -100,64 +104,51 @@ echo "$(stamp) promote exit=$code"
 # Commits of captures no remote has, whichever run made them.
 unpushed_captures() {
   [ -n "$(git -C "$REPOSITORY" remote)" ] || { echo 0; return; }
-  git -C "$REPOSITORY" rev-list --count HEAD --not --remotes -- "$PENDING"
+  git -C "$REPOSITORY" rev-list --count main --not --remotes -- "$PENDING"
 }
 
-rebasing() {
-  local name
-  for name in rebase-merge rebase-apply; do
-    [ -d "$(git -C "$REPOSITORY" rev-parse --path-format=absolute --git-path "$name")" ] && return 0
-  done
-  return 1
-}
-
-push_captures() {
-  unpushed=1
-  if rebasing; then
-    # Someone else's: aborting it would throw their work away.
-    echo "$(stamp) a rebase is in progress in $REPOSITORY; the new clips are pushed once it ends"
-    return
-  fi
-  if ! git -C "$REPOSITORY" pull -q --rebase --autostash; then
-    # Left in place it keeps the checkout without a branch and the other
-    # sessions' uncommitted edits in a stash, and no later run can commit.
-    if rebasing; then
-      git -C "$REPOSITORY" rebase --abort
-      echo "$(stamp) a local commit conflicts with origin; the rebase was undone"
-    fi
-  elif git -C "$REPOSITORY" push -q; then
-    unpushed=0
-    return
-  fi
-  echo "$(stamp) the push of the new clips was refused; it is retried while ingest waits"
-}
-
-unpushed=0
-# New files, and those a refused commit left staged: the next run used to look
-# for untracked files only and never saw them again. NUL-separated, because git
-# quotes a name with an accent in it otherwise.
-new=$(mktemp)
-{
-  git -C "$REPOSITORY" ls-files -z --others --exclude-standard --full-name -- "$PENDING"
-  git -C "$REPOSITORY" diff -z --cached --name-only --diff-filter=A -- "$PENDING"
-} > "$new"
-if [ -s "$new" ]; then
-  step="commit"
-  git -C "$REPOSITORY" --literal-pathspecs add --pathspec-from-file="$new" --pathspec-file-nul
+# Commits the files listed in $1, if any.
+commit_captures() {
+  [ -s "$1" ] || return 0
+  git -C "$REPOSITORY" --literal-pathspecs add --pathspec-from-file="$1" --pathspec-file-nul
   # Only the captures: another session's staged files share this index.
   if git -C "$REPOSITORY" --literal-pathspecs commit -q \
-    --pathspec-from-file="$new" --pathspec-file-nul \
+    --pathspec-from-file="$1" --pathspec-file-nul \
     -m "chore(clips): capture the $(date +%F) newsletter harvest"; then
-    echo "$(stamp) committed $(tr '\0' '\n' < "$new" | grep -c metadata.json) new clips"
+    echo "$(stamp) committed $(tr '\0' '\n' < "$1" | grep -c metadata.json) new clips"
   else
-    echo "$(stamp) the commit of the new clips was refused; they stay staged for the next run"
+    echo "$(stamp) the commit of the new clips was refused; they stay staged for the next try"
   fi
-fi
-rm -f "$new"
-if [ "$(unpushed_captures)" != 0 ]; then
-  step="push"
-  push_captures
-fi
+}
+
+# Commits and pushes whatever is left to publish. A refusal is not the end:
+# ingest then exits 5, and this runs again before each new try.
+publish_captures() {
+  local new reason
+  new=$(mktemp)
+  # New files, and those a refused commit left staged: the next run used to look
+  # for untracked files only and never saw them again. NUL-separated, because git
+  # quotes a name with an accent in it otherwise.
+  {
+    git -C "$REPOSITORY" ls-files -z --others --exclude-standard --full-name -- "$PENDING"
+    git -C "$REPOSITORY" diff -z --cached --name-only --diff-filter=A -- "$PENDING"
+  } > "$new"
+  if [ -s "$new" ] || [ "$(unpushed_captures)" != 0 ]; then
+    if reason=$(checkout_blocked "$REPOSITORY"); then
+      echo "$(stamp) $reason; the new clips are committed and pushed once it is clear"
+    else
+      commit_captures "$new"
+      if [ "$(unpushed_captures)" != 0 ] && ! reason=$(publish_main "$REPOSITORY"); then
+        echo "$(stamp) $reason"
+        echo "$(stamp) the push of the new clips was refused; it is retried while ingest waits"
+      fi
+    fi
+  fi
+  rm -f "$new"
+}
+
+step="publish the captures"
+publish_captures
 
 # Oldest capture first. `clips status --items` names clips by an opaque id that
 # `--clip` does not accept, so the ULIDs come from the store itself.
@@ -180,16 +171,21 @@ for id in $pending; do
     out=$(timeout --kill-after=30s 7200 "${CLIPS[@]}" ingest --auto-review --clip "$id" 2>&1 < /dev/null)
     code=$?
     reason=$(printf '%s\n' "$out" | grep . | tail -1 | cut -c1-300)
-    [ "$code" = 5 ] || break
+    [ "$code" = 3 ] || [ "$code" = 5 ] || break
     if [ "$waits" -ge "$MAX_WAITS" ]; then
-      echo "$(stamp) stop: a repository stayed out of step with its origin: $reason"
+      if [ "$code" = 3 ]; then
+        echo "$(stamp) stop: another run kept the ingest lock: $reason"
+      else
+        echo "$(stamp) stop: a repository stayed out of step with its origin: $reason"
+      fi
       finished=1
       exit 5
     fi
     waits=$((waits + 1))
     echo "$(stamp) $id waits ${WAIT}s ($waits/$MAX_WAITS): $reason"
     sleep "$WAIT"
-    [ "$unpushed" = 0 ] || push_captures
+    # Not while another run holds the lock: a rebase would move main under it.
+    [ "$code" = 3 ] || publish_captures
   done
   outcome=$(printf '%s\n' "$out" | sed -n "s/^$id: //p" | tail -1)
   echo "$(stamp) $id exit=$code outcome=${outcome:-none}"

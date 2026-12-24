@@ -1,7 +1,6 @@
-import { commitStagedChanges } from '../git/commit-staged-changes.ts'
 import { instanceCommitMessage } from '../git/instance-commit-message.ts'
 import type { CitedCandidate } from './cited-candidate.ts'
-import { stageClipMove } from './stage-clip-move.ts'
+import { commitClipMoves } from './commit-clip-moves.ts'
 
 /** Move every cited candidate from `pending/` to `processed/` under one
  * commit. One commit rather than one per clip because this pass runs at corpus
@@ -25,23 +24,18 @@ export const moveCitedClipsProcessed = async (
     null,
     2,
   )}\n`
-  const paths: string[] = []
-  for (const candidate of candidates) {
-    const moved = await stageClipMove({
+  await commitClipMoves(
+    clipsRepository,
+    candidates.map((candidate) => ({
       clipsRepository,
       clipDirectory: candidate.clip.directory,
       sourceBucket: 'pending',
       destinationBucket: 'processed',
       state,
-    })
-    paths.push(...moved)
-  }
-  await commitStagedChanges(
-    clipsRepository,
+    })),
     instanceCommitMessage({
       kind: 'process-cited',
       clipIds: candidates.map((candidate) => candidate.clip.metadata.clip_id),
     }),
-    paths,
   )
 }

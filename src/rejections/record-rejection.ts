@@ -3,6 +3,7 @@ import type { Clip } from '../clips/clip.ts'
 import { commitStagedChanges } from '../git/commit-staged-changes.ts'
 import { GitFailedError } from '../git/git-failed-error.ts'
 import { instanceCommitMessage } from '../git/instance-commit-message.ts'
+import { requireMainBranch } from '../git/require-main-branch.ts'
 import { runGit } from '../git/run-git.ts'
 import { clipRelativePath } from '../reconcile/clip-relative-path.ts'
 import { pushClipsRepository } from '../reconcile/push-clips-repository.ts'
@@ -29,6 +30,7 @@ export const recordRejection = async (
   const path = rejectionsPath(clip.directory)
   const relative = `${clipRelativePath(clipsRepository, clip.directory)}/rejections.json`
   for (let attempt = 0; attempt < 3; attempt += 1) {
+    await requireMainBranch(clipsRepository)
     const rejections = [
       ...(await readRejections(clip.directory)),
       { at: new Date().toISOString(), reason },

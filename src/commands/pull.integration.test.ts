@@ -114,6 +114,20 @@ describe('pull, failures that must not be conflated', () => {
     expect(git(clone, 'rev-parse', 'HEAD')).toBe(before)
   })
 
+  it('commits nothing while the archive is on another branch', async () => {
+    const { brain, archive } = brainWithArchive()
+    const { clone, clipper } = inboxFixture()
+    clipInto(clipper, CLIP, '01K0000A')
+    git(brain, 'switch', '-qc', 'side')
+    const before = git(brain, 'rev-parse', 'HEAD')
+    const { exitCode, stderr } = await runPull(brain, archive, clone)
+    expect(exitCode).toBe(EXIT_CODE.fatalLocal)
+    expect(stderr).toContain('is on side, not main')
+    expect(git(brain, 'rev-parse', 'side')).toBe(before)
+    expect(existsSync(join(archive, CLIP))).toBe(false)
+    expect(existsSync(join(clone, CLIP))).toBe(true)
+  })
+
   it('names a dirty inbox working tree as such', async () => {
     const { brain, archive } = brainWithArchive()
     const { clone } = inboxFixture()

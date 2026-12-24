@@ -2,6 +2,7 @@ import { isAncestor } from '../git/is-ancestor.ts'
 import { listBranches } from '../git/list-branches.ts'
 import { resolveCommit } from '../git/resolve-commit.ts'
 import { isApprovedTip } from '../publish/is-approved-tip.ts'
+import { removePublishedOriginal } from '../publish/remove-published-original.ts'
 import { recoverIntegratedBranch } from './recover-integrated-branch.ts'
 import { resumeApprovedBranch } from './resume-approved-branch.ts'
 
@@ -9,8 +10,8 @@ import { resumeApprovedBranch } from './resume-approved-branch.ts'
  * residue, and no model runs during recovery. Already-integrated branches are
  * cleaned up; a branch ahead of origin/main resumes publication by pushing the
  * work that was already reviewed and committed, which the approval on record
- * proves; an unapproved or diverged branch is reported and left alone. Returns
- * report lines. */
+ * proves; the backup of a clip published since is removed; an unapproved or
+ * diverged branch is reported and left alone. Returns report lines. */
 export const recoverIngestBranches = async (
   brainRepository: string,
 ): Promise<string[]> => {
@@ -34,6 +35,16 @@ export const recoverIngestBranches = async (
       report.push(
         await resumeApprovedBranch(brainRepository, branch, clipId, tip),
       )
+      continue
+    }
+    if (
+      branch.endsWith('-orig') &&
+      (await removePublishedOriginal(
+        brainRepository,
+        clipId.slice(0, -'-orig'.length),
+      ))
+    ) {
+      report.push(`recovered ${branch}: its clip is published, backup removed`)
       continue
     }
     report.push(`${branch}: diverged from origin/main, resolve by hand`)

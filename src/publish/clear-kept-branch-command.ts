@@ -1,9 +1,10 @@
 import { approvedPublishRef } from './approved-publish-ref.ts'
 import { ingestDraftRef } from './ingest-draft-ref.ts'
+import { originalBranchName } from './original-branch-name.ts'
 
 /** The command that clears an `ingest/<clip_id>` branch a previous run kept,
  * with the draft saveIngestDraft and the approval recordApprovedPublish
- * recorded for it (`update-ref -d` on a ref
+ * recorded for it, and the backup publishBranch made (`update-ref -d` on a ref
  * that is not there exits 0, so the chain holds when there is none).
  *
  * `removeIngestWorktree` is deliberately unforced, so a worktree holding
@@ -23,10 +24,12 @@ export const clearKeptBranchCommand = (
 ): string => {
   const draft = ingestDraftRef(branch.slice('ingest/'.length))
   const approved = approvedPublishRef(branch.slice('ingest/'.length))
+  const original = originalBranchName(branch.slice('ingest/'.length))
   const deleteBranch = [
     `branch -D ${branch}`,
     `update-ref -d ${draft}`,
     `update-ref -d ${approved}`,
+    `update-ref -d refs/heads/${original}`,
   ]
     .map((command) => `git -C ${brainRepository} ${command}`)
     .join(' && ')

@@ -1,48 +1,22 @@
-import { currentBranch } from '../git/current-branch.ts'
-import { fastForward } from '../git/fast-forward.ts'
-import { fetchOrigin } from '../git/fetch-origin.ts'
+import { pushCommitToMain } from '../git/push-commit-to-main.ts'
+import { requireMainBranch } from '../git/require-main-branch.ts'
 import { resolveCommit } from '../git/resolve-commit.ts'
-import { runGit } from '../git/run-git.ts'
+import { rewindRejectedCommit } from './rewind-rejected-commit.ts'
 
-/** Push the clips repository's main, and when the remote advanced re-fetch,
- * rewind the local commit, fast-forward, and let the caller re-apply the
- * deterministic move - at most twice (SPEC:429-433). The rewind is safe
- * for the caller's commit because that operation is deterministic and
- * idempotent. Other sessions share this checkout and a push can take minutes,
- * so `--keep` leaves their uncommitted edits alone, and a commit or a branch
- * switch one of them made meanwhile stops the rewind instead of being the one
- * undone. A checkout already off main pushes nothing.
- * Returns true when pushed; false means the caller should re-apply and call
- * again. */
+/** Push the repository's main, and when the remote advanced move main onto it
+ * without the local commit and let the caller re-apply its deterministic
+ * operation - at most twice (SPEC:429-433). Dropping that commit is safe only
+ * because the operation can be repeated; `rewindRejectedCommit` holds the
+ * cases where it is kept and the run stops instead.
+ * Returns true when origin/main has the commit; false means the caller should
+ * re-apply and call again. */
 export const pushClipsRepository = async (
   clipsRepository: string,
 ): Promise<boolean> => {
-  const branch = await currentBranch(clipsRepository)
-  if (branch !== 'main')
-    throw new Error(
-      `${clipsRepository} is on ${branch}, not main; nothing was pushed`,
-    )
-  const pushed = await resolveCommit(clipsRepository, 'refs/heads/main')
-  const push = await runGit(clipsRepository, [
-    'push',
-    'origin',
-    `${pushed}:refs/heads/main`,
-  ])
-  if (push.exitCode === 0) return true
-  if (
-    (await currentBranch(clipsRepository)) !== 'main' ||
-    (await resolveCommit(clipsRepository, 'HEAD')) !== pushed
-  )
-    throw new Error(
-      `push of ${pushed} rejected and ${clipsRepository} moved to another branch or commit meanwhile; ` +
-        `rebase and push by hand: ${push.stderr.trim()}`,
-    )
-  const reset = await runGit(clipsRepository, ['reset', '--keep', 'HEAD~1'])
-  if (reset.exitCode !== 0)
-    throw new Error(
-      `push rejected and the local commit cannot be rewound: ${reset.stderr.trim()}`,
-    )
-  await fetchOrigin(clipsRepository)
-  await fastForward(clipsRepository, 'origin/main')
+  await requireMainBranch(clipsRepository)
+  const commit = await resolveCommit(clipsRepository, 'refs/heads/main')
+  const rejection = await pushCommitToMain(clipsRepository, commit)
+  if (rejection === null) return true
+  await rewindRejectedCommit(clipsRepository, commit, rejection)
   return false
 }

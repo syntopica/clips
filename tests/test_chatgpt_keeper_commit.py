@@ -1,11 +1,10 @@
 """Exercise the keeper's publication function without starting its browser loop."""
 
-import os
 import subprocess
 
 import pytest
 
-from tests.chatgpt_tools_tools import TOOLS
+from tests.keeper_publish import keeper_publish
 
 
 @pytest.mark.parametrize(("refuse", "left"), [(False, False), (True, False), (False, True)])
@@ -53,28 +52,7 @@ def test_keeper_commit_hook(tmp_path, refuse, left):
             ["commit", "-qm", "docs(chatgpt): export 1 conversations", "--", "sources"],
         ]:
             subprocess.run(["git", "-C", str(repository), *arguments], check=True)
-    keeper = (TOOLS / "keeper.sh").read_text(encoding="utf-8")
-    functions = keeper.split("\nunpushed() {", 1)[1].split("\nwhile true; do", 1)[0]
-    environment = {
-        **os.environ,
-        "DATA": str(repository),
-        "DIR": str(TOOLS),
-        "CHATGPT_SOURCES": "sources/chatgpt",
-        "LOG": str(tmp_path / "keeper.log"),
-    }
-    result = subprocess.run(
-        [
-            "bash",
-            "-c",
-            'say() { printf "%s\\n" "$*" >> "$LOG"; }\nunpushed() {' + functions + "\npublish 1",
-        ],
-        cwd=tmp_path,
-        env=environment,
-        capture_output=True,
-        text=True,
-        timeout=30,
-        check=False,
-    )
+    result = keeper_publish(repository, tmp_path / "keeper.log")
     if refuse:
         assert result.returncode == 1
         assert "docs(chatgpt): export 1 conversations" in result.stderr

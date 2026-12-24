@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-7aeb038c-7604-4186-aa14-91072d6dcf32",
   "title": "The export keeper aborts a rebase that another session has in progress",
-  "state": "in_progress",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "high",
@@ -19,5 +19,10 @@
     "Failing scenario: Another session has a rebase stopped in the shared data checkout. The keeper has an unpushed export commit (or commits pages onto the detached HEAD); its push fails, git rebase fails because a rebase exists, and the else branch runs git rebase --abort. That discards the other session uncommitted conflict resolution and drops export commits made on the detached HEAD.",
     "Evidence: publish() has no in-progress check, unlike daily.sh:106-126 rebasing(). Reproduced with the extracted push_pages in a throwaway repository (git 2.98): a staged hand resolution was gone afterwards; git commit of a directory succeeds at both edit and conflict stops.",
     "Smallest fix: Return early from publish when rebase-merge or rebase-apply exists, before commit and push, and abort only a rebase this run started."
+  ],
+  "closed": "2026-12-24",
+  "result": "The export keeper aborts a rebase that another session has in progress",
+  "evidence": [
+    "tests/test_chatgpt_keeper_shared_checkout.py: with a rebase, merge or cherry-pick of another session in progress the keeper commits, rebases and aborts nothing, and that session's resolution is intact."
   ]
 }

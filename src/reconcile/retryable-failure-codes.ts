@@ -20,10 +20,12 @@
  * `INDEX_MAP_FAILED` is the trusted index step failing in the engine's own
  * environment, never a verdict on the clip: from 2026-10-09 three clips parked
  * on it because the builder ran under the system Python 3.9, and once that was
- * fixed a re-run was the whole remedy. */
+ * fixed a re-run was the whole remedy. `CLAIM_REWRITE_FAILED` is the same for
+ * the formatter run after the claim markers are rewritten. */
 export const RETRYABLE_FAILURE_CODES: readonly string[] = [
   'MODEL_ESCALATED',
   'CONTENT_VALIDATION_FAILED',
   'AUTO_REVIEWER_ESCALATED',
   'INDEX_MAP_FAILED',
+  'CLAIM_REWRITE_FAILED',
 ]

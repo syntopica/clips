@@ -10,7 +10,7 @@ describe('clearKeptBranchCommand', () => {
         '/tmp/x/01M097NSDE2AS0S4N9YY2WXHFP',
       ),
     ).toBe(
-      'git -C /repo/brain worktree remove --force /tmp/x/01M097NSDE2AS0S4N9YY2WXHFP && git -C /repo/brain branch -D ingest/01M097NSDE2AS0S4N9YY2WXHFP && git -C /repo/brain update-ref -d refs/ingest-drafts/01M097NSDE2AS0S4N9YY2WXHFP && git -C /repo/brain update-ref -d refs/approved-publishes/01M097NSDE2AS0S4N9YY2WXHFP',
+      'git -C /repo/brain worktree remove --force /tmp/x/01M097NSDE2AS0S4N9YY2WXHFP && git -C /repo/brain branch -D ingest/01M097NSDE2AS0S4N9YY2WXHFP && git -C /repo/brain update-ref -d refs/ingest-drafts/01M097NSDE2AS0S4N9YY2WXHFP && git -C /repo/brain update-ref -d refs/approved-publishes/01M097NSDE2AS0S4N9YY2WXHFP && git -C /repo/brain update-ref -d refs/heads/ingest/01M097NSDE2AS0S4N9YY2WXHFP-orig',
     )
   })
 
@@ -22,7 +22,7 @@ describe('clearKeptBranchCommand', () => {
         null,
       ),
     ).toBe(
-      'git -C /repo/brain branch -D ingest/01M097NSDE2AS0S4N9YY2WXHFP && git -C /repo/brain update-ref -d refs/ingest-drafts/01M097NSDE2AS0S4N9YY2WXHFP && git -C /repo/brain update-ref -d refs/approved-publishes/01M097NSDE2AS0S4N9YY2WXHFP',
+      'git -C /repo/brain branch -D ingest/01M097NSDE2AS0S4N9YY2WXHFP && git -C /repo/brain update-ref -d refs/ingest-drafts/01M097NSDE2AS0S4N9YY2WXHFP && git -C /repo/brain update-ref -d refs/approved-publishes/01M097NSDE2AS0S4N9YY2WXHFP && git -C /repo/brain update-ref -d refs/heads/ingest/01M097NSDE2AS0S4N9YY2WXHFP-orig',
     )
   })
 })

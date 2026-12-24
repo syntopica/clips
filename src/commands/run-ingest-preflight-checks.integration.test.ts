@@ -23,6 +23,16 @@ it('tells a repository out of step or out of reach from a fatal error', async ()
   try {
     expect(await runIngestPreflightChecks(repositories)).toBeNull()
 
+    const capture = join(root, 'clips', 'pending', 'new.md')
+    writeFileSync(capture, 'no commit has it\n')
+    expect(await runIngestPreflightChecks(repositories)).toBe(
+      EXIT_CODE.repositoryNotReady,
+    )
+    expect(stderr).toHaveBeenLastCalledWith(
+      expect.stringContaining('1 uncommitted file(s) under clips/pending'),
+    )
+    rmSync(capture)
+
     git(root, 'commit', '-q', '--allow-empty', '-m', 'not pushed yet')
     expect(await runIngestPreflightChecks(repositories)).toBe(
       EXIT_CODE.repositoryNotReady,

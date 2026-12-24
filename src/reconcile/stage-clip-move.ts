@@ -8,8 +8,7 @@ import type { StageClipMoveInput } from './stage-clip-move-input.ts'
 
 /** The staged half of one clip move: git mv the directory to its destination
  * bucket, rewrite state.json there, stage the rewritten file. The caller owns the
- * commit, which is what lets `moveClip` commit one move and the cited
- * reconcile commit hundreds in one. Collision handling per SPEC:450-454: an
+ * commit and its undo, `commitClipMoves`. Collision handling per SPEC:450-454: an
  * occupied destination is an error and nothing is ever overwritten. Returns
  * the paths to commit: both ends of the move. */
 export const stageClipMove = async (

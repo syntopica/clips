@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-ce008760-e4f3-4577-b026-b99491962ea5",
   "title": "A rejected cited-ledger push can leave the shared wiki checkout mid-rebase or with conflict markers",
-  "state": "in_progress",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "normal",
@@ -19,5 +19,10 @@
     "Failing scenario: Another session commits on wiki main after the preflight and origin advances with a conflicting change. pull --rebase stops and the function throws with the rebase in progress. Separately, an uncommitted edit that overlaps an incoming file makes the autostash pop conflict while git exits 0, so the command reports success with conflict markers in that file.",
     "Evidence: A failed pull throws GitFailedError with no rebase --abort; the doc comment claiming the rebase cannot conflict ignores other unpushed commits. The window is narrow. Noted on closed task t-fb759bdb, code unchanged.",
     "Smallest fix: Skip the pull when dirty paths overlap the incoming ones, and abort the rebase this function started before throwing."
+  ],
+  "closed": "2026-12-24",
+  "result": "A rejected cited-ledger push can leave the shared wiki checkout mid-rebase or with conflict markers",
+  "evidence": [
+    "publish-cited-ledgers.integration.test.ts: a rejected push makes the commit again on the new origin/main; nothing is rebased or stashed."
   ]
 }

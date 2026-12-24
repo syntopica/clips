@@ -57,7 +57,7 @@ describe('reconcile --cited checks both repositories before it writes', () => {
   it('refuses a clip that was never committed', async () => {
     const { exitCode, stderr } = await refusal()
 
-    expect(exitCode).toBe(EXIT_CODE.fatalLocal)
+    expect(exitCode).toBe(EXIT_CODE.repositoryNotReady)
     expect(stderr).toContain('uncommitted file(s) under clips/pending')
   })
 

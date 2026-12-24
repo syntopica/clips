@@ -1,83 +1,19 @@
-import { execFileSync } from 'node:child_process'
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { EXIT_CODE } from '../cli/exit-code.ts'
 import { structuredFailure } from '../reconcile/structured-failure.ts'
-import { clipTestMetadata } from '../testing/clip-test-metadata.ts'
 import { git } from '../testing/git.ts'
 import { installCommitMessageHook } from '../testing/install-commit-message-hook.ts'
-import { temporaryDir } from '../testing/temporary-dir.ts'
-import { requeue } from './requeue.ts'
+import { requeueBrain } from './requeue-test-brain.ts'
+import { runRequeue } from './requeue-test-run.ts'
+import { requeueStore } from './requeue-test-store.ts'
 
 const CLIP_ID = '01KYFX6NFRDVW03ZFJXQ6W1VVG'
 const CLIP_NAME = '2026-07-26-example-com-t-01kyfx6n'
 const NEEDS_CLAUDE = 'needs-claude'
 const PENDING = 'pending'
 const STATE_JSON = 'state.json'
-
-const metadata = {
-  ...clipTestMetadata,
-  clip_id: CLIP_ID,
-  title: 'Selection - Web APIs | MDN',
-}
-
-const newBrain = (): string => {
-  const brain = temporaryDir('requeue-brain-')
-  execFileSync('git', ['init', '-q', '-b', 'main', brain])
-  return brain
-}
-
-/** A clips repository with a real bare origin, because requeue pushes. */
-const newStore = (failure: string): string => {
-  const origin = temporaryDir('requeue-origin-')
-  execFileSync('git', ['init', '-q', '--bare', '-b', 'main', origin])
-  const store = temporaryDir('requeue-store-')
-  execFileSync('git', ['init', '-q', '-b', 'main', store])
-  git(store, 'config', 'user.email', 'test@example.com')
-  git(store, 'config', 'user.name', 'Test')
-  const directory = join(store, 'clips', NEEDS_CLAUDE, '2026', '07', CLIP_NAME)
-  mkdirSync(directory, { recursive: true })
-  writeFileSync(join(directory, 'metadata.json'), JSON.stringify(metadata))
-  writeFileSync(
-    join(directory, STATE_JSON),
-    JSON.stringify({
-      status: NEEDS_CLAUDE,
-      updatedAt: '2026-07-26T19:07:35Z',
-      failure,
-      brainCommit: null,
-    }),
-  )
-  writeFileSync(join(directory, 'index.md'), '# t\n')
-  git(store, 'add', '.')
-  git(store, 'commit', '-qm', 'init')
-  git(store, 'remote', 'add', 'origin', origin)
-  git(store, 'push', '-q', '-u', 'origin', 'main')
-  return store
-}
-
-const run = async (
-  brain: string,
-  store: string,
-  filter: string | null,
-): Promise<{ exitCode: number; output: string }> => {
-  const written: string[] = []
-  const capture = ((chunk: string): boolean => {
-    written.push(chunk)
-    return true
-  }) as typeof process.stdout.write
-  const out = vi.spyOn(process.stdout, 'write').mockImplementation(capture)
-  const err = vi.spyOn(process.stderr, 'write').mockImplementation(capture)
-  try {
-    return {
-      exitCode: await requeue(brain, store, filter),
-      output: written.join(''),
-    }
-  } finally {
-    out.mockRestore()
-    err.mockRestore()
-  }
-}
 
 const modelEscalated = structuredFailure(
   'synthesis',
@@ -88,9 +24,9 @@ const modelEscalated = structuredFailure(
 
 describe('requeue', () => {
   it('moves a transport-failed clip back to pending and pushes it', async () => {
-    const store = newStore(modelEscalated)
+    const store = requeueStore(modelEscalated)
     installCommitMessageHook(store)
-    const result = await run(newBrain(), store, CLIP_ID)
+    const result = await runRequeue(requeueBrain(), store, CLIP_ID)
 
     expect(result.exitCode).toBe(EXIT_CODE.success)
     expect(result.output).toContain('requeued to pending')
@@ -115,7 +51,7 @@ describe('requeue', () => {
   })
 
   it('leaves the clip alone when the failure is not a transport failure', async () => {
-    const store = newStore(
+    const store = requeueStore(
       structuredFailure(
         'routing',
         'ROUTED_SENSITIVE',
@@ -124,7 +60,7 @@ describe('requeue', () => {
       ),
     )
     const before = git(store, 'rev-parse', 'HEAD')
-    const result = await run(newBrain(), store, CLIP_ID)
+    const result = await runRequeue(requeueBrain(), store, CLIP_ID)
 
     expect(result.exitCode).toBe(EXIT_CODE.fatalLocal)
     expect(result.output).toContain('ROUTED_SENSITIVE')
@@ -137,8 +73,8 @@ describe('requeue', () => {
   })
 
   it('refuses while an earlier run still keeps the ingest branch, and names the clear command', async () => {
-    const store = newStore(modelEscalated)
-    const brain = newBrain()
+    const store = requeueStore(modelEscalated)
+    const brain = requeueBrain()
     git(
       brain,
       '-c',
@@ -153,7 +89,7 @@ describe('requeue', () => {
     )
     git(brain, 'branch', `ingest/${CLIP_ID}`)
     const before = git(store, 'rev-parse', 'HEAD')
-    const result = await run(brain, store, CLIP_ID)
+    const result = await runRequeue(brain, store, CLIP_ID)
 
     expect(result.exitCode).toBe(EXIT_CODE.fatalLocal)
     expect(result.output).toContain(`ingest/${CLIP_ID} is still kept`)
@@ -163,29 +99,44 @@ describe('requeue', () => {
     expect(git(store, 'rev-parse', 'HEAD')).toBe(before)
   })
 
-  it('requeues a clip parked by the index step failing', async () => {
-    const store = newStore(
-      structuredFailure(
-        'validation',
-        'INDEX_MAP_FAILED',
-        'build.py failed',
-        false,
-      ),
+  it.each([
+    ['index step', 'INDEX_MAP_FAILED'],
+    ['formatter', 'CLAIM_REWRITE_FAILED'],
+  ])('requeues a clip parked by the %s failing', async (_step, code) => {
+    const store = requeueStore(
+      structuredFailure('validation', code, 'the tool failed', false),
     )
-    const result = await run(newBrain(), store, CLIP_ID)
+    const result = await runRequeue(requeueBrain(), store, CLIP_ID)
     expect(result.exitCode).toBe(EXIT_CODE.success)
   })
 
+  it('commits nothing while the archive is on another branch', async () => {
+    const store = requeueStore(modelEscalated)
+    git(store, 'switch', '-qc', 'side')
+    const before = git(store, 'rev-parse', 'HEAD')
+    const result = await runRequeue(requeueBrain(), store, CLIP_ID)
+
+    expect(result.exitCode).toBe(EXIT_CODE.fatalLocal)
+    expect(result.output).toContain('is on side, not main')
+    expect(git(store, 'rev-parse', 'side')).toBe(before)
+    expect(git(store, 'rev-parse', 'main')).toBe(before)
+    expect(git(store, 'status', '--short')).toBe('')
+  })
+
   it('needs a --clip, since there is no batch form of this', async () => {
-    const result = await run(newBrain(), newStore(modelEscalated), null)
+    const result = await runRequeue(
+      requeueBrain(),
+      requeueStore(modelEscalated),
+      null,
+    )
     expect(result.exitCode).toBe(EXIT_CODE.fatalLocal)
     expect(result.output).toContain('--clip')
   })
 
   it('reports a filter that matches nothing and commits nothing', async () => {
-    const store = newStore(modelEscalated)
+    const store = requeueStore(modelEscalated)
     const before = git(store, 'rev-parse', 'HEAD')
-    const result = await run(newBrain(), store, '01ZZZZZZ')
+    const result = await runRequeue(requeueBrain(), store, '01ZZZZZZ')
     expect(result.exitCode).toBe(EXIT_CODE.fatalLocal)
     expect(git(store, 'rev-parse', 'HEAD')).toBe(before)
   })
