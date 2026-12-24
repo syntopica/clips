@@ -1,0 +1,17 @@
+{
+  "tadu": 2,
+  "id": "t-a46e402d-55ab-47c1-b96f-d7adc84ccdb2",
+  "title": "Unstage exported conversations when the export commit is refused",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-25",
+  "notes": [
+    "2026-12-24: commit_pages in tools/chatgpt/keeper.sh stages the ChatGPT source directory and then calls commit-chatgpt-export-cli.ts. When the secret check refuses the commit it returns 1 and leaves every new file staged in the shared data checkout, where another session's commit can sweep them in."
+  ],
+  "done_when": [
+    "A test shows that a refused export commit leaves the index as it was before the attempt"
+  ]
+}
