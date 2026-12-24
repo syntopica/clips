@@ -19,7 +19,8 @@
     "`clips pull --dry-run` collects the clips and pushes both repositories (line 23; proved with throwaway repositories, both origins changed). `clips requeue --clip X --dry-run` moves the clip and pushes it (line 27, by reading).",
     "`clips ingest --limit 1` works on the whole queue, and `clips reconcile --cited --clip X` reconciles every cited clip (both proved by probe).",
     "`clips ingest --clip \"\"`, which is what an unset shell variable gives, matches every clip because src/commands/matches-clip-filter.ts:13 uses startsWith. A two-character prefix such as `01` matches almost every clip too.",
-    "Next step: keep a table of the flags each command supports, refuse any other flag with a clear message, and refuse an empty or very short --clip value."
+    "Next step: keep a table of the flags each command supports, refuse any other flag with a clear message, and refuse an empty or very short --clip value.",
+    "The screening tool has a related problem: `tools/capture/screen_pending.py --dry-run` says it calls nothing, but tools/capture/screen.py opens the result file before it reaches the dry-run return. Every dry run leaves an empty classifications/<date>/screen-<id>.jsonl in the archive and creates the URL index when it is missing. Confirmed with a throwaway archive."
   ],
   "done_when": [
     "A test for each command shows that an unsupported flag is refused before anything is read or written, and that `--clip \"\"` is refused."

@@ -13,7 +13,8 @@
     "Found by code review on 2026-12-24 and confirmed with a small script.",
     "src/grade/sensitive-page-refusal.ts:22 uses startsWith on the path the caller gave. The same file written with a leading './', with a '..' step inside, or in another letter case on a disk that ignores case, passes the guard and is sent to a grading model.",
     "src/grade/page-source-files.ts and src/grade/page-evidence-paths.ts do not apply the rule at all to the files a page lists under `sources:`. A normal page that lists a sensitive page or file as a source sends that file's text to the grader.",
-    "Next step: resolve the path (realpath, relative to the page root) before comparing, and drop or refuse evidence files that fall in a sensitive directory."
+    "Next step: resolve the path (realpath, relative to the page root) before comparing, and drop or refuse evidence files that fall in a sensitive directory.",
+    "The clips given to the grader are not filtered either. src/grade/evidence-clip-paths.ts:23-37 returns every cited clip whatever its `sensitivity`, so a clip marked private or restricted that a person ingested by hand is sent to the grading model once its page is graded. Confirmed with a small script: the public, private and restricted versions of one clip were all returned. src/routing/route-clip.ts keeps such clips away from the synthesis model."
   ],
   "done_when": [
     "Tests for the three spellings and for a sensitive file listed as a source are refused."

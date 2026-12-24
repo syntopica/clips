@@ -1,0 +1,22 @@
+{
+  "tadu": 2,
+  "id": "t-32193ae9-59be-463d-92f3-37be2e33220a",
+  "title": "The bulk screening tool sends private and restricted clips to an outside model",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24 and confirmed with a small script.",
+    "tools/capture/pending_clips.py:18-31 takes every clip under clips/pending/ and never reads `sensitivity`, `tags` or the list of sensitive domains. tools/capture/build_prompt.py puts the title, the site and the first 1400 characters of each clip in the prompt that tools/capture/screen.py sends to the bulk model.",
+    "The rule for this is src/routing/route-clip.ts:15-31, and the design spec places it before any model runs: restricted clips are for a person only, and private clips, sensitive domains and sensitive tags go to needs-claude. The screening tool runs earlier than that rule and skips it.",
+    "The script used a throwaway archive and a fake model function. A clip with `sensitivity: restricted` and the tag `finance` was in the prompt that would have been sent. Private clips do occur: tools/capture/build_metadata.py:48 writes `sensitivity: private` for every thin clip it normalises.",
+    "Next step: leave out of the screening every clip that the routing rules would not give to a model, and print how many were left out."
+  ],
+  "done_when": [
+    "A test screens an archive with one public, one private and one restricted clip, and only the public one reaches the model function."
+  ]
+}

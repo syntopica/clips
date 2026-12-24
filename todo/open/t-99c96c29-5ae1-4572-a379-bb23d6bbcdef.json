@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-99c96c29-5ae1-4572-a379-bb23d6bbcdef",
+  "title": "A web address inside a free-text setting stops every command with a misleading message",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24 and confirmed with a throwaway configuration.",
+    "src/config/validate-syntopica-urls.ts:13 applies the check for remote addresses to every text in the configuration, and src/config/validate-syntopica-remote.ts:5 treats any text that contains `://` as an address.",
+    "With `capture.screeningScope` set to 'Articles about agents, like the ones on https://example.com, and nothing else.', `clips doctor` and `clips status` both fail with 'Remote URL must not contain credentials or query strings'. The message names neither the setting nor the real cause. `newsletter.triageProfile` and `newsletter.triageTopics` are free text too and go through the same check.",
+    "Next step: check only the settings that hold an address, and put the name of the setting in the message. Not checked: whether the reader in the other engine has the same rule."
+  ],
+  "done_when": [
+    "A test loads a configuration with an address inside the screening scope, and a remote with credentials is still refused with the name of its setting."
+  ]
+}
