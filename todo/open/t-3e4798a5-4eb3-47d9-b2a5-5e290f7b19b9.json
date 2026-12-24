@@ -6,9 +6,11 @@
   "category": "general",
   "type": "performance",
   "priority": "normal",
-  "kind": "task",
+  "kind": "waiting",
   "created": "2026-12-08",
   "notes": [
-    "Observed 2026-12-08 on ~/p/wiki (1.16 GiB pack). Clip 01M097NSDEQQWJW395N3JQXEZ9 committed 21:21:56, then 'git -C ~/p/wiki/clips push origin main' (ssh git-receive-pack CristianDeluxe/wiki.git) ran 3m15s+; published 21:25:58. git ls-remote takes 1.7s, so the delay is receive-side, not network. Smallest next step: time each publish push and test whether one push per clip, or a batched push after N clips, keeps the publish guarantees."
+    "Observed 2026-12-08 on ~/p/wiki (1.16 GiB pack). Clip 01M097NSDEQQWJW395N3JQXEZ9 committed 21:21:56, then 'git -C ~/p/wiki/clips push origin main' (ssh git-receive-pack CristianDeluxe/wiki.git) ran 3m15s+; published 21:25:58. git ls-remote takes 1.7s, so the delay is receive-side, not network. Smallest next step: time each publish push and test whether one push per clip, or a batched push after N clips, keeps the publish guarantees.",
+    "Measured 2026-12-24: the delay is not receive-side. The data repository's own pre-push hook runs its whole JS and Python gate on every push (47.7 s and 45.0 s on the two harvest pushes that passed; all of it is hook time), and ingest pushes only clip data: once per rejected or routed clip, twice per published one. Commit to push, last 400 updates of origin/main: ingest commit median 24.5 s, processed mark 91 s (p90 180 s), rejection record 63 s, route 51 s.",
+    "Smallest next step, outside this repository: let the data repository's pre-push hook skip its code gate when the pushed commits touch only clip data and pages, keeping the secret scan. One push for both commits of a published clip was considered and left: it reworks the publish and recovery path to save one gate run, which the hook change saves anyway. Measure again after the hook change; the engine only needs work if a push still takes more than a few seconds."
   ]
 }
