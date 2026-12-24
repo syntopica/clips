@@ -1,0 +1,25 @@
+{
+  "tadu": 2,
+  "id": "t-23dfb018-f203-4bf8-97d0-358230d37040",
+  "title": "A leftover folder with only ignored files in the inbox clone makes every later pull fail",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "related": [
+    "t-7cc8a75f-4e53-46cc-91b9-f8f167c68247"
+  ],
+  "notes": [
+    "Found by code review on 2026-12-24 and confirmed with a small script.",
+    "src/inbox/inbox-pending-clips.ts:8-18 lists every folder under clips/pending, with or without tracked files. src/inbox/remove-clips-from-inbox.ts:9 passes them all to one `git rm`, which fails when one path has no tracked file.",
+    "Example: someone opens a clip folder of the inbox clone in Finder, which writes .DS_Store there, and the global git ignore list covers that name. The next pull hands the clip over and `git rm` removes the tracked files, but the folder stays because of .DS_Store. From then on every pull ends with `pathspec ... did not match any files`.",
+    "In the probe a new clip that arrived later was copied and pushed to the archive, but it was never removed from the inbox and the command kept failing. The clean check in src/commands/update-clone.ts:19 does not see ignored files, so the message does not say what to delete.",
+    "Next step: list the pending clips from the files git tracks (`git ls-files clips/pending`) instead of from the disk."
+  ],
+  "done_when": [
+    "A test with a pending folder that holds only an ignored file ends with exit 0, and a new clip next to it is handed over and removed."
+  ]
+}

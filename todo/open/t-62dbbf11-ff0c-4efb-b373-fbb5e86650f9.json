@@ -1,0 +1,24 @@
+{
+  "tadu": 2,
+  "id": "t-62dbbf11-ff0c-4efb-b373-fbb5e86650f9",
+  "title": "A dry run of ingest with a clip id that matches nothing prints nothing and exits 0",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "related": [
+    "t-9230cd04-23d1-46db-beb2-80f3ec5e2d5a"
+  ],
+  "notes": [
+    "Found by code review on 2026-12-24 and confirmed with a small script.",
+    "src/commands/ingest-dry-run.ts:24-46 prints one line per matching clip and has no closing line. With a mistyped `--clip` it prints nothing and returns success. With an empty queue it does the same.",
+    "The real run was fixed for this case: src/commands/format-ingest-summary.ts:22-25 says `no clip matched --clip <id>`, and its comment explains that silence reads as success.",
+    "Next step: count the matches in the dry run and print the same sentence when there are none."
+  ],
+  "done_when": [
+    "A test runs the dry run with an unknown clip id and finds the sentence in the output."
+  ]
+}

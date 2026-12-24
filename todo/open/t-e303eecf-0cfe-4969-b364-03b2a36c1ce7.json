@@ -1,0 +1,22 @@
+{
+  "tadu": 2,
+  "id": "t-e303eecf-0cfe-4969-b364-03b2a36c1ce7",
+  "title": "Requeue says nothing was pushed, but leaves the move committed on whatever branch the archive is on",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24 and confirmed with a small script.",
+    "src/commands/requeue-matching-clip.ts:33 moves the clip without checking the archive checkout first. src/reconcile/requeue-clip.ts:31-42 commits the move, and only then src/reconcile/push-clips-repository.ts:20-24 finds that the checkout is not on main and stops with 'is on <branch>, not main; nothing was pushed'.",
+    "Probe with throwaway repositories on a branch called side: exit 1, one new commit on side with the move, and main still has the clip in needs-claude. A second try on that branch says the clip is already in pending. After switching back to main the clip is parked again, and the leftover commit can reach main later with a merge.",
+    "The comment in requeue-matching-clip.ts:11-13 says a run that declines leaves no trace.",
+    "Next step: check the branch before the first move, for example with preflightRepository, as ingest does."
+  ],
+  "done_when": [
+    "A test with the archive on another branch gets exit 1 and finds no new commit on any branch."
+  ]
+}
