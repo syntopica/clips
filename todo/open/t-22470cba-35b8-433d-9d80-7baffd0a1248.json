@@ -15,7 +15,8 @@
     "docs/boundary-decision.md:27-28 says the validator accepts the index. The comment in src/validation/change-failure.ts:16-19 says a synthesis that touches it is refused.",
     "src/cli/usage-text.ts:30-31 says that new pages and index.md still need a person under `--auto-review`. src/review/diff-needs-human.ts:11 says a new page is not reserved, and only a lost index entry is.",
     "docs/sandbox-boundary.md:33 and 233 give commands for an older package name, line 147 says a human approves every diff, and line 168 says ingest is not implemented.",
-    "Next step: correct the three statements in boundary-decision.md and the help text, and mark sandbox-boundary.md as a historical record of the measurements or remove its command sections."
+    "Next step: correct the three statements in boundary-decision.md and the help text, and mark sandbox-boundary.md as a historical record of the measurements or remove its command sections.",
+    "The comments beside the code repeat the old statement. src/sandbox/read-boundary-decision.ts:22-24 says that under CODEX_OPERATOR_OVERRIDE codex still runs in its workspace-write sandbox with writes confined and command network denied, but src/codex/codex-exec-arguments.ts:18 passes danger-full-access and src/codex/run-codex-exec.ts:13-15 says there is no sandbox at all. src/codex/run-codex-exec.ts:17, src/agy/run-agy-synthesis.ts:35, src/cursor/cursor-synthesis-args.ts:21 and src/harvest/triage/run-codex-triage-batch.ts:23 say that a human approves every diff, which is not true with `--auto-review`."
   ],
   "done_when": [
     "The help text and both documents agree with diffNeedsHuman, the reviewers and the validator, and no document names a command that does not exist."

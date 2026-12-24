@@ -1,0 +1,22 @@
+{
+  "tadu": 2,
+  "id": "t-6baa7ce4-ba48-4f91-bde3-b4fd112d3ccb",
+  "title": "The backup branch of a rejected push is never cleaned up and blocks the next retry for that clip",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24. Reproduced with throwaway repositories.",
+    "src/publish/publish-branch.ts:30-35 creates `ingest/<clip_id>-orig` when the first push is rejected, and line 56 deletes it only when the second push succeeds.",
+    "State 1: both pushes fail, for example during a short outage. The next run recovers `ingest/<clip_id>` and publishes it. The -orig branch holds the same change under another sha, so src/commands/recover-ingest-branches.ts:49 prints `diverged from origin/main, resolve by hand` for it on every later run, although nothing is left to resolve.",
+    "State 2: the operator runs the command that clears a kept branch. src/publish/clear-kept-branch-command.ts:24-30 names the branch, the draft and the approval, but not -orig. When that clip is written again and its first push loses a race, `git branch` exits 128 with `a branch named ... already exists`, the retry on the new origin/main never happens, and the error ends the whole ingest run.",
+    "Next step: delete the -orig branch in recovery once the ledger of its clip is on origin/main, add it to the clear command, and let publishBranch replace a leftover one."
+  ],
+  "done_when": [
+    "Tests cover both states: no -orig branch is reported after its clip is published, and a leftover -orig branch does not stop the retry of a rejected push."
+  ]
+}

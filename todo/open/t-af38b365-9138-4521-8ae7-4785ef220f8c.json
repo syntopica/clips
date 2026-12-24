@@ -1,0 +1,23 @@
+{
+  "tadu": 2,
+  "id": "t-af38b365-9138-4521-8ae7-4785ef220f8c",
+  "title": "A page whose publication is finished by a later run is never graded, and nothing says so",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found by code review on 2026-12-24, by reading.",
+    "With `--grade`, grading runs only after publication and reconciliation both succeed: src/commands/publish-and-grade-clip.ts:20-21 calls gradeCreatedPages after publishApprovedClip, and src/publish/publish-committed-clip.ts:28-31 can still throw after the push to origin/main, in the fetch, the fast-forward or the clip reconciliation.",
+    "State: a clip creates a new page, the push to origin/main succeeds, and the push of the clips repository is then refused (or the process is stopped there, or between the commit and the push). The run ends before grading.",
+    "Wrong result: the next `clips ingest --grade` takes the reconciliation-pending path in src/commands/ingest-one-clip.ts:22-34, which never uses dependencies.grader, and prints `reconciled`. The new page is on origin/main without the check by a second model that `--grade` asked for. No outcome, summary line or audit check reports it, and grades are not stored, so the page cannot be found later. The header of src/commands/grade-created-pages.ts calls a silently ungraded batch the failure this step exists to prevent.",
+    "src/commands/resume-refused-publish.ts:55 already grades on the other resume path, using the identity kept in the ledger.",
+    "Next step: on the reconciliation-pending path, read the ledger from origin/main and call gradeCreatedPages with its base commit, pages and synthesizer identity, or at least print the pages that were not graded with the `clips grade --page` command."
+  ],
+  "done_when": [
+    "An integration test stops a run after the push to origin/main, runs ingest again with a grader, and sees the created page graded or named as not graded."
+  ]
+}
