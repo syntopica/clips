@@ -18,6 +18,11 @@ other's assumptions.
 Headers arrive as JSON in PAGE_HEADERS rather than on argv, so a cookie never
 appears in the process table.
 
+The page goes to stdout as one JSON object, `{"html": ..., "url": ...}`, where
+`url` is the address that served it after any redirect. A failure is one line on
+stderr and an exit code the drain acts on: 75 when asking again later may work,
+1 when it will not.
+
 SPEC: docs/superpowers/specs/2026-08-04-general-extraction-design.md
 
 Usage:
@@ -29,7 +34,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 
-import gzip
+import http.client
 import json
 import os
 import time
@@ -43,7 +48,7 @@ __all__ = [
     "HTTPMessage",
     "HttpsOnlyRedirectHandler",
     "fetch",
-    "gzip",
+    "http",
     "json",
     "os",
     "run",
@@ -66,13 +71,18 @@ TIMEOUT_SECONDS = 30
 MAX_BYTES = 16 * 1024 * 1024
 MAX_REDIRECTS = 5
 # Seconds to wait before asking again after a Cloudflare challenge, which comes
-# and goes: see `medium_transport.py`. Here a refusal is final, because the drain
-# writes the clip without a body and never fetches it again.
+# and goes: see `medium_transport.py`.
 CHALLENGE_PAUSES = (5, 20)
+# sysexits.h EX_TEMPFAIL. The drain keeps the capture in the inbox on this one;
+# any other failure writes the clip without a body and never fetches it again.
+TEMPORARY_FAILURE = 75
+# Request timeout, too early and too many requests. Every 5xx is temporary too.
+TEMPORARY_STATUS = frozenset({408, 425, 429})
+FIRST_SERVER_ERROR = 500
 
 
 def main() -> int:
-    """Write the page to stdout; 2 for a non-https url, 1 for a failed fetch, 0 otherwise."""
+    """Write the page to stdout; 2 for a non-https url, 75 or 1 for a failed fetch, 0 otherwise."""
     url = sys.argv[1]
     if not url.lower().startswith("https://"):
         sys.stderr.write(f"refusing a non-https url: {url}\n")
@@ -80,9 +90,8 @@ def main() -> int:
     pauses = iter(CHALLENGE_PAUSES)
     while True:
         try:
-            sys.stdout.write(
-                fetch(url, json.loads(os.environ["PAGE_HEADERS"])).decode("utf-8", errors="replace")
-            )
+            text, served_from = fetch(url, json.loads(os.environ["PAGE_HEADERS"]))
+            sys.stdout.write(json.dumps({"html": text, "url": served_from}))
             return 0
         except urllib.error.HTTPError as error:
             # Cloudflare names its own refusal: without this a challenged session
@@ -94,7 +103,15 @@ def main() -> int:
                 continue
             cause = " (Cloudflare challenge)" if challenged else ""
             sys.stderr.write(f"{url} returned {error.code}{cause}\n")
-            return 1
+            temporary = (
+                challenged or error.code in TEMPORARY_STATUS or error.code >= FIRST_SERVER_ERROR
+            )
+            return TEMPORARY_FAILURE if temporary else 1
+        except (OSError, http.client.HTTPException) as error:
+            # No answer at all: a timeout, a refused connection, a name that does
+            # not resolve, or a body that stopped half-way.
+            sys.stderr.write(f"{url}: {error}\n")
+            return TEMPORARY_FAILURE
         except Exception as error:
             sys.stderr.write(f"{url}: {error}\n")
             return 1

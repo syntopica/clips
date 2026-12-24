@@ -3,7 +3,7 @@ import { fetchMediumPage } from '../medium/fetch-medium-page.ts'
 import { readChromeSafeStorageKey } from '../medium/read-chrome-safe-storage-key.ts'
 import { readMediumCookies } from '../medium/read-medium-cookies.ts'
 import type { CapturedMediumArticle } from './captured-medium-article.ts'
-import { extractMediumArticle } from './extract-medium-article.ts'
+import { wholeMediumArticle } from './whole-medium-article.ts'
 
 /** Fetch one Medium URL and extract it, opening the cookie jar for this call
  * alone.
@@ -20,5 +20,5 @@ export const captureMediumArticle = async (
     url,
     readMediumCookies(CHROME_COOKIE_DATABASE_PATH, readChromeSafeStorageKey()),
   )
-  return { article: extractMediumArticle(html), html }
+  return { article: wholeMediumArticle(html), html }
 }

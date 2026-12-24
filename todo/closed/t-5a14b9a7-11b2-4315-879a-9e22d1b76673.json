@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-5a14b9a7-11b2-4315-879a-9e22d1b76673",
   "title": "Send Medium session cookies only to Medium hosts, redirects included",
-  "state": "pending",
+  "state": "done",
   "category": "security",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found by code review on 2026-12-24.",
     "The harvest attaches the owner's Medium session cookies to every article it promotes without checking the host. src/harvest/promote/promote-article.ts:31 calls src/harvest/medium/fetch-medium-page.ts:26, and neither looks at the host; the article filter (src/harvest/newsletter/has-medium-post-id.ts) looks only at the shape of the path, so a site that is not Medium can qualify.",
@@ -18,5 +22,10 @@
   ],
   "done_when": [
     "One-file tests show that a request to a non-Medium host, and a redirect from Medium to another host, carry no Cookie header."
+  ],
+  "closed": "2026-12-24",
+  "result": "Send Medium session cookies only to Medium hosts, redirects included",
+  "evidence": [
+    "mediumPageHeaders attaches the session only for https Medium hosts and HttpsOnlyRedirectHandler, now used by both transports, drops Cookie when a hop leaves Medium; tests in medium-page-headers.test.ts and test_clips_page_transport.py. Cookies are read for medium.com and its subdomains only. Decision: publications on their own domain are fetched without the session, and a member-only preview there is refused visibly."
   ]
 }

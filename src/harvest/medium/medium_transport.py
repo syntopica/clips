@@ -19,13 +19,23 @@ Headers arrive as JSON in the MEDIUM_HEADERS environment variable rather than on
 argv, so cookies never appear in the process table.
 """
 
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "capture"))
+
 import gzip
 import json
 import os
-import sys
 import time
 import urllib.error
 import urllib.request
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from tools.clips.src.capture.https_only_redirect_handler import HttpsOnlyRedirectHandler
+else:
+    from https_only_redirect_handler import HttpsOnlyRedirectHandler
 
 # Seconds to wait before asking again after a Cloudflare challenge. The challenge
 # comes and goes: on 2026-12-24, 3 of 24 requests for one page drew it seconds
@@ -40,10 +50,11 @@ def run() -> int:
     headers = json.loads(os.environ["MEDIUM_HEADERS"])
     data = sys.stdin.buffer.read() if mode == "post" else None
     request = urllib.request.Request(url, data=data, headers=headers)
+    opener = urllib.request.build_opener(HttpsOnlyRedirectHandler)
     pauses = iter(CHALLENGE_PAUSES)
     while True:
         try:
-            with urllib.request.urlopen(request, timeout=60) as response:
+            with opener.open(request, timeout=60) as response:
                 body = response.read()
                 if response.headers.get("Content-Encoding") == "gzip":
                     body = gzip.decompress(body)

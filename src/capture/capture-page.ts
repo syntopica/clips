@@ -1,9 +1,15 @@
+import { isMediumPreview } from '../harvest/article/is-medium-preview.ts'
+import { MEDIUM_PREVIEW_REASON } from '../harvest/article/medium-preview-reason.ts'
 import type { CapturedPage } from './captured-page.ts'
 import { extractPage } from './extract-page.ts'
 import { extractTranscriptPage } from './extract-transcript-page.ts'
-import { fetchPage } from './fetch-page.ts'
+import { fetchWithSession } from './fetch-with-session.ts'
+import type { FetchedPage } from './fetched-page.ts'
+import { isMediumHost } from './is-medium-host.ts'
+import { isPermanentFetchFailure } from './is-permanent-fetch-failure.ts'
 import { isTranscriptHost } from './is-transcript-host.ts'
 import { lastLine } from './last-line.ts'
+import { pageAddress } from './page-address.ts'
 import { renderedCapture } from './rendered-capture.ts'
 
 /** Fetch one URL and extract it, reporting a failure rather than throwing it.
@@ -11,7 +17,8 @@ import { renderedCapture } from './rendered-capture.ts'
  * Both halves can fail for reasons that are permanent - a host that refuses this
  * client, a page with no article in its HTML - and a permanent failure that
  * throws is one the drain retries forever. So every outcome is a `CapturedPage`,
- * and the caller decides what to write.
+ * `temporary` says whether asking again later could end differently, and the
+ * caller decides what to write.
  *
  * Raw first, headless only as a reserve, and the trigger is "extraction produced
  * nothing" rather than "produced little" or "the fetch failed". Measured
@@ -28,22 +35,41 @@ import { renderedCapture } from './rendered-capture.ts'
  * that point returns the player's chrome instead.
  * SPEC: docs/superpowers/specs/2026-08-04-general-extraction-design.md */
 export const capturePage = async (url: string): Promise<CapturedPage> => {
-  let html: string
+  let fetched: FetchedPage
   try {
-    html = await fetchPage(url)
+    fetched = await fetchWithSession(url)
   } catch (error) {
     return {
       html: '',
+      url,
       page: null,
       reason: `fetch failed: ${lastLine(error instanceof Error ? error.message : String(error))}`,
+      temporary: !isPermanentFetchFailure(error),
     }
   }
-  const transcriptHost = isTranscriptHost(url)
+  const { html } = fetched
+  const address = pageAddress(url, fetched.url)
+  if (isMediumHost(address) && isMediumPreview(html))
+    return {
+      html,
+      url: address,
+      page: null,
+      reason: MEDIUM_PREVIEW_REASON,
+      temporary: true,
+    }
+  const transcriptHost = isTranscriptHost(address)
   const page = transcriptHost
-    ? await extractTranscriptPage(html, url)
-    : extractPage(html, url)
-  if (page !== null) return { html, page, reason: null }
+    ? await extractTranscriptPage(html, address)
+    : extractPage(html, address)
+  if (page !== null)
+    return { html, url: address, page, reason: null, temporary: false }
   return transcriptHost
-    ? { html, page: null, reason: 'no readable content in the page' }
-    : renderedCapture(url, html)
+    ? {
+        html,
+        url: address,
+        page: null,
+        reason: 'no readable content in the page',
+        temporary: false,
+      }
+    : renderedCapture(address, html)
 }

@@ -4,6 +4,7 @@ export type PostEntryFields = {
   title: string
   url: string
   isLocked: boolean
+  previewOnly: boolean
   creatorRef: string | null
   paragraphRefs: string[]
 }

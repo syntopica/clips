@@ -8,7 +8,7 @@ import type { DrainCounts } from './drain-counts.ts'
 export const drainCaptures = async (
   captures: readonly UndrainedCapture[],
   clipsRepository: string,
-  clippedKeys: ReadonlySet<string>,
+  clippedKeys: Set<string>,
 ): Promise<DrainCounts> => {
   const counts: DrainCounts = {
     clipped: 0,
@@ -25,7 +25,12 @@ export const drainCaptures = async (
       })
       if (outcome.kind === 'clipped') counts.clipped += 1
       else if (outcome.kind === 'already-clipped') counts.alreadyClipped += 1
-      else {
+      else if (outcome.kind === 'retry-later') {
+        counts.failed += 1
+        process.stderr.write(
+          `  left for the next run ${capture.url}: ${outcome.reason ?? ''}\n`,
+        )
+      } else {
         counts.withoutBody += 1
         process.stdout.write(
           `  no body  ${capture.url}: ${outcome.reason ?? ''}\n`,

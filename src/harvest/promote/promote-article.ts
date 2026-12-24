@@ -1,4 +1,4 @@
-import { extractMediumArticle } from '../article/extract-medium-article.ts'
+import { wholeMediumArticle } from '../article/whole-medium-article.ts'
 import { fetchMediumPage } from '../medium/fetch-medium-page.ts'
 import { normalizeArticleUrl } from '../newsletter/normalize-article-url.ts'
 import { buildClipMetadata } from './build-clip-metadata.ts'
@@ -29,7 +29,7 @@ export const promoteArticle = async (
 ): Promise<string> => {
   if (isBodyArticleUrl(input.article.url)) return promoteBodyArticle(input)
   const html = await fetchMediumPage(input.article.url, input.cookies)
-  const article = extractMediumArticle(html)
+  const article = wholeMediumArticle(html)
   const metadata = buildClipMetadata({
     clipId: newClipId(input.now),
     clippedFrom: input.clippedFrom,
@@ -50,6 +50,6 @@ export const promoteArticle = async (
     article.body,
     html,
   )
-  await captureAssets(input.brainRepository, directory)
+  await captureAssets(directory)
   return directory
 }

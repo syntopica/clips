@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-9b8ca639-6e0b-4ebc-b8ca-952a40c407be",
   "title": "The same article captured twice is saved twice when both are drained together",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found by code review on 2026-12-24.",
     "src/commands/drain.ts builds the set of saved articles once, and src/commands/drain-captures.ts:19-25 passes that same set for every capture without adding the ones it has just written.",
@@ -17,5 +21,10 @@
   ],
   "done_when": [
     "A test drains two captures of one article and gets one clip and one `already clipped`."
+  ],
+  "closed": "2026-12-24",
+  "result": "The same article captured twice is saved twice when both are drained together",
+  "evidence": [
+    "drainCapture adds each written article's keys to the run's set; drain-captures.test.ts drains two captures of one article into one clip and one already clipped."
   ]
 }

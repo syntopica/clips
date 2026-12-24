@@ -49,7 +49,6 @@ export const promote = async (
     clippedFrom: HARVEST_CLIP_SOURCE,
     cookies: mediumCookieJar(),
     clipsRepository,
-    brainRepository,
     now: new Date(),
   })
   const outstanding = await recordPromoteOutcome(

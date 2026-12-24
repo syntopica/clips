@@ -349,3 +349,19 @@ exists and nothing says so.
 **Result:** `clips audit` reports 4 findings, down from 5, and unresolved
 citations 2 pages down to 1. The remaining one is `axios.com`, which is
 permanent and now correctly reported rather than silently satisfied.
+
+## Amendment, 2026-12-24: a temporary failure is not a permanent one
+
+The body-less clip above was chosen for permanent failures, and the drain gave
+it to every failure: a network outage of a few minutes turned a whole inbox into
+clips without text, and the next runs skipped their addresses. The transport now
+exits 75 when asking again may work (no answer, 408, 425, 429, 5xx, a challenge)
+and a fault on this machine counts the same. Such a capture stays in the inbox
+until its fifth failed drain; only then, or after a final answer such as a 404,
+is the body-less clip written. The count lives in the clip store's git
+directory.
+
+The transport also reports the address that served the page. It becomes the
+clip's `normalized_url`, while `url` keeps the one that was shared. A redirect
+that ended on a login page, a consent page or a site's front page is not taken
+as the article's address.

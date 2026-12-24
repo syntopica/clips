@@ -15,6 +15,8 @@ describe('isMediumHost', () => {
   it.each([
     'https://www.anthropic.com/news/reflect-with-claude',
     'https://notmedium.com/post',
+    'https://medium.com.evil.example/post',
+    'http://medium.com/@someone/a-post-0123456789ab',
     'https://levelup.gitconnected.com/a-post',
   ])('does not claim %s', (url) => {
     expect(isMediumHost(url)).toBe(false)

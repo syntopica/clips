@@ -47,7 +47,7 @@ class FakeResponse:
 
 
 class Recorder:
-    """What `urlopen` was called with, once `run` has called it."""
+    """What the opener was called with, once `run` has called it."""
 
     def __init__(self) -> None:
         self.calls = 0
@@ -66,7 +66,7 @@ InstallStdin = Callable[[bytes], None]
 
 @pytest.fixture
 def urlopen_for(medium_transport: ModuleType, monkeypatch: pytest.MonkeyPatch) -> InstallUrlopen:
-    """Replace urlopen with a recorder, and report what the request looked like.
+    """Replace the opener with a recorder, and report what the request looked like.
 
     Several results are given to successive requests; the last one repeats. The
     pauses between requests are recorded and never slept.
@@ -75,7 +75,9 @@ def urlopen_for(medium_transport: ModuleType, monkeypatch: pytest.MonkeyPatch) -
     def install(*results: FakeResponse | Exception) -> Recorder:
         recorder = Recorder()
 
-        def urlopen(request: urllib.request.Request, timeout: float | None = None) -> FakeResponse:
+        def open_request(
+            request: urllib.request.Request, timeout: float | None = None
+        ) -> FakeResponse:
             result = results[min(recorder.calls, len(results) - 1)]
             recorder.calls += 1
             recorder.request = request
@@ -84,7 +86,15 @@ def urlopen_for(medium_transport: ModuleType, monkeypatch: pytest.MonkeyPatch) -
                 raise result
             return result
 
-        monkeypatch.setattr(medium_transport.urllib.request, "urlopen", urlopen)
+        class FakeOpener:
+            open = staticmethod(open_request)
+
+        def build_opener(*handlers: object) -> type[FakeOpener]:
+            # What keeps the session from following a redirect off Medium.
+            assert medium_transport.HttpsOnlyRedirectHandler in handlers
+            return FakeOpener
+
+        monkeypatch.setattr(medium_transport.urllib.request, "build_opener", build_opener)
         monkeypatch.setattr(medium_transport.time, "sleep", recorder.pauses.append)
         return recorder
 

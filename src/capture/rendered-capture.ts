@@ -28,7 +28,9 @@ export const renderedCapture = async (
   } catch (error) {
     return {
       html: rawHtml,
+      url,
       page: null,
+      temporary: false,
       reason: `no readable content in the page, and the headless retry failed: ${lastLine(
         error instanceof Error ? error.message : String(error),
       )}`,
@@ -38,6 +40,8 @@ export const renderedCapture = async (
   const page = extractPage(rendered, url)
   return {
     html: rendered,
+    url,
+    temporary: false,
     page,
     reason: page === null ? 'no readable content, rendered or raw' : null,
   }

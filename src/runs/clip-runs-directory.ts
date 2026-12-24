@@ -1,5 +1,4 @@
-import { isAbsolute, join } from 'node:path'
-import { runGit } from '../git/run-git.ts'
+import { gitStatePath } from '../git/git-state-path.ts'
 
 /** Where run histories live: inside the brain repository's git directory.
  *
@@ -11,15 +10,4 @@ import { runGit } from '../git/run-git.ts'
  * brain is not a git repository, and the caller records nothing. */
 export const clipRunsDirectory = async (
   brainRepository: string,
-): Promise<string | null> => {
-  const result = await runGit(brainRepository, [
-    'rev-parse',
-    '--git-common-dir',
-  ])
-  if (result.exitCode !== 0) return null
-  const common = result.stdout.trim()
-  return join(
-    isAbsolute(common) ? common : join(brainRepository, common),
-    'clips-runs',
-  )
-}
+): Promise<string | null> => gitStatePath(brainRepository, 'clips-runs')

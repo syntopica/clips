@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-9faaf887-3475-48c5-81a3-527059d52ced",
   "title": "A shared PDF or other file that is not a web page is saved as garbled text",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found by code review on 2026-12-24.",
     "src/capture/capture_page_transport_fetch.py:24-33 never looks at Content-Type, and src/capture/page_transport.py:84 decodes any bytes as UTF-8 with replacement characters. src/capture/extract-page.ts:30-48 then accepts the result as an article.",
@@ -17,5 +21,10 @@
   ],
   "done_when": [
     "A test in which the transport receives application/pdf shows a clip without a body whose reason names the content type."
+  ],
+  "closed": "2026-12-24",
+  "result": "A shared PDF or other file that is not a web page is saved as garbled text",
+  "evidence": [
+    "page_text refuses a type that is not HTML, XHTML, plain text or Markdown, and known binary signatures, naming the type; the transport exits 1, so the clip is written without a body and with that reason. Covered in test_clips_page_transport.py and capture-page.test.ts."
   ]
 }

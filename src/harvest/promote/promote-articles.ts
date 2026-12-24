@@ -24,7 +24,6 @@ export const promoteArticles = async (
         clippedFrom: input.clippedFrom,
         cookies: input.cookies,
         clipsRepository: input.clipsRepository,
-        brainRepository: input.brainRepository,
         now: input.now,
       })
       written += 1

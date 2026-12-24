@@ -33,6 +33,10 @@ class FakeResponse:
     def __init__(self, body: bytes, headers: dict[str, str] | None = None) -> None:
         self.body = body
         self.headers = headers or {}
+        self.url = "https://example.com/served"
+
+    def geturl(self) -> str:
+        return self.url
 
     def read(self, amount: int | None = None) -> bytes:
         return self.body if amount is None else self.body[:amount]
@@ -89,7 +93,7 @@ def test_fetch_returns_the_body_and_sends_the_caller_headers(
 
     body = page_transport.fetch("https://example.com/a", {"Cookie": "cf_clearance=x"})
 
-    assert body == b"<html>ok</html>"
+    assert body == ("<html>ok</html>", "https://example.com/served")
     assert opener.request is not None
     assert opener.request.full_url == "https://example.com/a"
     assert opener.request.headers == {"Cookie": "cf_clearance=x"}
@@ -120,7 +124,7 @@ def test_fetch_accepts_a_body_exactly_at_the_cap(
 ) -> None:
     opener_for(FakeResponse(b"x" * page_transport.MAX_BYTES))
 
-    assert len(page_transport.fetch("https://example.com", {})) == page_transport.MAX_BYTES
+    assert len(page_transport.fetch("https://example.com", {})[0]) == page_transport.MAX_BYTES
 
 
 def test_fetch_gunzips_only_when_the_response_says_gzip(
@@ -128,10 +132,10 @@ def test_fetch_gunzips_only_when_the_response_says_gzip(
 ) -> None:
     packed = gzip.compress(b"unpacked")
     opener_for(FakeResponse(packed, {"Content-Encoding": "gzip"}))
-    assert page_transport.fetch("https://example.com", {}) == b"unpacked"
+    assert page_transport.fetch("https://example.com", {})[0] == "unpacked"
 
-    opener_for(FakeResponse(packed))
-    assert page_transport.fetch("https://example.com", {}) == packed
+    opener_for(FakeResponse(b"plain"))
+    assert page_transport.fetch("https://example.com", {})[0] == "plain"
 
 
 def test_fetch_measures_the_cap_before_decompression(
@@ -146,7 +150,7 @@ def test_fetch_measures_the_cap_before_decompression(
     assert len(packed) < page_transport.MAX_BYTES
     opener_for(FakeResponse(packed, {"Content-Encoding": "gzip"}))
 
-    assert len(page_transport.fetch("https://example.com", {})) > page_transport.MAX_BYTES
+    assert len(page_transport.fetch("https://example.com", {})[0]) > page_transport.MAX_BYTES
 
 
 # --- the redirect handler ------------------------------------------------
@@ -157,7 +161,7 @@ def test_redirect_to_http_is_refused_and_the_message_names_the_target(
 ) -> None:
     handler = page_transport.HttpsOnlyRedirectHandler()
 
-    with pytest.raises(urllib.error.URLError, match=re.escape("http://evil.example/x")):
+    with pytest.raises(ValueError, match=re.escape("http://evil.example/x")):
         handler.redirect_request(
             urllib.request.Request("https://example.com"),
             None,
@@ -171,7 +175,7 @@ def test_redirect_to_http_is_refused_and_the_message_names_the_target(
 def test_redirect_to_a_non_http_scheme_is_refused(page_transport: ModuleType) -> None:
     handler = page_transport.HttpsOnlyRedirectHandler()
 
-    with pytest.raises(urllib.error.URLError):
+    with pytest.raises(ValueError, match="non-https"):
         handler.redirect_request(
             urllib.request.Request("https://example.com"),
             None,
@@ -242,31 +246,91 @@ def test_run_writes_the_decoded_page_and_takes_headers_from_the_environment(
 ) -> None:
     seen: dict[str, object] = {}
 
-    def fetch(url: str, headers: dict[str, str]) -> bytes:
+    def fetch(url: str, headers: dict[str, str]) -> tuple[str, str]:
         seen["url"] = url
         seen["headers"] = headers
-        return b"<html>hi</html>"
+        return "<html>hi</html>", url
 
     monkeypatch.setattr(page_transport, "fetch", fetch)
     monkeypatch.setattr(page_transport.sys, "argv", ["p", "https://example.com/a"])
     monkeypatch.setenv("PAGE_HEADERS", json.dumps({"Cookie": "s=1"}))
 
     assert page_transport.run() == 0
-    assert capsys.readouterr().out == "<html>hi</html>"
+    assert json.loads(capsys.readouterr().out) == {
+        "html": "<html>hi</html>",
+        "url": "https://example.com/a",
+    }
     assert seen == {"url": "https://example.com/a", "headers": {"Cookie": "s=1"}}
 
 
-def test_run_replaces_undecodable_bytes_rather_than_failing(
-    page_transport: ModuleType,
-    monkeypatch: pytest.MonkeyPatch,
-    capsys: pytest.CaptureFixture[str],
+@pytest.mark.parametrize(
+    ("body", "content_type", "text"),
+    [
+        (b"caf\xe9", "text/html; charset=ISO-8859-1", "café"),
+        (b"\x93caf\xe9\x94", 'text/html; charset="latin1"', "“café”"),
+        (b'<meta charset="iso-8859-1">caf\xe9', "text/html", '<meta charset="iso-8859-1">café'),
+        (
+            b'<META http-equiv=Content-Type content="text/html; charset=shift_jis">\x93\xfa',
+            "",
+            '<META http-equiv=Content-Type content="text/html; charset=shift_jis">日',
+        ),
+        ("café".encode(), "text/html; charset=utf-8", "café"),
+        ("<meta charset=latin1>é".encode(), "text/html; charset=utf-8", "<meta charset=latin1>é"),
+        ("café".encode(), "text/html; charset=no-such-thing", "café"),
+        ("café".encode("utf-16"), "text/html", "café"),
+        (b"caf\xe9", "text/html", "caf\ufffd"),
+    ],
+)
+def test_fetch_decodes_with_the_charset_the_page_declares(
+    page_transport: ModuleType, opener_for: Install, body: bytes, content_type: str, text: str
 ) -> None:
-    monkeypatch.setattr(page_transport, "fetch", lambda *a: b"caf\xe9")
-    monkeypatch.setattr(page_transport.sys, "argv", ["p", "https://example.com"])
-    monkeypatch.setenv("PAGE_HEADERS", "{}")
+    opener_for(FakeResponse(body, {"Content-Type": content_type}))
 
-    assert page_transport.run() == 0
-    assert capsys.readouterr().out == "caf�"
+    assert page_transport.fetch("https://example.com", {})[0] == text
+
+
+@pytest.mark.parametrize(
+    ("body", "content_type", "named"),
+    [
+        (b"%PDF-1.7 ...", "application/pdf", "application/pdf"),
+        (b"%PDF-1.7 ...", "text/html", "application/pdf"),
+        (b"PK\x03\x04", "", "application/zip"),
+        (b"{}", "application/json", "application/json"),
+    ],
+)
+def test_fetch_refuses_a_file_that_is_not_a_page(
+    page_transport: ModuleType, opener_for: Install, body: bytes, content_type: str, named: str
+) -> None:
+    opener_for(FakeResponse(body, {"Content-Type": content_type}))
+
+    with pytest.raises(ValueError, match=f"not a web page: {named}"):
+        page_transport.fetch("https://example.com", {})
+
+
+@pytest.mark.parametrize(
+    ("target", "kept"),
+    [
+        ("https://a.medium.com/post", True),
+        ("https://publication.example/post", False),
+        ("https://medium.com.evil.example/post", False),
+    ],
+)
+def test_a_redirect_carries_the_session_only_within_medium(
+    page_transport: ModuleType, target: str, kept: bool
+) -> None:
+    redirected = page_transport.HttpsOnlyRedirectHandler().redirect_request(
+        urllib.request.Request(
+            "https://medium.com/x", headers={"Cookie": "sid=1", "User-Agent": "u"}
+        ),
+        None,
+        302,
+        "Found",
+        HTTPMessage(),
+        target,
+    )
+
+    assert redirected.has_header("Cookie") is kept
+    assert redirected.has_header("User-agent")
 
 
 def test_run_reports_the_status_code_on_an_http_error(
@@ -274,7 +338,7 @@ def test_run_reports_the_status_code_on_an_http_error(
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    def fetch(url: str, headers: dict[str, str]) -> bytes:
+    def fetch(url: str, headers: dict[str, str]) -> tuple[str, str]:
         raise urllib.error.HTTPError(url, 403, "Forbidden", HTTPMessage(), None)
 
     monkeypatch.setattr(page_transport, "fetch", fetch)
@@ -285,15 +349,39 @@ def test_run_reports_the_status_code_on_an_http_error(
     assert capsys.readouterr().err == "https://example.com returned 403\n"
 
 
+@pytest.mark.parametrize(
+    ("failure", "code"),
+    [
+        (urllib.error.HTTPError("u", 404, "", HTTPMessage(), None), 1),
+        (urllib.error.HTTPError("u", 429, "", HTTPMessage(), None), 75),
+        (urllib.error.HTTPError("u", 503, "", HTTPMessage(), None), 75),
+        (TimeoutError("timed out"), 75),
+        (urllib.error.URLError("nodename nor servname provided"), 75),
+        (ValueError("not a web page: application/pdf"), 1),
+    ],
+)
+def test_run_tells_a_failure_worth_retrying_from_a_final_one(
+    page_transport: ModuleType, monkeypatch: pytest.MonkeyPatch, failure: Exception, code: int
+) -> None:
+    def fetch(url: str, headers: dict[str, str]) -> tuple[str, str]:
+        raise failure
+
+    monkeypatch.setattr(page_transport, "fetch", fetch)
+    monkeypatch.setattr(page_transport.sys, "argv", ["p", "https://example.com"])
+    monkeypatch.setenv("PAGE_HEADERS", "{}")
+
+    assert page_transport.run() == code
+
+
 def test_run_waits_out_a_cloudflare_challenge_and_names_one_that_stays(
     page_transport: ModuleType,
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    answers: list[bytes] = []
+    answers: list[tuple[str, str]] = []
     pauses: list[float] = []
 
-    def fetch(url: str, headers: dict[str, str]) -> bytes:
+    def fetch(url: str, headers: dict[str, str]) -> tuple[str, str]:
         if len(pauses) == 1 and answers:
             return answers.pop()
         challenge = HTTPMessage()
@@ -305,14 +393,14 @@ def test_run_waits_out_a_cloudflare_challenge_and_names_one_that_stays(
     monkeypatch.setattr(page_transport.sys, "argv", ["p", "https://example.com"])
     monkeypatch.setenv("PAGE_HEADERS", "{}")
 
-    assert page_transport.run() == 1
+    assert page_transport.run() == page_transport.TEMPORARY_FAILURE
     assert capsys.readouterr().err == "https://example.com returned 403 (Cloudflare challenge)\n"
     assert pauses == [5, 20]
 
     pauses.clear()
-    answers.append(b"<html>hi</html>")
+    answers.append(("<html>hi</html>", "https://example.com"))
     assert page_transport.run() == 0
-    assert capsys.readouterr().out == "<html>hi</html>"
+    assert json.loads(capsys.readouterr().out)["html"] == "<html>hi</html>"
     assert pauses == [5]
 
 
@@ -321,7 +409,7 @@ def test_run_reports_any_other_failure_on_stderr(
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    def fetch(url: str, headers: dict[str, str]) -> bytes:
+    def fetch(url: str, headers: dict[str, str]) -> tuple[str, str]:
         raise ValueError("response exceeds 16777216 bytes")
 
     monkeypatch.setattr(page_transport, "fetch", fetch)
@@ -337,7 +425,7 @@ def test_run_reports_a_malformed_headers_environment_variable(
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    monkeypatch.setattr(page_transport, "fetch", lambda *a: b"")
+    monkeypatch.setattr(page_transport, "fetch", lambda *a: ("", ""))
     monkeypatch.setattr(page_transport.sys, "argv", ["p", "https://example.com"])
     monkeypatch.setenv("PAGE_HEADERS", "not json")
 

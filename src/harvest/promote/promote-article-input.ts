@@ -9,7 +9,5 @@ export type PromoteArticleInput = {
   clippedFrom: string
   cookies: Map<string, string>
   clipsRepository: string
-  /** Where `tools/capture/` lives, so assets can be fetched at capture time. */
-  brainRepository: string
   now: Date
 }

@@ -4,7 +4,8 @@ import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { decryptChromeCookie } from './decrypt-chrome-cookie.ts'
 
-/** Reads the `.medium.com` session cookies out of the Chrome profile. The
+/** Reads the `medium.com` session cookies out of the Chrome profile, and no
+ * other site's that merely contains the name. The
  * store is copied to a temp path first because Chrome keeps the live file
  * locked while it runs, and the copy is removed before returning.
  * docs/superpowers/specs/2026-07-29-newsletter-harvest-design.md:76-92.
@@ -24,7 +25,7 @@ export const readMediumCookies = (
     const database = new DatabaseSync(copy)
     const rows = database
       .prepare(
-        "SELECT name, encrypted_value FROM cookies WHERE host_key LIKE '%medium.com%'",
+        "SELECT name, encrypted_value FROM cookies WHERE host_key = 'medium.com' OR host_key LIKE '%.medium.com'",
       )
       .all()
     database.close()

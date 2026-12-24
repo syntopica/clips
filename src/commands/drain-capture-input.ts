@@ -10,5 +10,7 @@ import type { UndrainedCapture } from '../capture/undrained-capture.ts'
 export type DrainCaptureInput = {
   capture: UndrainedCapture
   clipsRepository: string
-  clippedKeys: ReadonlySet<string>
+  /** Grows as the run writes clips, so one article shared twice before a drain
+   * becomes one clip. */
+  clippedKeys: Set<string>
 }

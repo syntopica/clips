@@ -29,7 +29,9 @@ export const writeCapturedClip = (input: WriteCapturedClipInput): string => {
       clipId: newClipId(now),
       clippedFrom: capture.capture_source,
       url: capture.url,
-      normalizedUrl: normalizeArticleUrl(capture.url),
+      // Where the page was served from; `url` keeps the address that was shared,
+      // which is also the row the capture service knows this clip by.
+      normalizedUrl: normalizeArticleUrl(captured.url),
       clippedAt: capture.captured_at,
       topic: '',
       article: captured.page ?? {

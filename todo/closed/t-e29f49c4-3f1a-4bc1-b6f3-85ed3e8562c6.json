@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-e29f49c4-3f1a-4bc1-b6f3-85ed3e8562c6",
   "title": "Captures of short or redirecting links keep the short address",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found by code review on 2026-12-24.",
     "src/capture/capture_page_transport_fetch.py:24-33 follows redirects but returns only the body, so the final address is lost.",
@@ -19,5 +23,10 @@
   ],
   "done_when": [
     "A test with a redirect shows links resolved against the final address and a clip whose normalized address is the final one."
+  ],
+  "closed": "2026-12-24",
+  "result": "Captures of short or redirecting links keep the short address",
+  "evidence": [
+    "The transport returns the final address, used for extraction, host checks and normalized_url while url keeps the shared one; login, consent and front pages are not taken as an address. capture-page.test.ts, page-address.test.ts and drain-captures.test.ts."
   ]
 }

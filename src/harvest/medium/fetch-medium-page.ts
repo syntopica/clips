@@ -1,9 +1,8 @@
 import { runCommand } from '../run-command.ts'
-import { mediumCookieHeader } from './medium-cookie-header.ts'
+import { mediumPageHeaders } from './medium-page-headers.ts'
 import { MEDIUM_TRANSPORT_PATH } from './medium-transport-path.ts'
-import { MEDIUM_USER_AGENT } from './medium-user-agent.ts'
 
-/** GET a Medium page with the session cookies attached.
+/** GET a Medium page, with the session cookies when Medium itself serves it.
  *
  * With a paid membership this returns the complete member-only article body -
  * verified 2026-07-29 on an article an anonymous fetch truncated at the
@@ -22,11 +21,7 @@ export const fetchMediumPage = async (
       maxBuffer: 32 * 1024 * 1024,
       env: {
         ...process.env,
-        MEDIUM_HEADERS: JSON.stringify({
-          Cookie: mediumCookieHeader(cookies),
-          'User-Agent': MEDIUM_USER_AGENT,
-          'Accept-Encoding': 'gzip',
-        }),
+        MEDIUM_HEADERS: JSON.stringify(mediumPageHeaders(url, cookies)),
       },
     },
   )

@@ -26,7 +26,7 @@ export const buildClipMetadata = (
   url: input.url,
   normalized_url: input.normalizedUrl,
   canonical_url: input.article.url === '' ? null : input.article.url,
-  site: new URL(input.url).hostname,
+  site: new URL(input.normalizedUrl).hostname,
   author: input.article.author,
   published: null,
   language: null,

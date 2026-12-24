@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-fbdbf2c2-ebde-4c64-88fc-e9ae2616f2e7",
   "title": "Harvested articles are saved without their images: the image step looks for its script in the data directory",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found by code review on 2026-12-24.",
     "src/harvest/promote/capture-assets.ts:23 builds the path of tools/capture/backfill_assets.py from brainRepository, the instance's data directory. The script lives in this repository, so in an instance split from the engine Python fails with 'No such file'. The empty catch on line 26 hides it, on the assumption that the script recorded the failure itself.",
@@ -17,5 +21,10 @@
   ],
   "done_when": [
     "A test with a data directory outside the engine shows the script is found, and a failure to start it prints a warning."
+  ],
+  "closed": "2026-12-24",
+  "result": "Harvested articles are saved without their images: the image step looks for its script in the data directory",
+  "evidence": [
+    "captureAssets runs the script the engine ships (BACKFILL_ASSETS_PATH) for the selected instance and prints a warning when it cannot run; capture-assets.test.ts covers a data directory without the script and a failure to start. Running it over older clips is filed separately."
   ]
 }

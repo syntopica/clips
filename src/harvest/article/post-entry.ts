@@ -16,6 +16,7 @@ export const postEntry = (state: Record<string, unknown>): PostEntryFields => {
     title: post.title,
     url: post.mediumUrl,
     isLocked: post.isLocked ?? false,
+    previewOnly: body.isLockedPreviewOnly ?? false,
     creatorRef: post.creator?.__ref ?? null,
     paragraphRefs: body.bodyModel.paragraphs.map(
       (reference) => reference.__ref,

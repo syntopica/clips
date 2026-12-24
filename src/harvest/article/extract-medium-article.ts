@@ -33,6 +33,7 @@ export const extractMediumArticle = (html: string): MediumArticle => {
     url: post.url,
     author: creator.success ? creator.data.name : null,
     isLocked: post.isLocked,
+    previewOnly: post.previewOnly,
     body: body
       .map((paragraph) => paragraphToMarkdown(paragraph))
       .filter((rendered) => rendered.length > 0)

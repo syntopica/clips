@@ -63,6 +63,6 @@ export const promoteBodyArticle = async (
     page.body,
     message.bodyHtml,
   )
-  await captureAssets(input.brainRepository, directory)
+  await captureAssets(directory)
   return directory
 }
