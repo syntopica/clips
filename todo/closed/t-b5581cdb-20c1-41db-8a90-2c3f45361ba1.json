@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-b5581cdb-20c1-41db-8a90-2c3f45361ba1",
   "title": "The retry command printed after a failed --capture-all promote does not retry the failed entries",
-  "state": "in_progress",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "low",
@@ -19,5 +19,10 @@
     "Failing scenario: clips harvest --promote --capture-all --date D fails on an unticked Review or Rejected entry. The output says to try again with clips harvest --promote --date D, which never attempts that entry, so it is listed as unfetched on every later run. clips status does not list it. The same stale record stays when the user unticks an article to give up.",
     "Evidence: promote.ts does not pass captureAll to formatPromoteFailures; merge-promote-failures.ts keeps records of URLs not attempted.",
     "Smallest fix: Pass captureAll to formatPromoteFailures and append the flag. If unticking should clear a record, do that without breaking partial runs."
+  ],
+  "closed": "2026-12-24",
+  "result": "The retry command printed after a failed --capture-all promote does not retry the failed entries",
+  "evidence": [
+    "format-promote-failures.test.ts: the printed retry command repeats --capture-all."
   ]
 }

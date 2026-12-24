@@ -1,4 +1,4 @@
-/** Every body-content message's subject and date from one sender, at or after
+/** Every body-content message's id, subject and date from one sender, at or after
  * a date, across every account - and never the body: the sweep only makes
  * triage candidates, and `body_html` for one sender alone can run to hundreds
  * of megabytes.
@@ -11,7 +11,7 @@
  * Parameters, in order: the lowercased sender address, and the inclusive
  * `YYYY-MM-DD` lower bound. */
 export const VEXA_BODY_HEADER_QUERY = `
-  SELECT m.date_utc AS date, COALESCE(m.subject, '') AS subject
+  SELECT m.id AS id, m.date_utc AS date, COALESCE(m.subject, '') AS subject
   FROM messages m
   WHERE LOWER(TRIM(m.from_addr)) = ?
     AND m.date_utc >= ?

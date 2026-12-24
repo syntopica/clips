@@ -11,7 +11,7 @@ import { readDigestSender } from './read-digest-sender.ts'
  * sender's bodies are consumed and dropped as they arrive - only the extracted
  * links are kept, which is what lets a wide window run at all. A body-content
  * sender is cheaper still: each message *is* one article, so only its subject
- * and date are ever read.
+ * and date are read, and its text only when the subject comes back within days.
  * SPEC: docs/superpowers/specs/2026-07-29-newsletter-harvest-design.md */
 export const collectDigestLinks = (
   input: CollectDigestLinksInput,
@@ -20,7 +20,7 @@ export const collectDigestLinks = (
     sender,
     ...(shape === 'digest-links'
       ? readDigestSender(sender, input.readDigests(sender))
-      : readBodySender(sender, input.readBodyHeaders(sender))),
+      : readBodySender(sender, input.since, input.readBodyHeaders(sender))),
   }))
   const links = harvests.flatMap((one) => one.links)
   const senders = harvests.map((one) => ({

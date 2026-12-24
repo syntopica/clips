@@ -3,6 +3,7 @@ import { harvestDate } from '../harvest/harvest-date.ts'
 import { HARVEST_SOURCES } from '../harvest/harvest-sources.ts'
 import { isKnownSource } from '../harvest/is-known-source.ts'
 import { promote } from '../harvest/promote/promote.ts'
+import { runAsClipWriter } from '../harvest/promote/run-as-clip-writer.ts'
 import { runHarvest } from '../harvest/run-harvest.ts'
 import type { HarvestOptions } from './harvest-options.ts'
 
@@ -26,11 +27,8 @@ export const harvest = async (
   try {
     const date = options.date ?? harvestDate(new Date())
     if (options.promote)
-      return await promote(
-        brainRepository,
-        clipsRepository,
-        date,
-        options.captureAll,
+      return await runAsClipWriter(clipsRepository, async () =>
+        promote(brainRepository, clipsRepository, date, options.captureAll),
       )
     if (!isKnownSource(options.source)) {
       process.stderr.write(

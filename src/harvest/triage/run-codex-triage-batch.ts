@@ -1,17 +1,13 @@
-import { mkdtemp, readFile, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
 import { lastLine } from '../../capture/last-line.ts'
 import { currentSyntopicaConfig } from '../../config/current-syntopica-config.ts'
-import { runCommand } from '../run-command.ts'
-import { codexTriageArguments } from './codex-triage-arguments.ts'
-import type { CodexTriageFailure } from './codex-triage-failure.ts'
 import type { CodexTriageResult } from './codex-triage-result.ts'
 import { configuredTriageTopics } from './configured-triage-topics.ts'
 import { isCodexOutOfCredits } from './is-codex-out-of-credits.ts'
+import { parseTriageVerdicts } from './parse-triage-verdicts.ts'
 import { reportTriageProcessFailure } from './report-triage-process-failure.ts'
-import { triageOutputSchema } from './triage-output-schema.ts'
+import { runCodexIn } from './run-codex-in.ts'
 import { triagePrompt } from './triage-prompt.ts'
+import { withScratchDirectory } from './with-scratch-directory.ts'
 
 /** One codex classification call, reporting the credit wall separately.
  *
@@ -29,50 +25,30 @@ import { triagePrompt } from './triage-prompt.ts'
  * more.
  *
  * The scratch directory is the working root rather than the brain, so the
- * process is never pointed at the repository it feeds. */
+ * process is never pointed at the repository it feeds.
+ *
+ * The wall is looked for only when there are no verdicts, and never in the batch
+ * that codex repeats in its output: a harvested title that quotes the message
+ * would otherwise throw the answer away and move the run to another model. */
 export const runCodexTriageBatch = async (
   batch: string,
 ): Promise<CodexTriageResult> => {
-  const scratch = await mkdtemp(join(tmpdir(), 'clips-triage-'))
-  const schemaPath = join(scratch, 'output-schema.json')
-  const lastMessagePath = join(scratch, 'last-message.json')
   const topics = configuredTriageTopics()
-  await writeFile(schemaPath, JSON.stringify(triageOutputSchema(topics)))
-  const pending = runCommand(
-    'codex',
-    codexTriageArguments(
-      triagePrompt(batch, currentSyntopicaConfig().triageProfile, topics),
-      scratch,
-      schemaPath,
-      lastMessagePath,
-    ),
-    {
-      encoding: 'utf8',
-      maxBuffer: 8 * 1024 * 1024,
-      timeout: 10 * 60 * 1000,
-      killSignal: 'SIGKILL',
-    },
+  const { message, stdout, stderr, processError } = await withScratchDirectory(
+    'clips-triage-',
+    async (scratch) =>
+      runCodexIn(
+        scratch,
+        triagePrompt(batch, currentSyntopicaConfig().triageProfile, topics),
+        topics,
+      ),
   )
-  pending.child.stdin?.end()
-
-  let stdout: string
-  let stderr: string
-  let processError: unknown = null
-  try {
-    const settled = await pending
-    stdout = settled.stdout
-    stderr = settled.stderr
-  } catch (error) {
-    // codex does not always exit non-zero on the credit wall, so both paths
-    // have to be read for it rather than only the failure one.
-    processError = error
-    const failure = error as CodexTriageFailure
-    stdout = failure.stdout ?? ''
-    stderr = failure.stderr ?? ''
-  }
-
-  const message = await readFile(lastMessagePath, 'utf8').catch(() => null)
-  const outOfCredits = isCodexOutOfCredits(stdout, stderr)
+  const outOfCredits =
+    parseTriageVerdicts(message).size === 0 &&
+    isCodexOutOfCredits(
+      stdout.replaceAll(batch, ''),
+      stderr.replaceAll(batch, ''),
+    )
   if (message === null)
     reportTriageProcessFailure(
       'codex',

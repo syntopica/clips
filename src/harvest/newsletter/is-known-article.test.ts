@@ -16,11 +16,10 @@ describe('isKnownArticle', () => {
     expect(isKnownArticle(`${OLD_ADDRESS}/2027-01-07`, keys)).toBe(false)
   })
 
-  it('knows a resend whose first message has left the window', () => {
+  it('does not take the next issue of a daily newsletter for the last one', () => {
     const keys = new Set([`${OLD_ADDRESS}/2027-01-05`])
 
-    expect(isKnownArticle(`${OLD_ADDRESS}/2027-01-07`, keys)).toBe(true)
-    expect(isKnownArticle(`${OLD_ADDRESS}/2027-01-08`, keys)).toBe(false)
+    expect(isKnownArticle(`${OLD_ADDRESS}/2027-01-06`, keys)).toBe(false)
   })
 
   it('knows a web article by its key, not its spelling', () => {

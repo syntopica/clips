@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-aa020085-16e0-40f7-a0e0-d8bf5925816f",
   "title": "The sweep marker advances although the classifier gave no verdict, so later runs never classify those articles",
-  "state": "in_progress",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "normal",
@@ -22,5 +22,10 @@
     "Failing scenario: The triage runner fails for several days (for example out of quota). Each run files the articles under Review unexamined, writes the marker and only then returns fatalLocal from reportTriageGaps. The next day reads from two days before that marker, so older unclassified mail is not read again unless --since is passed by hand. A single failed batch after a gap in runs does the same while exiting with success.",
     "Evidence: completesNewsletterSweep does not look at verdicts. triagedArticleKeys excludes UNCLASSIFIED_VERDICT so the article is offered again, which only works if the mail is read again. The articles are not lost (they are under Review in that day output) and a same-day rerun recovers.",
     "Smallest fix: Do not mark the sweep while newsletter articles carry UNCLASSIFIED_VERDICT, with an age cap like MISSING_BODY_DAYS so one unanswerable article cannot hold the window for ever."
+  ],
+  "closed": "2026-12-24",
+  "result": "The sweep marker advances although the classifier gave no verdict, so later runs never classify those articles",
+  "evidence": [
+    "run-harvest.integration.test.ts: the sweep marker is not written while a newsletter article has no verdict, for at most 7 days per article."
   ]
 }

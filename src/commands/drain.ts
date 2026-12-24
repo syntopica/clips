@@ -1,9 +1,8 @@
 import { existsSync } from 'node:fs'
 import { fetchUndrainedCaptures } from '../capture/fetch-undrained-captures.ts'
 import { EXIT_CODE } from '../cli/exit-code.ts'
-import { discoverClips } from '../clips/discover-clips.ts'
-import { clippedArticleKeys } from '../harvest/promote/clipped-article-keys.ts'
-import { drainCaptures } from './drain-captures.ts'
+import { runAsClipWriter } from '../harvest/promote/run-as-clip-writer.ts'
+import { drainIntoStore } from './drain-into-store.ts'
 import { formatDrainSummary } from './format-drain-summary.ts'
 
 /** Take the phone's captures out of the capture service and into the clip
@@ -42,24 +41,7 @@ export const drain = async (
     return EXIT_CODE.success
   }
 
-  const clippedKeys = clippedArticleKeys(await discoverClips(clipsRepository))
-  const { clipped, alreadyClipped, withoutBody, failed } = await drainCaptures(
-    captures,
-    clipsRepository,
-    clippedKeys,
+  return runAsClipWriter(clipsRepository, async () =>
+    drainIntoStore(captures, clipsRepository),
   )
-  process.stdout.write(
-    `  clips written    ${String(clipped)}\n  without a body   ${String(withoutBody)}\n  already clipped  ${String(alreadyClipped)}\n`,
-  )
-  if (failed > 0) {
-    process.stderr.write(
-      `${String(failed)} captures stay in the inbox for the next run\n`,
-    )
-    return EXIT_CODE.fatalLocal
-  }
-  if (clipped + withoutBody > 0)
-    process.stdout.write(
-      'commit the new clips in the configured capture archive, then run `clips ingest`\n',
-    )
-  return EXIT_CODE.success
 }

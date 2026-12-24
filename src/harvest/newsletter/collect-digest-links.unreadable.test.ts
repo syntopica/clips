@@ -11,6 +11,7 @@ const collect = (
   collectDigestLinks({
     readDigests: () => bodies,
     readBodyHeaders: () => [],
+    since: '2026-08-01',
     senderShapes: new Map([['digest@news.example', 'digest-links']]),
   })
 

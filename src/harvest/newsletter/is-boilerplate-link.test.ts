@@ -31,6 +31,14 @@ describe('isBoilerplateLink', () => {
     ).toBe(false)
   })
 
+  it.each([
+    'https://medium.com/@a/tuning-the-network-at-medium-scale-0123456789ab',
+    'https://medium.com/@a/why-i-work-at-medium-0123456789ab',
+    'https://medium.com/work-at-medium/an-article-0123456789ab',
+  ])('keeps %s, which only contains the words of a footer link', (url) => {
+    expect(isBoilerplateLink(url)).toBe(false)
+  })
+
   it('keeps an article whose slug merely mentions medium', () => {
     expect(
       isBoilerplateLink(

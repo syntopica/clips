@@ -2,14 +2,15 @@ import { EXIT_CODE } from '../cli/exit-code.ts'
 import type { HarvestOptions } from '../commands/harvest-options.ts'
 import { configuredRunner } from '../config/configured-runner.ts'
 import { collectHarvest } from './collect-harvest.ts'
+import { emptyHarvestExitCode } from './empty-harvest-exit-code.ts'
 import { formatHarvestSummary } from './format-harvest-summary.ts'
 import { reportTriageGaps } from './report-triage-gaps.ts'
+import { awaitsClassification } from './triage/awaits-classification.ts'
 import { classifyArticles } from './triage/classify-articles.ts'
 import { completesNewsletterSweep } from './triage/completes-newsletter-sweep.ts'
 import { harvestWindowStart } from './triage/harvest-window-start.ts'
 import { markNewsletterSweep } from './triage/mark-newsletter-sweep.ts'
-import { selectTriageRefiner } from './triage/select-triage-refiner.ts'
-import { selectTriageRunner } from './triage/select-triage-runner.ts'
+import { selectTriageStages } from './triage/select-triage-stages.ts'
 import { triagedArticleKeys } from './triage/triaged-article-keys.ts'
 import { writeTriageOutput } from './triage/write-triage-output.ts'
 
@@ -30,30 +31,21 @@ export const runHarvest = async (
     options.since === null
       ? triagedArticleKeys(brainRepository, date)
       : new Set<string>()
+  const stages = options.dryRun ? null : selectTriageStages()
   const run = await collectHarvest(options.source, date, since, triagedKeys)
   process.stdout.write(formatHarvestSummary(date, run))
   process.stdout.write(`  mail since       ${since}\n`)
   process.stdout.write(`  saved articles   ${String(run.savedCount)}\n`)
-  if (options.dryRun) {
+  if (stages === null) {
     process.stdout.write('dry run: stopping before classification\n')
     return EXIT_CODE.success
   }
-  if (run.articles.length === 0) {
-    if (run.alreadyTriaged > 0 && run.skipped === 0) {
-      process.stdout.write('nothing new since the earlier runs\n')
-      return EXIT_CODE.success
-    }
-    process.stderr.write(
-      'nothing harvested - every requested collector came back empty\n',
-    )
-    return EXIT_CODE.fatalLocal
-  }
+  if (run.articles.length === 0) return emptyHarvestExitCode(run)
 
-  const triageRunner = configuredRunner('triage')
   const triaged = await classifyArticles(
     run.articles,
-    selectTriageRunner(triageRunner),
-    selectTriageRefiner(configuredRunner('triageRefiner')),
+    stages.runner,
+    stages.refiner,
   )
   const directory = writeTriageOutput({
     brainRepository,
@@ -64,9 +56,13 @@ export const runHarvest = async (
   })
   process.stdout.write(`  triage written   ${directory}\n`)
   // A `--since` later than the window leaves mail between the two unread.
-  if (since <= windowStart && completesNewsletterSweep(run, date))
+  if (
+    since <= windowStart &&
+    completesNewsletterSweep(run, date) &&
+    !awaitsClassification(brainRepository, date, run.articles, triaged)
+  )
     markNewsletterSweep(directory, since, run.emailCount)
-  return reportTriageGaps(triaged, run.skipped, triageRunner)
+  return reportTriageGaps(triaged, run.skipped, configuredRunner('triage'))
     ? EXIT_CODE.success
     : EXIT_CODE.fatalLocal
 }

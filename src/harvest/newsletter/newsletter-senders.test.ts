@@ -10,6 +10,8 @@ import { newsletterSendersRejectedBooking } from './newsletter-senders-rejected-
 import { newsletterSendersRejected } from './newsletter-senders-rejected.ts'
 import { newsletterSenders } from './newsletter-senders.ts'
 
+const DIGEST_SENDER = 'digest@example.org'
+
 describe('configured newsletter senders', () => {
   it('loads independent accepted shapes and rejected reasons from the selected instance', () => {
     const root = makeSyntopicaConfigFixture(
@@ -19,7 +21,7 @@ describe('configured newsletter senders', () => {
     writeFileSync(
       join(root, '.config/newsletter-accepted.json'),
       JSON.stringify([
-        ['digest@example.org', 'digest-links'],
+        [DIGEST_SENDER, 'digest-links'],
         ['article@example.org', 'body-content'],
       ]),
     )
@@ -33,10 +35,10 @@ describe('configured newsletter senders', () => {
     )
     const config = loadSyntopicaConfig(root, {})
     expect(newsletterSenders(config)).toEqual([
-      'digest@example.org',
+      DIGEST_SENDER,
       'article@example.org',
     ])
-    expect(newsletterSenderShapes(config).get('digest@example.org')).toBe(
+    expect(newsletterSenderShapes(config).get(DIGEST_SENDER)).toBe(
       'digest-links',
     )
     expect(newsletterSenderShapes(config).get('article@example.org')).toBe(
@@ -51,5 +53,20 @@ describe('configured newsletter senders', () => {
     expect(newsletterSendersRejectedBooking(config)).toEqual([
       ['booking@example.org', 'Booking correspondence.'],
     ])
+  })
+
+  it('names the file and the sender of a shape it does not know', () => {
+    const root = makeSyntopicaConfigFixture(
+      mkdtempSync(join(tmpdir(), 'newsletter-config-')),
+    )
+    mkdirSync(join(root, '.config'))
+    writeFileSync(
+      join(root, '.config/newsletter-accepted.json'),
+      JSON.stringify([[DIGEST_SENDER, 'digest-link']]),
+    )
+
+    expect(() => newsletterSenderShapes(loadSyntopicaConfig(root, {}))).toThrow(
+      /newsletter-accepted\.json.*digest@example\.org.*"digest-link"/u,
+    )
   })
 })

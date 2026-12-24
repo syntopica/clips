@@ -1,9 +1,9 @@
 import { createHash } from 'node:crypto'
 import { currentSyntopicaConfig } from '../../config/current-syntopica-config.ts'
 import { awaitWorkerOutput } from '../../worker/await-worker-output.ts'
-import { submitWorkerJob } from '../../worker/submit-worker-job.ts'
 import type { WorkerTiming } from '../../worker/worker-timing.ts'
 import { configuredTriageTopics } from './configured-triage-topics.ts'
+import { submitTriageJob } from './submit-triage-job.ts'
 import { triageOutputSchema } from './triage-output-schema.ts'
 import { triagePrompt } from './triage-prompt.ts'
 import type { TriageRunner } from './triage-runner.ts'
@@ -22,8 +22,8 @@ import type { TriageRunner } from './triage-runner.ts'
  * codex refiner has always sent to its provider. A cloud CLI is what this pass
  * is for; the local model already did the first one.
  *
- * `waitMs` covers a queue parked behind a quota wall. When it runs out the
- * batch keeps its first-pass verdict, and a rerun collects the same job by its
+ * `waitMs` covers a queue parked behind a quota wall. When it runs out,
+ * or the coordinator does not take the job, the batch keeps its first-pass verdict, and a rerun collects the same job by its
  * key. */
 export const workerRefineRunner = (timing: WorkerTiming): TriageRunner => ({
   run: async (batch) => {
@@ -34,10 +34,9 @@ export const workerRefineRunner = (timing: WorkerTiming): TriageRunner => ({
       topics,
     )
     const digest = createHash('sha256').update(prompt).digest('hex')
-    const jobId = await submitWorkerJob({
+    const jobId = await submitTriageJob('clips.refine', {
       contract: 1,
       kind: 'task',
-      queue: 'clips.refine',
       idempotency_key: `refine:${digest}`,
       priority: 50,
       privacy: 'internal',
@@ -49,6 +48,6 @@ export const workerRefineRunner = (timing: WorkerTiming): TriageRunner => ({
         output_schema: triageOutputSchema(topics),
       },
     })
-    return awaitWorkerOutput(jobId, timing)
+    return jobId === null ? null : awaitWorkerOutput(jobId, timing)
   },
 })

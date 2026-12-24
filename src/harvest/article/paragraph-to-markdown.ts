@@ -7,9 +7,9 @@ import { PARAGRAPH_PREFIXES } from './paragraph-prefixes.ts'
  * cannot produce a stray blank block.
  *
  * `PRE` deliberately skips `applyMarkups`: a markup offset inside a code block
- * would inject `**` or a backtick into source the reader is meant to copy. `IMG`
- * carries its own image id and no text; without an id there is nothing to point
- * at, so it is skipped. Everything else is a prefix plus the marked-up text,
+ * would inject `**` or a backtick into source the reader is meant to copy. The text of an
+ * `IMG` is its caption, which often names the source of a chart, so it stays
+ * even without an image id to point at. Everything else is a prefix plus the marked-up text,
  * and an unknown type falls through to the bare text rather than being lost -
  * that is what `MIXTAPE_EMBED` (whose text is the embedded link's title) and
  * `IFRAME` (whose text is empty) do today.
@@ -20,8 +20,10 @@ export const paragraphToMarkdown = (paragraph: MediumParagraph): string => {
 
   if (paragraph.type === 'IMG') {
     const image = paragraph.metadata ?? { id: null, alt: null }
-    if (typeof image.id !== 'string') return ''
-    return `![${image.alt ?? ''}](https://miro.medium.com/v2/${image.id})`
+    const caption = applyMarkups(paragraph.text, paragraph.markups)
+    if (typeof image.id !== 'string') return caption
+    const link = `![${image.alt ?? ''}](https://miro.medium.com/v2/${image.id})`
+    return caption === '' ? link : `${link}\n${caption}`
   }
 
   const prefix = PARAGRAPH_PREFIXES[paragraph.type] ?? ''

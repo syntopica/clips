@@ -1,7 +1,9 @@
 import { currentSyntopicaConfig } from '../config/current-syntopica-config.ts'
 import type { CollectedDigestLinks } from './collected-digest-links.ts'
+import { daysBefore } from './days-before.ts'
 import { collectDigestLinks } from './newsletter/collect-digest-links.ts'
 import { newsletterSenderShapes } from './newsletter/newsletter-sender-shapes.ts'
+import { RESEND_DAYS } from './newsletter/resend-days.ts'
 import { readVexaBodyHeaders } from './read-vexa-body-headers.ts'
 import { readVexaDigests } from './read-vexa-digests.ts'
 
@@ -18,7 +20,9 @@ export const collectNewsletterArticles = (
   try {
     return collectDigestLinks({
       readDigests: (sender) => readVexaDigests(sender, since),
-      readBodyHeaders: (sender) => readVexaBodyHeaders(sender, since),
+      readBodyHeaders: (sender) =>
+        readVexaBodyHeaders(sender, daysBefore(since, RESEND_DAYS)),
+      since,
       senderShapes: newsletterSenderShapes(currentSyntopicaConfig()),
     })
   } catch (error) {

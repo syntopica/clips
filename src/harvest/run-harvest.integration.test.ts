@@ -9,7 +9,9 @@ import type { HarvestedArticle } from './newsletter/harvested-article.ts'
 import { runHarvest } from './run-harvest.ts'
 import { classifyArticles } from './triage/classify-articles.ts'
 import { NEWSLETTER_SWEEP_MARKER } from './triage/newsletter-sweep-marker.ts'
+import { selectTriageRunner } from './triage/select-triage-runner.ts'
 import type { TriageVerdict } from './triage/triage-verdict.ts'
+import { UNCLASSIFIED_VERDICT } from './triage/unclassified-verdict.ts'
 
 vi.mock('./collect-newsletter-articles.ts')
 vi.mock('./collect-medium-articles.ts')
@@ -24,11 +26,12 @@ vi.mock('./triage/select-triage-runner.ts')
 vi.mock('./triage/select-triage-refiner.ts')
 
 const DATE = '2026-08-08'
+const EARLIER = '2026-08-07'
 
 const article = (name: string): HarvestedArticle => ({
   url: `https://example.com/${name}`,
   title: name,
-  firstSeen: '2026-08-07',
+  firstSeen: EARLIER,
   sender: 'digest@news.example',
   count: 1,
 })
@@ -141,7 +144,7 @@ describe('runHarvest', () => {
 
   it('offers an article once across overlapping windows', async () => {
     sweep(['one'])
-    await harvest(null, '2026-08-07')
+    await harvest(null, EARLIER)
     sweep(['one', 'two'])
     await harvest()
 
@@ -156,11 +159,56 @@ describe('runHarvest', () => {
   it('offers an article again when no classifier ever answered for it', async () => {
     sweep(['one'])
     verdict({ reason: 'no verdict returned by the classifier' })
-    await harvest(null, '2026-08-07')
+    await harvest(null, EARLIER)
     verdict()
     await harvest()
 
     expect(readFileSync(listed('agents'), 'utf8')).toContain('[one]')
+  })
+
+  it('does not move the window past an article the classifier never answered for', async () => {
+    const marker = (date: string): boolean =>
+      existsSync(join(listed('agents', date), '..', NEWSLETTER_SWEEP_MARKER))
+    sweep(['one'])
+    verdict({ reason: 'no verdict returned by the classifier' })
+    await harvest(null, EARLIER)
+    expect(marker(EARLIER)).toBe(false)
+
+    await harvest(null, '2026-08-14')
+    expect(marker('2026-08-14')).toBe(true)
+  })
+
+  it('moves the window when only a reading-list article got no answer', async () => {
+    sweep(['one'])
+    vi.mocked(collectMediumArticles).mockResolvedValue([
+      { ...article('saved'), sender: 'medium-list' },
+    ])
+    vi.mocked(classifyArticles).mockImplementation(async (articles) =>
+      Promise.resolve(
+        articles.map(({ url, title, firstSeen, sender }) => ({
+          url,
+          title,
+          firstSeen,
+          ...(sender === 'medium-list'
+            ? UNCLASSIFIED_VERDICT
+            : { bucket: 'ingest', topic: 'agents', reason: 'why' }),
+        })),
+      ),
+    )
+    await harvest()
+
+    const marker = join(listed('agents'), '..', NEWSLETTER_SWEEP_MARKER)
+    expect(existsSync(marker)).toBe(true)
+  })
+
+  it('refuses a runner it does not know before it collects anything', async () => {
+    vi.mocked(selectTriageRunner).mockImplementationOnce(() => {
+      throw new Error('Unknown triage runner')
+    })
+    vi.mocked(collectNewsletterArticles).mockClear()
+
+    await expect(harvest()).rejects.toThrow('Unknown triage runner')
+    expect(collectNewsletterArticles).not.toHaveBeenCalled()
   })
 
   it('does not move the window past a message without a body', async () => {

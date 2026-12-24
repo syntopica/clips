@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-a006c8c1-7888-4adb-b707-d4eabb814c30",
   "title": "Image captions of Medium articles are dropped from the captured text",
-  "state": "in_progress",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "low",
@@ -21,5 +21,10 @@
   ],
   "done_when": [
     "A test with an IMG paragraph that has text finds the caption in the markdown."
+  ],
+  "closed": "2026-12-24",
+  "result": "Image captions of Medium articles are dropped from the captured text",
+  "evidence": [
+    "paragraph-to-markdown.test.ts: the caption of an image follows on the next line."
   ]
 }

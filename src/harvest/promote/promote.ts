@@ -2,12 +2,12 @@ import { EXIT_CODE } from '../../cli/exit-code.ts'
 import { discoverClips } from '../../clips/discover-clips.ts'
 import { triageOutputPath } from '../triage/triage-output-path.ts'
 import { clippedArticleKeys } from './clipped-article-keys.ts'
+import { cookiesFor } from './cookies-for.ts'
 import { formatEmptyRun } from './format-empty-run.ts'
 import { formatPromoteFailures } from './format-promote-failures.ts'
 import { formatPromotionSummary } from './format-promotion-summary.ts'
 import { formatSkippedArticles } from './format-skipped-articles.ts'
 import { HARVEST_CLIP_SOURCE } from './harvest-clip-source.ts'
-import { mediumCookieJar } from './medium-cookie-jar.ts'
 import { promoteArticles } from './promote-articles.ts'
 import { readTickedArticles } from './read-ticked-articles.ts'
 import { recordPromoteOutcome } from './record-promote-outcome.ts'
@@ -48,7 +48,7 @@ export const promote = async (
   const { written, failures } = await promoteArticles({
     articles: fresh,
     clippedFrom: HARVEST_CLIP_SOURCE,
-    cookies: mediumCookieJar(),
+    cookies: cookiesFor(fresh),
     clipsRepository,
     now: new Date(),
   })
@@ -61,7 +61,9 @@ export const promote = async (
     new Date().toISOString(),
   )
   process.stdout.write(`  clips written    ${String(written)}\n`)
-  process.stdout.write(formatPromoteFailures(outstanding, date))
+  process.stdout.write(
+    formatPromoteFailures(outstanding, date, captureAll, ticked),
+  )
   if (failures.length > 0) {
     process.stderr.write(
       `${String(failures.length)} of ${String(fresh.length)} articles could not be fetched\n`,

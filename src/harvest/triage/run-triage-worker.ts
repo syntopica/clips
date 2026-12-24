@@ -1,10 +1,10 @@
 import { createHash } from 'node:crypto'
 import { currentSyntopicaConfig } from '../../config/current-syntopica-config.ts'
 import { awaitWorkerOutput } from '../../worker/await-worker-output.ts'
-import { submitWorkerJob } from '../../worker/submit-worker-job.ts'
 import { workerModel } from '../../worker/worker-model.ts'
 import type { WorkerTiming } from '../../worker/worker-timing.ts'
 import { configuredTriageTopics } from './configured-triage-topics.ts'
+import { submitTriageJob } from './submit-triage-job.ts'
 import { triageOutputSchema } from './triage-output-schema.ts'
 import { triagePrompt } from './triage-prompt.ts'
 import type { TriageRunner } from './triage-runner.ts'
@@ -25,7 +25,8 @@ import type { TriageRunner } from './triage-runner.ts'
  * The queue name is this engine's, and the instance grants it to a producer.
  *
  * `waitMs` covers a queue that is not reached at once - the node yields to its
- * user and to memory pressure. When it runs out the batch degrades to
+ * user and to memory pressure. When it runs out, or the coordinator does not
+ * take the job, the batch degrades to
  * `review`, and a rerun collects the same job by its key. */
 export const workerTriageRunner = (
   timing: WorkerTiming,
@@ -42,10 +43,9 @@ export const workerTriageRunner = (
     const digest = createHash('sha256')
       .update(`${model}\n${prompt}`)
       .digest('hex')
-    const jobId = await submitWorkerJob({
+    const jobId = await submitTriageJob('clips.triage', {
       contract: 1,
       kind: 'inference',
-      queue: 'clips.triage',
       idempotency_key: `triage:${digest}`,
       priority: 50,
       privacy: 'personal',
@@ -57,6 +57,6 @@ export const workerTriageRunner = (
         options: { temperature: 0 },
       },
     })
-    return awaitWorkerOutput(jobId, timing)
+    return jobId === null ? null : awaitWorkerOutput(jobId, timing)
   },
 })

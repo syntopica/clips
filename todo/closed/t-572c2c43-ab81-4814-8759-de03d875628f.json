@@ -2,16 +2,25 @@
   "tadu": 2,
   "id": "t-572c2c43-ab81-4814-8759-de03d875628f",
   "title": "A daily newsletter that never changes its subject gives one article for up to three issues",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "src/harvest/newsletter/body-message-links.ts takes messages with one sender and subject within RESEND_DAYS (2) of the first for one resent article. That is right for an announcement sent three times, and wrong for a daily issue with a fixed subject: only the first of each three days is offered. Subject and date cannot tell the two apart; the message text can. Next step: compare the text of the messages before joining them."
   ],
   "done_when": [
     "A test keeps two messages with one subject and different text as two articles, and a real resend as one."
+  ],
+  "closed": "2026-12-24",
+  "result": "A daily newsletter that never changes its subject gives one article for up to three issues",
+  "evidence": [
+    "body-message-links.test.ts: six daily issues with one subject are each offered once, and an announcement sent on day 0 and day 2 is offered once, also when the window starts between them. Messages are compared by their text."
   ]
 }

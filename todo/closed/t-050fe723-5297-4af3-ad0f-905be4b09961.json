@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-050fe723-5297-4af3-ad0f-905be4b09961",
   "title": "Small configuration gaps: a private page named in an error, and tests skipped in a worktree",
-  "state": "in_progress",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "low",
@@ -21,5 +21,10 @@
   ],
   "done_when": [
     "The message names no instance page, and the Python tests run from a worktree when BRAIN_ENGINE_ROOT is set."
+  ],
+  "closed": "2026-12-24",
+  "result": "Small configuration gaps: a private page named in an error, and tests skipped in a worktree",
+  "evidence": [
+    "read-capture-token.test.ts: the message names the setting and no page. tests/test_brain_engine_path.py: BRAIN_ENGINE_ROOT is honoured, and lefthook.yml sets it for the Python gate."
   ]
 }

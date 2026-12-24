@@ -1,6 +1,7 @@
 import { DatabaseSync } from 'node:sqlite'
 import type { BodyHeader } from './newsletter/body-header.ts'
 import { VEXA_BODY_HEADER_QUERY } from './newsletter/vexa-body-header-query.ts'
+import { vexaBodyTextKey } from './newsletter/vexa-body-text-key.ts'
 import { VEXA_DATABASE_PATH } from './newsletter/vexa-database-path.ts'
 
 /** One body-content sender's message headers since a date, from every account
@@ -25,10 +26,15 @@ export function* readVexaBodyHeaders(
       if (
         typeof row['date'] !== 'string' ||
         typeof row['subject'] !== 'string' ||
+        typeof row['id'] !== 'string' ||
         row['subject'].trim() === ''
       )
         continue
-      yield { date: row['date'].slice(0, 10), subject: row['subject'] }
+      yield {
+        date: row['date'].slice(0, 10),
+        subject: row['subject'],
+        textKey: vexaBodyTextKey(row['id']),
+      }
     }
   } finally {
     database.close()

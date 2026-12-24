@@ -18,6 +18,13 @@ const SENDER_SHAPES: ReadonlyMap<string, SenderShape> = new Map([
   [OPENAI_SENDER, 'body-content'],
 ])
 const DIGEST_DATE = '2026-07-28'
+const SINCE = '2026-07-01'
+
+const message = (date: string, subject: string): BodyHeader => ({
+  date,
+  subject,
+  textKey: () => 'text',
+})
 
 const fromMedium = (sender: string, bodies: DigestBody[]): DigestBody[] =>
   sender === MEDIUM_SENDER ? bodies : []
@@ -36,6 +43,7 @@ describe('collectDigestLinks', () => {
           { date: '2026-07-20', body: `## [Agent Memory](${url}?source=b)` },
         ]),
       readBodyHeaders: noBodies,
+      since: SINCE,
       senderShapes: SENDER_SHAPES,
     })
 
@@ -50,6 +58,7 @@ describe('collectDigestLinks', () => {
       readDigests: (sender) =>
         fromMedium(sender, [{ date: DIGEST_DATE, body: '' }]),
       readBodyHeaders: noBodies,
+      since: SINCE,
       senderShapes: SENDER_SHAPES,
     })
 
@@ -69,6 +78,7 @@ describe('collectDigestLinks', () => {
           },
         ]),
       readBodyHeaders: noBodies,
+      since: SINCE,
       senderShapes: SENDER_SHAPES,
     })
 
@@ -90,6 +100,7 @@ describe('collectDigestLinks', () => {
         }
       },
       readBodyHeaders: noBodies,
+      since: SINCE,
       senderShapes: SENDER_SHAPES,
     })
 
@@ -104,8 +115,9 @@ describe('collectDigestLinks', () => {
       readDigests: noDigests,
       readBodyHeaders: (sender) =>
         sender === BODY_SENDER
-          ? [{ date: '2026-08-06', subject: 'How to  Serve\n5 Models' }]
+          ? [message('2026-08-06', 'How to  Serve\n5 Models')]
           : [],
+      since: SINCE,
       senderShapes: SENDER_SHAPES,
     })
 
@@ -125,11 +137,12 @@ describe('collectDigestLinks', () => {
       readBodyHeaders: (sender) =>
         sender === OPENAI_SENDER
           ? [
-              { date: '2026-07-30', subject: 'Lower GPT-5.6 pricing' },
-              { date: '2026-07-31', subject: 'Lower GPT-5.6 pricing' },
-              { date: '2026-07-31', subject: 'Lower GPT-5.6 pricing' },
+              message('2026-07-30', 'Lower GPT-5.6 pricing'),
+              message('2026-07-31', 'Lower GPT-5.6 pricing'),
+              message('2026-07-31', 'Lower GPT-5.6 pricing'),
             ]
           : [],
+      since: SINCE,
       senderShapes: SENDER_SHAPES,
     })
 
@@ -139,16 +152,32 @@ describe('collectDigestLinks', () => {
     expect(result.articles[0]?.firstSeen).toBe('2026-07-30')
   })
 
+  it('reads mail from before the window without counting it', () => {
+    const result = collectDigestLinks({
+      readDigests: noDigests,
+      readBodyHeaders: (sender) =>
+        sender === BODY_SENDER
+          ? [message('2026-06-29', 'Old'), message('2026-07-02', 'New')]
+          : [],
+      since: SINCE,
+      senderShapes: SENDER_SHAPES,
+    })
+
+    expect(result.emailCount).toBe(1)
+    expect(result.articles.map(({ title }) => title)).toEqual(['New'])
+  })
+
   it('keeps a subject that returns every week as an article each time', () => {
     const result = collectDigestLinks({
       readDigests: noDigests,
       readBodyHeaders: (sender) =>
         sender === BODY_SENDER
           ? [
-              { date: '2026-08-06', subject: 'Weekly roundup' },
-              { date: '2026-08-13', subject: 'Weekly roundup' },
+              message('2026-08-06', 'Weekly roundup'),
+              message('2026-08-13', 'Weekly roundup'),
             ]
           : [],
+      since: SINCE,
       senderShapes: SENDER_SHAPES,
     })
 
@@ -167,6 +196,7 @@ describe('collectDigestLinks', () => {
         bodyAsked.push(sender)
         return []
       },
+      since: SINCE,
       senderShapes: SENDER_SHAPES,
     })
 

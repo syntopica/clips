@@ -124,6 +124,20 @@ describe('workerTriageRunner', () => {
     expect(calls.at(-1)?.path).toBe('/v1/jobs/j-2/ack')
   })
 
+  it.each([
+    ['the coordinator answers 5xx', 503, 'queued'],
+    ['every key of the content is used', 200, 'succeeded'],
+  ])('gives no verdict and goes on when %s', async (_why, status, state) => {
+    vi.spyOn(process.stderr, 'write').mockReturnValue(true)
+    route = (method) =>
+      method === 'POST'
+        ? [status, { id: 'j-9', created: false }]
+        : [200, { state, result: null }]
+    await expect(
+      withConfig(async () => workerTriageRunner(timing).run('1\tt\tt')),
+    ).resolves.toBeNull()
+  })
+
   it('walks past a key whose job already ended with nothing to collect', async () => {
     route = (method, path, body) => {
       if (method === 'POST' && path === '/v1/jobs') {

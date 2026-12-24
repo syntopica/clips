@@ -18,9 +18,11 @@ describe('workerRefineRunner', () => {
   let server: Server
   let calls: { method: string; path: string; body: unknown }[]
   let jobState: unknown
+  let status: number
 
   beforeEach(async () => {
     calls = []
+    status = 200
     jobState = {
       state: 'succeeded',
       result: {
@@ -44,7 +46,7 @@ describe('workerRefineRunner', () => {
             : method === 'GET'
               ? jobState
               : {}
-        response.writeHead(200, { 'Content-Type': 'application/json' })
+        response.writeHead(status, { 'Content-Type': 'application/json' })
         response.end(JSON.stringify(payload))
       }
     }
@@ -81,6 +83,25 @@ describe('workerRefineRunner', () => {
     expect(input['inputs']).toEqual([])
     expect(input['output_schema']).toBeTypeOf('object')
     expect(calls.at(-1)?.path).toBe('/v1/jobs/j-1/ack')
+  })
+
+  it('keeps the first verdicts when the job cannot be submitted', async () => {
+    vi.spyOn(process.stderr, 'write').mockReturnValue(true)
+    status = 503
+    await expect(
+      withFixtureSyntopicaConfig(async () =>
+        workerRefineRunner({ pollMs: 0, waitMs: 1_000 }).run('1\tt\tt'),
+      ),
+    ).resolves.toBeNull()
+  })
+
+  it('still stops the run when the coordinator refuses the token', async () => {
+    status = 401
+    await expect(
+      withFixtureSyntopicaConfig(async () =>
+        workerRefineRunner({ pollMs: 0, waitMs: 1_000 }).run('1\tt\tt'),
+      ),
+    ).rejects.toThrow('401')
   })
 
   it("stops waiting on a task parked behind its runner's quota wall", async () => {

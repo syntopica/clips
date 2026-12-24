@@ -10,10 +10,10 @@ const location = {
 describe('matchesBodyArticle', () => {
   it.each([
     ['2026-08-06', true],
-    ['2026-08-08', true],
+    ['2026-08-07', false],
     ['2026-08-13', false],
     ['2026-07-30', false],
-  ])('takes the message or its resend: sent %s, %s', (sent, expected) => {
+  ])('takes only a message of that day: sent %s, %s', (sent, expected) => {
     expect(matchesBodyArticle(location, 'Weekly roundup', sent)).toBe(expected)
   })
 

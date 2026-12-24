@@ -1,34 +1,41 @@
-import { daysBefore } from '../days-before.ts'
 import { bodyArticleUrl } from './body-article-url.ts'
 import type { BodyHeader } from './body-header.ts'
+import type { BodySeries } from './body-series.ts'
 import { bodySubjectSlug } from './body-subject-slug.ts'
 import { collapseWhitespace } from './collapse-whitespace.ts'
 import type { DatedDigestLink } from './dated-digest-link.ts'
-import { RESEND_DAYS } from './resend-days.ts'
+import { isResend } from './is-resend.ts'
 
-/** One link per body-content message, oldest first. A message sent again within
- * `RESEND_DAYS` takes the address of the first one, so the deduplication that
- * follows sees one article. */
+/** One link per body-content message sent on `since` or later, oldest first. A
+ * message sent again takes the address of the first one, so the deduplication
+ * that follows sees one article.
+ *
+ * `headers` start `RESEND_DAYS` before `since`. Without those days the address
+ * of a resend changes once its first message has left the window, and the
+ * article is offered again. */
 export const bodyMessageLinks = (
   sender: string,
+  since: string,
   headers: Iterable<BodyHeader>,
 ): DatedDigestLink[] => {
-  const firstOfSeries = new Map<string, string>()
+  const known: BodySeries[] = []
   return [...headers]
     .toSorted((left, right) => left.date.localeCompare(right.date))
-    .map(({ date, subject }) => {
+    .map((header) => {
+      const { date, subject, textKey } = header
       const slug = bodySubjectSlug(subject)
-      const first = firstOfSeries.get(slug)
-      const resent =
-        first !== undefined && date <= daysBefore(first, -RESEND_DAYS)
-      const start = resent ? first : date
-      firstOfSeries.set(slug, start)
+      let series = known.find((one) => isResend(one, slug, header))
+      if (series === undefined) {
+        series = { slug, start: date, textKey }
+        known.push(series)
+      }
       return {
-        url: bodyArticleUrl(sender, subject, start),
+        url: bodyArticleUrl(sender, subject, series.start),
         title: collapseWhitespace(subject),
         headingLevel: null,
         date,
         sender,
       }
     })
+    .filter((link) => link.date >= since)
 }

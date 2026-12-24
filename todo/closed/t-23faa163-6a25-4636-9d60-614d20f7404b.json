@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-23faa163-6a25-4636-9d60-614d20f7404b",
   "title": "A misspelled sender shape in the newsletter config is silently treated as body-content",
-  "state": "in_progress",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "low",
@@ -19,5 +19,10 @@
     "Failing scenario: The accepted-senders file holds [address, \"digest-link\"]. Each digest email becomes one article titled by its subject and the linked articles are never extracted. No error is shown.",
     "Evidence: The string is cast to SenderShape unchecked and collect-digest-links.ts treats anything but digest-links as body-content. No validation elsewhere.",
     "Smallest fix: Validate the value in newsletter-sender-shapes.ts (not readSenderPairs, whose second value is free text for rejected lists) and throw naming the file and the address."
+  ],
+  "closed": "2026-12-24",
+  "result": "A misspelled sender shape in the newsletter config is silently treated as body-content",
+  "evidence": [
+    "newsletter-senders.test.ts: an unknown sender shape is refused with the file, the address and the value."
   ]
 }

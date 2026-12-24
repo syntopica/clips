@@ -15,7 +15,7 @@ import { matchesBodyArticle } from './matches-body-article.ts'
 export const readVexaBodyArticle = (
   location: BodyArticleLocation,
 ): BodyArticle => {
-  const { sender, slug } = location
+  const { sender, slug, date: day } = location
   const database = new DatabaseSync(VEXA_DATABASE_PATH, {
     readOnly: true,
     timeout: 30_000,
@@ -42,5 +42,7 @@ export const readVexaBodyArticle = (
   } finally {
     database.close()
   }
-  throw new Error(`no message from ${sender} matches subject slug "${slug}"`)
+  throw new Error(
+    `no message from ${sender} matches subject slug "${slug}"${day === null ? '' : ` on ${day}`}`,
+  )
 }

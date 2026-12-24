@@ -92,6 +92,20 @@ describe('paragraphToMarkdown', () => {
     ).toBe('![a chart](https://miro.medium.com/v2/1*x.png)')
   })
 
+  it('keeps the caption of an image, with its markups', () => {
+    const caption = {
+      metadata: { id: '1*x.png', alt: null },
+      markups: [{ type: 'STRONG', start: 0, end: 6 }],
+    }
+
+    expect(paragraphToMarkdown(paragraph('IMG', 'Source: a', caption))).toBe(
+      '![](https://miro.medium.com/v2/1*x.png)\n**Source**: a',
+    )
+    expect(
+      paragraphToMarkdown(paragraph('IMG', 'Source: a', { metadata: null })),
+    ).toBe('Source: a')
+  })
+
   it('skips an image with no metadata id', () => {
     expect(paragraphToMarkdown(paragraph('IMG', '', { metadata: null }))).toBe(
       '',
