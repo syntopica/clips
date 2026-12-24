@@ -3,6 +3,7 @@ import type { ReviewOutcome } from '../review/review-outcome.ts'
 import { reviewSummary } from '../review/review-summary.ts'
 import { readPageText } from '../validation/read-page-text.ts'
 import type { ReviewClipDiffInput } from './review-clip-diff-input.ts'
+import { worktreeChangedPaths } from './worktree-changed-paths.ts'
 import { worktreeDiff } from './worktree-diff.ts'
 
 /** Step 8: put the validated diff in front of the reviewer, with the full
@@ -14,6 +15,7 @@ export const reviewClipDiff = async (
     summary: await reviewSummary(input.worktree, input.clip, input.paths),
     authorModel: input.authorModel,
     clipId: input.clip.metadata.clip_id,
+    changedPaths: async () => worktreeChangedPaths(input.worktree, input.paths),
     fullDiff: async () => {
       const diff = await worktreeDiff(input.worktree, input.paths)
       const notes = await Promise.all(

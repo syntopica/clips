@@ -54,11 +54,13 @@ describe('a wiki nested under brain/', () => {
       expect(
         sensitiveDiffRefusal(
           'diff --git a/brain/business/keys.md b/brain/business/keys.md\n',
+          [],
         ),
       ).toContain('business/')
       expect(
         sensitiveDiffRefusal(
           'diff --git a/brain/notes/a.md b/brain/notes/a.md\n',
+          [],
         ),
       ).toBeNull()
     })

@@ -17,6 +17,8 @@ export const synthesisModelNames = (
 ): readonly string[] => {
   if (name === undefined || name === 'fallback' || name === 'agy')
     return ['agy-fine', 'agy-bulk']
+  // A person's own Claude session, which is no tier this lane grades on.
+  if (name === 'manual') return []
   if (name === 'agy-fine') return ['agy-fine']
   if (name === 'agy-bulk') return ['agy-bulk']
   if (name === 'codex') return ['codex']

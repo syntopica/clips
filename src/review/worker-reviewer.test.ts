@@ -41,6 +41,7 @@ const review = async (port: WorkerSynthesisPort, authorModel: string) =>
     authorModel,
     clipId: '01M098Y2MEC0V8XXXXXXXXXXXX',
     fullDiff: async () => Promise.resolve(DIFF),
+    changedPaths: async () => Promise.resolve(['brain/topics/x.md']),
   })
 
 describe('workerReviewer', () => {

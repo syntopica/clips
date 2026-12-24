@@ -1,20 +1,20 @@
-/** Whether a clip's state may be published to the capture service.
+import { currentSyntopicaConfig } from '../config/current-syntopica-config.ts'
+import { syntopicaConfigContext } from '../config/syntopica-config-context.ts'
+
+/** Whether a clip's state may be published to the capture service: the
+ * instance's `capture.mirror`, which the loader lets `CAPTURE_MIRROR` override.
+ * Until 2026-12-24 only the variable was read and a missing one counted as on,
+ * so an instance that had turned mirroring off was still sending its clips.
  *
- * It exists because the test suite reached production. `ingest.integration.test`
- * runs a whole ingest against throwaway git repositories, `reconcileClip` now
- * mirrors at the end of that, and the shell that runs the tests exports
- * `CAPTURE_TOKEN` from `~/.config/secrets/agent-env.zsh` - so a green test run wrote a
- * `https://example.com/` row into the live inbox on 2026-08-04.
- *
- * Mocking the mirror in that one file would have fixed that one file. The guard
- * lives here instead, because the next end-to-end test to be written would have
- * reached production too, and nothing about its name would have said so.
- *
- * `CAPTURE_MIRROR=on` forces it back on, which is how the mirror's own tests
- * exercise the request path. */
+ * A test run counts only a configuration the test put in scope itself. On
+ * 2026-08-04 a green run of the ingest integration suite wrote a row into the
+ * live inbox, because the shell exported `CAPTURE_TOKEN`; an instance found
+ * through that same shell must not turn the mirror on for a test. */
 export const mirroringIsEnabled = (): boolean => {
-  const setting = process.env['CAPTURE_MIRROR']
-  if (setting === 'off') return false
-  if (setting === 'on') return true
-  return process.env['VITEST'] === undefined
+  if (
+    process.env['VITEST'] !== undefined &&
+    syntopicaConfigContext.getStore() === undefined
+  )
+    return false
+  return currentSyntopicaConfig().captureMirror
 }

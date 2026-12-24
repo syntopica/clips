@@ -1,4 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { buildSyntopicaConfig } from '../config/build-syntopica-config.ts'
+import { mergeSyntopicaDocuments } from '../config/merge-syntopica-documents.ts'
+import { withSyntopicaConfig } from '../config/with-syntopica-config.ts'
+import { syntopicaConfigTestState } from '../testing/syntopica-config-test-state.ts'
+import type { MirrorClipStateInput } from './mirror-clip-state-input.ts'
 import { mirrorClipState } from './mirror-clip-state.ts'
 
 const CAPTURE_TOKEN = 'test-token'
@@ -16,6 +21,25 @@ const input = {
   clipDir: 'clips/processed/2026/08/a-clip',
 }
 
+/** Mirrors from an instance that sets `capture.mirror`, or leaves it out. */
+const mirroring = async (
+  mirror: boolean | undefined,
+  clip: MirrorClipStateInput,
+): Promise<void> => {
+  const { document, origins, data, schema } = syntopicaConfigTestState()
+  const config = buildSyntopicaConfig({
+    document:
+      mirror === undefined
+        ? document
+        : mergeSyntopicaDocuments(document, { capture: { mirror } }),
+    origins,
+    root: data,
+    environ: {},
+    schema,
+  })
+  return withSyntopicaConfig(config, async () => mirrorClipState(clip))
+}
+
 afterEach(() => {
   vi.unstubAllGlobals()
   vi.unstubAllEnvs()
@@ -31,8 +55,18 @@ describe('mirrorClipState', () => {
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
+  it.each([false, undefined])(
+    'sends nothing when capture.mirror is %s',
+    async (mirror) => {
+      vi.stubEnv('CAPTURE_TOKEN', CAPTURE_TOKEN)
+      const fetchMock = vi.fn()
+      vi.stubGlobal('fetch', fetchMock)
+      await mirroring(mirror, input)
+      expect(fetchMock).not.toHaveBeenCalled()
+    },
+  )
+
   it('records the URL, then pushes the state to the capture it names', async () => {
-    vi.stubEnv('CAPTURE_MIRROR', 'on')
     vi.stubEnv('CAPTURE_TOKEN', CAPTURE_TOKEN)
     const calls: { url: string; method: string; body: unknown }[] = []
     vi.stubGlobal(
@@ -51,7 +85,7 @@ describe('mirrorClipState', () => {
       }),
     )
 
-    await mirrorClipState(input)
+    await mirroring(true, input)
 
     expect(calls[0]?.method).toBe('POST')
     expect(calls[0]?.url).toContain('/api/capture')
@@ -64,11 +98,10 @@ describe('mirrorClipState', () => {
   })
 
   it('sends nothing for a vexa:// identity the service cannot hold', async () => {
-    vi.stubEnv('CAPTURE_MIRROR', 'on')
     vi.stubEnv('CAPTURE_TOKEN', CAPTURE_TOKEN)
     const fetchMock = vi.fn()
     vi.stubGlobal('fetch', fetchMock)
-    await mirrorClipState({
+    await mirroring(true, {
       ...input,
       url: 'vexa://kube.today/newsletter/some-issue',
     })
@@ -76,35 +109,32 @@ describe('mirrorClipState', () => {
   })
 
   it('swallows a service that is down, because the ledger is the truth', async () => {
-    vi.stubEnv('CAPTURE_MIRROR', 'on')
     vi.stubEnv('CAPTURE_TOKEN', CAPTURE_TOKEN)
     vi.spyOn(console, 'warn').mockImplementation(() => undefined)
     vi.stubGlobal(
       'fetch',
       vi.fn(async () => Promise.reject(new Error('ECONNREFUSED'))),
     )
-    await expect(mirrorClipState(input)).resolves.toBeUndefined()
+    await expect(mirroring(true, input)).resolves.toBeUndefined()
   })
 
   it('swallows a refusal from the service rather than failing an ingest', async () => {
-    vi.stubEnv('CAPTURE_MIRROR', 'on')
     vi.stubEnv('CAPTURE_TOKEN', CAPTURE_TOKEN)
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
     vi.stubGlobal(
       'fetch',
       vi.fn(async () => Promise.resolve(new Response('', { status: 401 }))),
     )
-    await expect(mirrorClipState(input)).resolves.toBeUndefined()
+    await expect(mirroring(true, input)).resolves.toBeUndefined()
     expect(warn).toHaveBeenCalledOnce()
   })
 
   it('swallows a missing token rather than failing an ingest', async () => {
-    vi.stubEnv('CAPTURE_MIRROR', 'on')
     vi.stubEnv('CAPTURE_TOKEN', '')
     vi.spyOn(console, 'warn').mockImplementation(() => undefined)
     const fetchMock = vi.fn()
     vi.stubGlobal('fetch', fetchMock)
-    await expect(mirrorClipState(input)).resolves.toBeUndefined()
+    await expect(mirroring(true, input)).resolves.toBeUndefined()
     expect(fetchMock).not.toHaveBeenCalled()
   })
 })

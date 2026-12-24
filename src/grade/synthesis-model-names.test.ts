@@ -19,6 +19,11 @@ describe('synthesisModelNames', () => {
     expect(synthesisModelNames('codex')).toEqual(['codex'])
   })
 
+  it('rules out no grader for the manual transport', () => {
+    // The schema accepts it, and it used to throw as unknown.
+    expect(synthesisModelNames('manual')).toEqual([])
+  })
+
   it('places the worker transport in the local tier', () => {
     // Its jobs pin the worker's local model by name, so no account-backed
     // grader shares the author.

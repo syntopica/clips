@@ -28,7 +28,7 @@ export const workerReviewer = (port: WorkerSynthesisPort): Reviewer => ({
   automatic: true,
   review: async (input) => {
     const diff = await input.fullDiff()
-    const sensitive = sensitiveDiffRefusal(diff)
+    const sensitive = sensitiveDiffRefusal(diff, await input.changedPaths())
     if (sensitive !== null) return { verdict: 'claude', reason: sensitive }
     const blocked = diffNeedsHuman(diff)
     if (blocked !== null) return { verdict: 'claude', reason: blocked }

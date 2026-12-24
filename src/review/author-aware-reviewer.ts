@@ -1,3 +1,4 @@
+import { authorModelName } from './author-model-name.ts'
 import type { Reviewer } from './reviewer.ts'
 
 /** The gate that stays independent when synthesis lands on the gate's model.
@@ -18,5 +19,8 @@ export const authorAwareReviewer = (
 ): Reviewer => ({
   automatic: true,
   review: async (input) =>
-    (input.authorModel === primaryModel ? second : primary).review(input),
+    (authorModelName(input.authorModel) === primaryModel
+      ? second
+      : primary
+    ).review(input),
 })

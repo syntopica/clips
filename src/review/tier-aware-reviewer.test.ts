@@ -12,6 +12,7 @@ const input = (authorModel: string) => ({
   authorModel,
   clipId: '01M098Y2MEC0V8XXXXXXXXXXXX',
   fullDiff: async () => Promise.resolve('diff'),
+  changedPaths: async () => Promise.resolve([]),
 })
 
 describe('tierAwareReviewer', () => {

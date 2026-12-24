@@ -4,9 +4,7 @@
  * bleeding in. */
 export const diffFileSection = (diff: string, path: string): string | null => {
   const lines = diff.split('\n')
-  const start = lines.findIndex((line) =>
-    line.startsWith(`diff --git a/${path} b/${path}`),
-  )
+  const start = lines.indexOf(`diff --git a/${path} b/${path}`)
   if (start === -1) return null
   const rest = lines.slice(start + 1)
   const end = rest.findIndex((line) => line.startsWith('diff --git '))

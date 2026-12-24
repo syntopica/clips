@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { runCommand } from '../harvest/run-command.ts'
 import { unwrapAgyResponse } from '../harvest/triage/unwrap-agy-response.ts'
+import { agyReviewDependence } from './agy-review-dependence.ts'
 import { agyReviewPrompt } from './agy-review-prompt.ts'
 import { AGY_REVIEW_SCHEMA } from './agy-review-schema.ts'
 import { diffNeedsHuman } from './diff-needs-human.ts'
@@ -26,19 +27,10 @@ import { sensitiveDiffRefusal } from './sensitive-diff-refusal.ts'
 export const agyReviewer = (model: string): Reviewer => ({
   automatic: true,
   review: async (input): Promise<ReviewOutcome> => {
-    // The author is asked, never assumed. selectReviewer compares the
-    // configured constants and cannot see a runtime fallback: when agy's Claude
-    // quota emptied on 2026-08-08 synthesis continued on this very model, and a
-    // gate marking its own work returns a verdict indistinguishable from a real
-    // one. Escalating costs one human review; not escalating costs the meaning
-    // of every verdict in the batch.
-    if (input.authorModel === model)
-      return {
-        verdict: 'claude',
-        reason: `the diff was written by ${model}, which is this gate's own model - no independent review is possible`,
-      }
+    const dependent = agyReviewDependence(input.authorModel, model)
+    if (dependent !== null) return { verdict: 'claude', reason: dependent }
     const diff = await input.fullDiff()
-    const sensitive = sensitiveDiffRefusal(diff)
+    const sensitive = sensitiveDiffRefusal(diff, await input.changedPaths())
     if (sensitive !== null) return { verdict: 'claude', reason: sensitive }
     const blocked = diffNeedsHuman(diff)
     if (blocked !== null) return { verdict: 'claude', reason: blocked }

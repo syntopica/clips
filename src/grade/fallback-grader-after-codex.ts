@@ -4,8 +4,9 @@ import { cursorGrader } from './cursor-grader.ts'
 import type { GradeRunner } from './grade-runner.ts'
 import { modelsThatWroteBatch } from './models-that-wrote-batch.ts'
 
-/** The grader to use once the codex workspace is empty - and the enforcement of
- * the author/verifier split, which until now lived only in prose.
+/** The grader to use where codex cannot grade, because its workspace is empty
+ * or it may have written the page - and the enforcement of the author/verifier
+ * split, which until now lived only in prose.
  *
  * Unpinned, grading fell back to `agy-fine`, which is also the default
  * synthesis model. So the moment codex was walled the page's own author graded
@@ -41,8 +42,8 @@ export const fallbackGraderAfterCodex = (
   if (!written.includes('agy-fine')) return agyFineGrader
   if (!written.includes('agy-bulk')) return agyBulkGrader
   throw new Error(
-    'codex is out of credits and this batch may have been written by every ' +
-      `remaining model (author=${author ?? 'unreported'}, ` +
+    'codex cannot grade this batch and it may have been written by every ' +
+      `other model (author=${author ?? 'unreported'}, ` +
       `CLIPS_SYNTHESIS_RUNNER=${synthesisRunner ?? 'unset'}), so grading here ` +
       'would be the author verifying itself. Pin CLIPS_GRADE_RUNNER to a model ' +
       'that did not write the batch, or pin CLIPS_SYNTHESIS_RUNNER so one stays ' +

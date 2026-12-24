@@ -16,4 +16,8 @@ export type ReviewInput = {
    * be indistinguishable from a reviewed apply (observed 2026-08-18). */
   clipId: string
   fullDiff: () => Promise<string>
+  /** Every path the diff touches, as git lists them. The sensitive-page guard
+   * decides from this rather than from the diff's headers, which git spells in
+   * more ways than one. */
+  changedPaths: () => Promise<readonly string[]>
 }
