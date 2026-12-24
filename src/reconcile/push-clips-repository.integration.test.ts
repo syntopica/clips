@@ -83,11 +83,21 @@ describe('pushClipsRepository', () => {
     git(root, 'config', 'core.hooksPath', hooks)
 
     await expect(pushClipsRepository(root)).rejects.toThrow(
-      'another commit now sits on top',
+      'moved to another branch or commit',
     )
 
     expect(git(root, 'log', '-2', '--format=%s')).toBe(
       'from another session\nchore(clips): move',
     )
+  })
+
+  it('publishes nothing from a branch another session checked out', async () => {
+    const root = await checkoutBehindOrigin()
+    git(root, 'switch', '-qc', 'feature')
+    const before = git(root, 'ls-remote', 'origin')
+
+    await expect(pushClipsRepository(root)).rejects.toThrow('not main')
+
+    expect(git(root, 'ls-remote', 'origin')).toBe(before)
   })
 })
