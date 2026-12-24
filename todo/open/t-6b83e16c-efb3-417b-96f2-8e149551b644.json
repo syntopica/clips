@@ -1,0 +1,19 @@
+{
+  "tadu": 2,
+  "id": "t-6b83e16c-efb3-417b-96f2-8e149551b644",
+  "title": "Recovery pushes an ingest branch whose commit no reviewer approved",
+  "state": "in_progress",
+  "category": "general",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
+  "discovered_from": "t-61079636-442c-45a5-b635-765107d7dd53",
+  "notes": [
+    "2026-12-24: probe with a scripted synthesizer that runs git commit in its worktree and a reviewer that rejects: the first run routes the clip to needs-claude and keeps the branch, the second prints 'publication resumed' and pushes the commit to origin/main. Next step: push only a tip the publisher recorded as approved, and refuse a synthesis that moved HEAD."
+  ]
+}
