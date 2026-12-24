@@ -5,8 +5,8 @@ The queue is the saved index minus everything already rendered to markdown and
 unchanged since: a conversation that was continued is fetched again. So the
 resume state is the export itself rather than a side file that can disagree
 with it. A conversation the service will not hand over is left out and
-named on stderr, or the export would never end. Slices because chrome-cli hands its script to Chrome as an AppleEvent
-string, and one 2000-entry literal is larger than that wants to carry.
+named on stderr, or the export would never end. Slices because each
+script travels to the page as one command argument, whose size is limited.
 
 Usage:  queue.py <index.json> <sources/chatgpt> [slice-size]
 """

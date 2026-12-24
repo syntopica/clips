@@ -24,7 +24,7 @@ def test_documented_render_passes_the_instance_directory(tmp_path, monkeypatch):
     result = subprocess.run(
         ["bash", "-eu", "-c", commands],
         cwd=engine,
-        env=os.environ.copy(),
+        env={**os.environ, "CHATGPT_ORCA_PROFILES": "office second"},
         capture_output=True,
         text=True,
         check=False,
@@ -33,7 +33,8 @@ def test_documented_render_passes_the_instance_directory(tmp_path, monkeypatch):
     rendered = (launchd / name).read_bytes()
     job = plistlib.loads(rendered)
     assert job["EnvironmentVariables"]["SYNTOPICA_DATA"] == str(tmp_path / "instance")
-    assert job["ProgramArguments"] == ["/bin/bash", str(engine / "tools/chatgpt/keeper.sh")]
+    assert job["ProgramArguments"] == ["/bin/bash", str(engine / "tools/chatgpt/keep-accounts.sh")]
+    assert job["EnvironmentVariables"]["CHATGPT_ORCA_PROFILES"] == "office second"
     assert job["WorkingDirectory"] == str(engine)
     assert job["StandardOutPath"] == str(tmp_path / ".brain-chatgpt-keeper.launchd.log")
     assert job["StandardErrorPath"] == job["StandardOutPath"]

@@ -16,8 +16,8 @@ invoice number the model echoed back), which makes `grep` treat the markdown as
 binary and skip it. Python decodes it fine; a shell pipeline over the same files
 silently returns one id short, which is how it was found.
 
-Slices because chrome-cli hands its script to Chrome as an AppleEvent string,
-and one 2000-entry literal is larger than that wants to carry.
+Slices because each script travels to the page as one command argument, whose
+size is limited.
 
 Usage:  purge_queue.py <sources/chatgpt> [slice-size]
 """

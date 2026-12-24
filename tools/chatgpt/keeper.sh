@@ -1,21 +1,14 @@
 #!/usr/bin/env bash
 # Keep the ChatGPT export going unattended, and preserve whatever it produces.
 #
-# Two capabilities, deliberately in one script, because only one of them can be
-# blocked. Converting parts to markdown and committing them is plain file work
-# that runs anywhere. Restarting a dead collector needs `chrome-cli`, which
-# needs AppleEvents, which macOS TCC denies to a launchd job - the failure this
-# repository already recorded for the X bookmarks LaunchAgent (`Abort trap: 6`,
-# no foreground app to raise the Automation prompt against). A process detached
-# from an interactive shell keeps the grant; a LaunchAgent does not.
+# Converting parts to markdown and committing them is plain file work. Fetching
+# needs the account's page in Orca; when that fails, whatever was fetched before
+# is still converted, committed and pushed.
 #
-# So run it both ways. The detached copy holds the lock and can do everything.
-# If it dies, the LaunchAgent copy takes the lock on its next tick and keeps
-# converting, committing and pushing - degraded, but nothing already fetched is
-# ever stranded in ~/Downloads.
-#
-# Usage:  tools/chatgpt/keeper.sh
-# Env:    KEEPER_INTERVAL seconds (default 300), KEEPER_BATCH files (default 100)
+# Usage:  CHATGPT_ORCA_PROFILE=<id> tools/chatgpt/keeper.sh
+#         (keep-accounts.sh runs it for every account)
+# Env:    KEEPER_INTERVAL seconds (default 300), KEEPER_BATCH files (default 100),
+#         KEEPER_MAX_RELAUNCHES without progress before it stops (default 10)
 
 set -uo pipefail
 DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -32,13 +25,21 @@ if ! SOURCES=$(node "$DIR/../../src/config/print-configured-path-cli.ts" "$DATA"
 fi
 CHATGPT_SOURCES="$SOURCES/chatgpt"
 OUT="$CHATGPT_SOURCES"
-INDEX="${CHATGPT_INDEX:-$HOME/Downloads/chatgpt-index.json}"
+PROFILE="${CHATGPT_ORCA_PROFILE:-}"
+[ -n "$PROFILE" ] || {
+  echo "keeper: CHATGPT_ORCA_PROFILE must name the Orca browser profile of the account" >&2
+  exit 78
+}
+STATE_DIR="$HOME/.brain-chatgpt/$PROFILE"
+INDEX="$STATE_DIR/chatgpt-index.json"
 INTERVAL="${KEEPER_INTERVAL:-300}"
 BATCH="${KEEPER_BATCH:-100}"
 LOCK="$HOME/.brain-chatgpt-keeper.lock"
 LOG="${KEEPER_LOG:-$DATA/../.brain-chatgpt-keeper.log}"
 BEAT="$HOME/.brain-chatgpt-keeper.beat"
-OPENEDFILE="${CHATGPT_OPENED_FILE:-$HOME/.brain-chatgpt-opened}"
+MAX_RELAUNCHES="${KEEPER_MAX_RELAUNCHES:-10}"
+relaunches=0
+progress=""
 
 say() { echo "$(date '+%Y-%m-%d %H:%M:%S') $*" >> "$LOG"; }
 
@@ -70,12 +71,14 @@ trap 'exit 143' TERM
 # Hold the machine awake for as long as this keeper lives, and no longer. A Mac
 # kept awake by a job that has finished is a job that outstayed its reason.
 caffeinate -dimsu -w $$ &
-say "keeper started (pid $$, interval ${INTERVAL}s, batch $BATCH)"
+say "keeper started for Orca profile $PROFILE (pid $$, interval ${INTERVAL}s, batch $BATCH)"
 
 remaining() {
   python3 "$DIR/queue.py" "$INDEX" "$OUT" 2>&1 >/dev/null | sed -n 's/^\([0-9]*\) to fetch.*/\1/p'
 }
 
+# shellcheck source=tools/lib/page-eval.sh
+. "$DIR/../lib/page-eval.sh"
 # shellcheck source=tools/lib/publish-main.sh
 . "$DIR/../lib/publish-main.sh"
 
@@ -150,8 +153,8 @@ while true; do
   # exposure: an undrained chunk is 10 conversations that exist only in the tab,
   # and re-earning them after a tab death costs the one resource that cannot be
   # bought back. Draining costs no request against OpenAI at all.
-  bash "$DIR/drain.sh" "$(dirname "$INDEX")" >> "$LOG" 2>&1
-  python3 "$DIR/convert.py" "$(dirname "$INDEX")" >> "$LOG" 2>&1
+  bash "$DIR/drain.sh" "$STATE_DIR" >> "$LOG" 2>&1
+  python3 "$DIR/convert.py" "$STATE_DIR" >> "$LOG" 2>&1
   left=$(remaining)
   echo "$(date '+%s') remaining=${left:-?}" > "$BEAT"
 
@@ -175,36 +178,32 @@ while true; do
 
   publish "$BATCH" || exit 1
 
-  # Polled against the pinned tab, never the active one: reading the browser's
-  # foreground made a live collector look dead every time the operator switched
-  # tabs, and the relaunch that followed opened another window instead.
-  TAB="$(cat "${CHATGPT_TAB_FILE:-$HOME/.brain-chatgpt-tab}" 2>/dev/null || true)"
+  TAB="$(cat "$STATE_DIR/tab" 2>/dev/null || true)"
   if [ -n "$TAB" ]; then
-    state=$(timeout 60 chrome-cli execute 'String(window.__cgState)' -t "$TAB" 2>/dev/null || echo "no-chrome-cli")
+    state=$(page_eval "$TAB" 'String(window.__cgState)' || echo "no-page")
   else
     state="no-pinned-tab"
   fi
   case "$state" in
     fetching*|listing*|starting*) : ;;
     *)
-      # Attempted even when chrome-cli just failed: the attempt's own failure is
-      # the honest record of whether this copy has the Automation grant. Opening
-      # Chrome takes the operator's screen, so it is allowed once a day: on
-      # 2026-12-24 every tick opened another window.
-      no_open=0
-      [ -z "$(find "$OPENEDFILE" -mmin -1440 2>/dev/null)" ] || no_open=1
+      # A signed-out account starts and fails for ever, and would hold the machine
+      # awake and the next account waiting.
+      now="$left $(stat -f %m "$INDEX" 2>/dev/null)"
+      [ "$now" = "$progress" ] || relaunches=0
+      progress="$now"
+      if [ "$relaunches" -ge "$MAX_RELAUNCHES" ]; then
+        publish 1 || exit 1
+        say "$relaunches relaunches fetched nothing (state=$state); stopping until the next start"
+        exit 0
+      fi
+      relaunches=$((relaunches + 1))
       say "collector not running (state=$state); relaunching (resume=$resume, ${left:-?} left in the index)"
-      CHATGPT_NO_OPEN=$no_open CHATGPT_RESUME=$resume CHATGPT_WORKERS=1 CHATGPT_PACE=4000 bash "$DIR/run.sh" >> "$LOG" 2>&1
-      case $? in
-        0) say "relaunched" ;;
-        69)
-          # Waiting for tomorrow's opening would hold the machine awake all day.
-          publish 1 || exit 1
-          say "no chatgpt.com tab, and Chrome was already opened in the last day; stopping until the next start"
-          exit 0
-          ;;
-        *) say "relaunch failed; the lines above say why" ;;
-      esac
+      if CHATGPT_RESUME=$resume CHATGPT_WORKERS=1 CHATGPT_PACE=4000 bash "$DIR/run.sh" >> "$LOG" 2>&1; then
+        say "relaunched"
+      else
+        say "relaunch failed; the lines above say why"
+      fi
       ;;
   esac
 

@@ -1,4 +1,4 @@
-/* Results leave through a vault the keeper drains over chrome-cli, not
+/* Results leave through a vault the keeper drains by evaluating scripts, not
  * through a browser download.
  *
  * Downloads were the obvious transport and they silently stopped working:

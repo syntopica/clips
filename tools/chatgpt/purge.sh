@@ -10,7 +10,8 @@
 #
 # --limit counts conversations the account still holds unchanged.
 #
-# Usage:  CHATGPT_PURGE_CONFIRM=yes-delete-my-conversations tools/chatgpt/purge.sh [--limit N]
+# Usage:  CHATGPT_ORCA_PROFILE=<id> CHATGPT_PURGE_CONFIRM=yes-delete-my-conversations \
+#           tools/chatgpt/purge.sh [--limit N]
 # Env:    CHATGPT_PURGE_PACE ms (default 1000), CHATGPT_PURGE_WORKERS (default 4)
 
 set -euo pipefail
@@ -58,10 +59,14 @@ if [ "${CHATGPT_PURGE_CONFIRM:-}" != "yes-delete-my-conversations" ]; then
   exit 1
 fi
 
-command -v chrome-cli >/dev/null 2>&1 || {
-  echo "chrome-cli not installed (brew install chrome-cli)" >&2
-  exit 1
+PROFILE="${CHATGPT_ORCA_PROFILE:-}"
+[ -n "$PROFILE" ] || {
+  echo "purge: CHATGPT_ORCA_PROFILE must name the Orca browser profile of the account" >&2
+  exit 78
 }
+STATE_DIR="$HOME/.brain-chatgpt/$PROFILE"
+# shellcheck source=tools/lib/page-eval.sh
+. "$DIR/../lib/page-eval.sh"
 
 # The tab is pinned by id and never rediscovered, for the reason written down in
 # run.sh: "the active tab of the frontmost window" is a moving target on a
@@ -69,13 +74,13 @@ command -v chrome-cli >/dev/null 2>&1 || {
 # Here it would cost more than an hour - a script that talks to whatever tab is
 # in front is not a script you point at a delete endpoint - so an unusable
 # TABFILE is fatal rather than a cue to open a window.
-TABFILE="${CHATGPT_TAB_FILE:-$HOME/.brain-chatgpt-tab}"
+TABFILE="$STATE_DIR/tab"
 TAB="$(cat "$TABFILE" 2>/dev/null || true)"
 [ -n "$TAB" ] || {
   echo "no pinned tab in $TABFILE - run tools/chatgpt/run.sh first" >&2
   exit 1
 }
-case "$(timeout 15 chrome-cli info -t "$TAB" 2>/dev/null | sed -n 's/^Url: //p')" in
+case "$(page_eval "$TAB" location.href)" in
   https://chatgpt.com/*) ;;
   *)
     echo "pinned tab $TAB is not on chatgpt.com" >&2
@@ -84,7 +89,7 @@ case "$(timeout 15 chrome-cli info -t "$TAB" 2>/dev/null | sed -n 's/^Url: //p')
 esac
 echo "pinned tab $TAB"
 
-cg() { timeout 60 chrome-cli execute "$1" -t "$TAB" 2>/dev/null; }
+cg() { page_eval "$TAB" "$1"; }
 
 STATE="$(cg 'String(window.__cgState)' || true)"
 case "$STATE" in
@@ -115,13 +120,9 @@ echo "queued $QUEUED conversations for deletion, less those changed since their 
 [ "$LIMIT" -eq 0 ] || echo "stopping after $LIMIT of them"
 echo "do not use the account until it is done: the check is made again only every 200 conversations"
 
-# `String(0)` is load-bearing: chrome-cli hands the expression's value back over
-# an AppleEvent and calls `UTF8String` on it, so an async IIFE - which evaluates
-# to a Promise - crashes the binary with `unrecognized selector`. The script
-# still runs, but the crash is a non-zero exit that `set -e` reads as a failed
-# launch. Ending on a string keeps the launch reportable.
+# Ending on a string returns at once instead of awaiting the whole purge.
 cg "$(node "$DIR/purge.js")
 String(0)" >/dev/null
 echo "purge started (workers=$WORKERS pace=${PACE}ms)"
-echo "poll with: chrome-cli execute 'String(window.__cgPurgeState)' -t $TAB"
-echo "left alone, and why: chrome-cli execute 'JSON.stringify(window.__cgPurgeWithheld)' -t $TAB"
+echo "poll with: orca eval --page $TAB --expression 'String(window.__cgPurgeState)'"
+echo "left alone, and why: orca eval --page $TAB --expression 'JSON.stringify(window.__cgPurgeWithheld)'"

@@ -18,7 +18,7 @@ import { retryDelay } from '../shared/retry-delay.js'
 import { serializePageCall } from '../shared/serialize-page-call.js'
 import { collectConversations } from './collect-conversations.browser.js'
 
-/** Build the existing browser HTTP client for chrome-cli injection. */
+/** Build the existing browser HTTP client for injection into the page. */
 export function buildCollectionScript() {
   return serializePageCall(collectConversations, {
     retryDelay,

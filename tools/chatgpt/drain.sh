@@ -1,34 +1,31 @@
 #!/usr/bin/env bash
 # Pull the collector's finished chunks out of the page and write them to disk.
 #
-# The page cannot write files and its downloads are gated: Chrome blocks
+# The page cannot write files and its downloads are gated: the browser blocks
 # programmatic downloads after the first one unless the site holds the
 # "automatic downloads" permission, and a blocked click throws nothing. That is
 # how 66 conversations were lost on 2026-08-22 while the collector reported
 # success. So the collector parks each chunk in `window.__cgVault` and this
-# drains it over the same chrome-cli channel the status is read on.
+# drains it over the same channel the status is read on.
 #
 # The file is written before the entry is dropped, and the entry is dropped only
 # after the write is verified as parseable JSON. A crash mid-drain therefore
 # costs a repeated chunk, never a lost one.
 #
-# Usage:  tools/chatgpt/drain.sh [output-directory]
+# Usage:  tools/chatgpt/drain.sh <state-directory>
 
 set -uo pipefail
-OUT="${1:-$HOME/Downloads}"
+OUT="${1:?the state directory of the account}"
 SLICE=100000
 
-command -v chrome-cli >/dev/null 2>&1 || { echo "chrome-cli not installed" >&2; exit 1; }
+# shellcheck source=tools/lib/page-eval.sh
+. "$(dirname "$0")/../lib/page-eval.sh"
 
-# Same pinned tab `run.sh` wrote, and for the same reason: chrome-cli's default
-# target is the active tab of the frontmost window, so draining without an id
-# reads whatever the operator happens to be looking at. Here that is worse than
-# a stall - the vault is the only copy of a fetched chunk until this writes it
-# out, and "no collector in the active tab" is what a wrong tab looks like.
-TABFILE="${CHATGPT_TAB_FILE:-$HOME/.brain-chatgpt-tab}"
-TAB="$(cat "$TABFILE" 2>/dev/null || true)"
-[ -n "$TAB" ] || { echo "no pinned tab in $TABFILE; run.sh pins one" >&2; exit 0; }
-cg() { timeout 60 chrome-cli execute "$1" -t "$TAB" 2>/dev/null; }
+# The page `run.sh` pinned for this account. The vault is the only copy of a
+# fetched chunk until this writes it out, so no other page will do.
+TAB="$(cat "$OUT/tab" 2>/dev/null || true)"
+[ -n "$TAB" ] || { echo "no pinned page in $OUT/tab; run.sh pins one" >&2; exit 0; }
+cg() { page_eval "$TAB" "$1"; }
 
 count=$(cg 'String((window.__cgVault||[]).length)')
 case "$count" in ''|*[!0-9]*) echo "no collector in pinned tab $TAB"; exit 0;; esac
@@ -46,10 +43,13 @@ while [ "$count" -gt 0 ]; do
   offset=0
   while [ "$offset" -lt "$size" ]; do
     end=$((offset + SLICE))
-    cg "window.__cgVault[0].json.slice($offset,$end)" >> "$tmp" || break
+    # Escaped to ASCII: a cut between the two halves of an emoji leaves each one
+    # unprintable, and jq would replace it without failing.
+    cg "window.__cgVault[0].json.slice($offset,$end).replace(/[^\\x00-\\x7f]/g,
+      (c) => '\\\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'))" >> "$tmp" || break
     offset=$end
   done
-  # chrome-cli appends a newline per slice; JSON.stringify output contains no
+  # jq appends a newline per slice; JSON.stringify output contains no
   # literal newline, so stripping every one of them reassembles the original.
   tr -d '\n' < "$tmp" > "$tmp.joined" && mv "$tmp.joined" "$tmp"
 

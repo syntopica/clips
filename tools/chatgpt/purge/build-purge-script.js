@@ -15,7 +15,7 @@ import { retryDelay } from '../shared/retry-delay.js'
 import { serializePageCall } from '../shared/serialize-page-call.js'
 import { purgeConversations } from './purge-conversations.browser.js'
 
-/** Build the existing browser HTTP client for chrome-cli injection. */
+/** Build the existing browser HTTP client for injection into the page. */
 export function buildPurgeScript() {
   return serializePageCall(purgeConversations, {
     retryDelay,

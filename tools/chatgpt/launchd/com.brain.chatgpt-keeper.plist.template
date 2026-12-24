@@ -8,7 +8,8 @@
      the rendered copy (which is gitignored beside this file):
 
        template="$PWD/tools/chatgpt/launchd/com.brain.chatgpt-keeper.plist"
-       sed -e "s|__ENGINE_ROOT__|$PWD|g" -e "s|__WORKSPACE_ROOT__|$(dirname "$PWD")|g" \
+       profiles="${CHATGPT_ORCA_PROFILES:?Set CHATGPT_ORCA_PROFILES to Orca profile ids}"
+       sed -e "s|__CHATGPT_ORCA_PROFILES__|$profiles|g" -e "s|__ENGINE_ROOT__|$PWD|g" -e "s|__WORKSPACE_ROOT__|$(dirname "$PWD")|g" \
          -e "s|__DATA_ROOT__|${SYNTOPICA_DATA:?Set SYNTOPICA_DATA to the instance directory}|g" \
          "$template.template" > "$template"
        cp "$template" ~/Library/LaunchAgents/com.brain.chatgpt-keeper.plist
@@ -18,25 +19,22 @@
   <key>Label</key>
   <string>com.brain.chatgpt-keeper</string>
 
-  <!-- The fallback half of tools/chatgpt/keeper.sh. It cannot restart a dead
-       collector, because TCC denies AppleEvents to a launchd job and there is
-       no foreground app to raise the Automation prompt against - the failure
-       already recorded for com.brain.x-bookmarks. What it can do is make sure
-       nothing already fetched is ever stranded in ~/Downloads: it converts,
-       commits and pushes on a schedule, and it takes the lock only when the
-       detached copy is gone. -->
+  <!-- Exports each account in turn, in Orca's embedded browser. -->
   <key>ProgramArguments</key>
   <array>
     <string>/bin/bash</string>
-    <string>__ENGINE_ROOT__/tools/chatgpt/keeper.sh</string>
+    <string>__ENGINE_ROOT__/tools/chatgpt/keep-accounts.sh</string>
   </array>
 
   <key>EnvironmentVariables</key>
   <dict>
     <key>SYNTOPICA_DATA</key>
     <string>__DATA_ROOT__</string>
+    <!-- Space-separated, one per account; there is no default account. -->
+    <key>CHATGPT_ORCA_PROFILES</key>
+    <string>__CHATGPT_ORCA_PROFILES__</string>
     <key>PATH</key>
-    <string>/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    <string>/Applications/Orca.app/Contents/Resources/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
     <key>KEEPER_INTERVAL</key>
     <string>120</string>
   </dict>
