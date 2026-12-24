@@ -17,6 +17,10 @@ export function resolveSyntopicaPaths(
   return {
     ...scalars,
     pages: resolveSyntopicaFieldPaths(document, origins, root, 'brain.pages'),
+    // An engine checkout older than 2026-12-08 has no `brain.shared` default.
+    sharedRoots: origins.has('brain.shared')
+      ? resolveSyntopicaFieldPaths(document, origins, root, 'brain.shared')
+      : [],
     projectRoots: resolveSyntopicaFieldPaths(
       document,
       origins,

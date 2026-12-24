@@ -98,3 +98,18 @@ it('checks desktop roots as content and the inbox as state', () => {
     message: 'paths: 1 missing (desktop); state not created yet (clips-inbox)',
   })
 })
+
+it('names a declared shared brain root that is not mounted', () => {
+  const fixture = makeDoctorFixture()
+  writeFileSync(
+    `${fixture.data}/syntopica.local.json`,
+    JSON.stringify({ brain: { shared: ['brain/absent-mount'] } }),
+  )
+  const config = loadSyntopicaConfig(fixture.data, fixture.environ)
+  expect(doctorPaths(config)).toEqual({
+    name: 'paths',
+    passed: false,
+    code: 'paths_missing',
+    message: 'paths: 1 missing (brain/absent-mount)',
+  })
+})

@@ -13,6 +13,9 @@ export function syntopicaPathsByField(
   ) as (keyof typeof syntopicaScalarPathFields)[])
     fields.set(syntopicaScalarPathFields[key], [paths[key]])
   fields.set('brain.pages', paths.pages)
+  // Only when declared: an older engine schema has no node to classify it by.
+  if (paths.sharedRoots.length > 0)
+    fields.set('brain.shared', paths.sharedRoots)
   fields.set('projects.roots', paths.projectRoots)
   fields.set('clips.inbox', inbox === null ? [] : [inbox])
   fields.set(

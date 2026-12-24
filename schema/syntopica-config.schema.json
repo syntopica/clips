@@ -25,6 +25,17 @@
             "pattern": "^(?!/)(?![\\s\\S]*(?:^|/)\\.\\.(?:/|(?![\\s\\S])))[^\\u0000]+(?![\\s\\S])"
           }
         },
+        "shared": {
+          "x-path-kind": "required",
+          "description": "Roots of brains other instances also mount. Their pages are linked by bare name, and lint reports their unresolved links apart from this instance's own.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!/)(?![\\s\\S]*(?:^|/)\\.\\.(?:/|(?![\\s\\S])))[^\\u0000]+(?![\\s\\S])"
+          },
+          "default": []
+        },
         "sources": {
           "x-path-kind": "required",
           "type": "string",

@@ -5,6 +5,7 @@ export type SyntopicaConfig = {
   readonly schemaVersion: number
   readonly instanceId: string
   readonly pages: readonly string[]
+  readonly sharedRoots: readonly string[]
   readonly sources: string
   readonly index: string
   readonly ledger: string

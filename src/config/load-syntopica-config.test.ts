@@ -68,6 +68,15 @@ describe('loadSyntopicaConfig', () => {
     expect(Object.isFrozen(config.projectRoots)).toBe(true)
     expect(Object.isFrozen(config.runners)).toBe(true)
   })
+  it('loads an instance whose engine schema predates brain.shared', () => {
+    const path = join(root, schemaRelative)
+    const schema = readSyntopicaJson(path) as {
+      properties: { brain: { properties: Record<string, unknown> } }
+    }
+    delete schema.properties.brain.properties['shared']
+    writeFileSync(path, JSON.stringify(schema))
+    expect(loadSyntopicaConfig(data, {}).sharedRoots).toEqual([])
+  })
   it('uses defaults, tracked, local, then seven named environment overrides', () => {
     const tracked = readSyntopicaJson(join(data, 'syntopica.config.json'))
     tracked['capture'] = { origin: 'https://tracked.example', mirror: true }
