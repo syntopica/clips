@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-f350d36e-49fe-4ced-91ac-77c04b77d734",
   "title": "Daily clips run of 2026-10-09 died silently with no done/stop line; guards landed, no recurrence since, close as unreproduced or wait for next case",
-  "state": "pending",
+  "state": "cancelled",
   "category": "general",
   "type": "bug",
   "priority": "low",
@@ -19,5 +19,7 @@
     "SIGKILL or power loss; compare the `booted` time of the next run) and close",
     "this with the cause.",
     "2026-11-24 audit: guards verified live in ~/p/.clips-daily.launchd.log (start line with pid and boot time from 2026-10-12, per-clip start lines, stop: lines). Every run from 2026-10-12 to 2026-11-23 (about 40 start lines) ends with done: or stop:; awk over start/done/stop found no run left open. No recurrence, so cause of 2026-10-09 stays unknown (boot 2026-10-09 21:44 suggests reboot/power loss). TODO_LOG.md no longer exists in clips. Smallest next step: close as unreproduced with that evidence, or keep until a run ends without done:/stop:."
-  ]
+  ],
+  "closed": "2026-12-24",
+  "resolution": "Not reproduced. Parsed ~/p/.clips-daily.launchd.log on 2026-12-24: 71 finished runs since the guards landed on 2026-10-12, every one ending in done: or stop:. The cause of the 2026-10-09 run stays unknown; the start, boot-time and stop lines will name the step if it happens again."
 }
