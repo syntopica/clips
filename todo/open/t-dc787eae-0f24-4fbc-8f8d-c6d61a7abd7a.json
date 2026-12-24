@@ -1,0 +1,22 @@
+{
+  "tadu": 2,
+  "id": "t-dc787eae-0f24-4fbc-8f8d-c6d61a7abd7a",
+  "title": "The daily run burns its whole clip allowance when the data repository is out of step with origin, and logs no reason",
+  "state": "in_progress",
+  "category": "general",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:lane",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
+  "notes": [
+    "2026-12-24: the wiki's pre-push gate refused the harvest push over a lint error in another session's file. The run logged 'committed 7 new clips' anyway, then the ingest preflight refused every clip because main differed from origin/main. Each attempt took about 5 s, was logged as 'exit=1 outcome=none', and counted toward the 40 of the day. The five refusals at 07:39Z on 2026-12-23 coincide with another session's unpushed commit (fa4061488)."
+  ],
+  "done_when": [
+    "A refused push is logged as refused. An ingest that the repository preflight refuses waits and retries the same clip for a bounded time without using the allowance, and every failed clip logs its reason. A test runs daily.sh through both."
+  ]
+}
