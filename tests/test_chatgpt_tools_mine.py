@@ -2,7 +2,6 @@
 
 import json
 import sys
-import tempfile
 from pathlib import Path
 
 import pytest
@@ -177,31 +176,39 @@ def test_mine_main_names_the_missing_pages_before_the_first_model_call(
     assert "gone.md, typo.md" in capsys.readouterr().err
 
 
-def test_mine_main_leaves_its_schema_file_behind(tmp_path, monkeypatch):
-    """Documents today's behaviour: the temp schema is never removed.
-
-    Both mine.py and triage.py say the schema file "is closed and removed by
-    hand below" and neither ever removes it. Recorded here rather than fixed,
-    because fixing it is a behaviour change and this pass is not one.
-    """
+def test_mine_main_removes_its_schema_file(tmp_path, monkeypatch):
     (tmp_path / "a.md").write_text("body", encoding="utf-8")
-    created: list[str] = []
-    real = tempfile.NamedTemporaryFile
+    seen: list[str] = []
 
-    def spy(*args, **kwargs):
-        handle = real(*args, **kwargs)
-        created.append(handle.name)
-        return handle
+    def fake_run_agy(prompt, schema_path):
+        seen.append(schema_path)
+        assert json.loads(Path(schema_path).read_text(encoding="utf-8")) == mine.OUTPUT_SCHEMA
+        return {"items": [{"file": "a.md", "keep": False, "findings": []}]}
 
-    monkeypatch.setattr(mine.tempfile, "NamedTemporaryFile", spy)
-    monkeypatch.setattr(
-        mine, "run_agy", lambda p, s: {"items": [{"file": "a.md", "keep": False, "findings": []}]}
-    )
+    monkeypatch.setattr(mine, "run_agy", fake_run_agy)
     monkeypatch.setattr(sys, "argv", ["mine.py", str(tmp_path), "a.md"])
 
     assert mine.main() == 0
-    assert len(created) == 1
-    leaked = Path(created[0])
-    assert leaked.is_file()
-    assert json.loads(leaked.read_text(encoding="utf-8")) == mine.OUTPUT_SCHEMA
-    leaked.unlink()
+    assert not Path(seen[0]).exists()
+
+
+def test_mine_main_prints_what_it_has_when_the_run_is_stopped(tmp_path, monkeypatch, capsys):
+    for name in ("a.md", "b.md", "c.md"):
+        (tmp_path / name).write_text("body", encoding="utf-8")
+    answers = iter([{"items": [{"file": "a.md", "keep": True, "findings": []}]}])
+
+    def stop_after_one(prompt, schema_path):
+        answer = next(answers, None)
+        if answer is None:
+            raise KeyboardInterrupt
+        return answer
+
+    monkeypatch.setattr(mine, "run_agy", stop_after_one)
+    names = ["a.md", "b.md", "c.md"]
+    monkeypatch.setattr(sys, "argv", ["mine.py", str(tmp_path), *names, "--batch-size", "1"])
+
+    with pytest.raises(KeyboardInterrupt):
+        mine.main()
+    printed = json.loads(capsys.readouterr().out)
+    assert [item["file"] for item in printed["items"]] == ["a.md"]
+    assert printed["failed"] == ["b.md", "c.md"]

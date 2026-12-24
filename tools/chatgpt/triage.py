@@ -44,7 +44,6 @@ __all__ = [
     "run_agy",
     "subprocess",
     "sys",
-    "tempfile",
     "threading",
     "triage_batch",
     "unwrap_agy_response",
@@ -67,6 +66,7 @@ if TYPE_CHECKING:
     from tools.chatgpt.store_triage_records import store_triage_records
     from tools.chatgpt.triage_batch import triage_batch as _triage_batch
     from tools.chatgpt.triage_output_schema import triage_output_schema
+    from tools.chatgpt.written_schema import written_schema
 else:
     from batch_prompt import batch_prompt
     from chatgpt_triage_run_agy import chatgpt_triage_run_agy as run_agy
@@ -80,6 +80,7 @@ else:
     from store_triage_records import store_triage_records
     from triage_batch import triage_batch as _triage_batch
     from triage_output_schema import triage_output_schema
+    from written_schema import written_schema
 
 triage_batch = partial(_triage_batch, get_run_agy=partial(globals().__getitem__, "run_agy"))
 
@@ -92,7 +93,6 @@ sys.path = [
 import argparse
 import json
 import re
-import tempfile
 import threading
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
@@ -139,18 +139,13 @@ def main() -> int:
     if args.limit:
         batches = batches[: args.limit]
 
-    with tempfile.NamedTemporaryFile(
-        "w", suffix=".json", delete=False, prefix="chatgpt-triage-schema-"
-    ) as schema_file:
-        json.dump(OUTPUT_SCHEMA, schema_file)
-
     write_lock = threading.Lock()
     total = len(conversations) + len(done)
     failed = 0
 
-    def work(batch: list[Conversation]) -> None:
+    def work(schema_path: str, batch: list[Conversation]) -> None:
         nonlocal failed
-        items = triage_batch(batch, projects, schema_file.name)
+        items = triage_batch(batch, projects, schema_path)
         if items is None:
             with write_lock:
                 failed += 1
@@ -180,8 +175,11 @@ def main() -> int:
             done.update(record["file"] for record in records)
             print(f"{len(done)}/{total} triaged", file=sys.stderr)
 
-    with ThreadPoolExecutor(max_workers=args.workers) as pool:
-        list(pool.map(work, batches))
+    with (
+        written_schema(OUTPUT_SCHEMA, "chatgpt-triage-schema-") as schema_path,
+        ThreadPoolExecutor(max_workers=args.workers) as pool,
+    ):
+        list(pool.map(partial(work, schema_path), batches))
 
     print(f"done: {len(done)} in index, {failed} batches failed", file=sys.stderr)
     return 1 if failed else 0

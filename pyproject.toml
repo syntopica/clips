@@ -179,6 +179,7 @@ known_first_party = [
   "with_local_images",
   "write_page",
   "write_trio",
+  "written_schema",
   "yaml_scalar",
 ]
 

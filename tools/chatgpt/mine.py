@@ -35,7 +35,6 @@ __all__ = [
     "run_agy",
     "subprocess",
     "sys",
-    "tempfile",
     "unwrap_agy_response",
     "validate_items",
 ]
@@ -51,6 +50,7 @@ if TYPE_CHECKING:
     )
     from tools.chatgpt.conversation_block import conversation_block
     from tools.chatgpt.owner_profile import owner_profile
+    from tools.chatgpt.written_schema import written_schema
 else:
     from chatgpt_mine_run_agy import chatgpt_mine_run_agy as run_agy
     from chatgpt_mine_unwrap_agy_response import (
@@ -59,6 +59,7 @@ else:
     from chatgpt_mine_validate_items import chatgpt_mine_validate_items as validate_items
     from conversation_block import conversation_block
     from owner_profile import owner_profile
+    from written_schema import written_schema
 
 # This directory holds `queue.py`, which shadows the stdlib `queue` module;
 # keep the path clean before anything imports it.
@@ -69,7 +70,6 @@ sys.path = [
 import argparse
 import json
 import re
-import tempfile
 from typing import Any
 
 # agy's answers are JSON the model produced against a schema: the shape is
@@ -149,30 +149,28 @@ def main() -> int:
         print(f"no such page in {args.source_dir}: {', '.join(missing)}", file=sys.stderr)
         return 1
 
-    with tempfile.NamedTemporaryFile(
-        "w", suffix=".json", delete=False, prefix="chatgpt-mine-schema-"
-    ) as schema_file:
-        json.dump(OUTPUT_SCHEMA, schema_file)
-
     collected: list[JsonDict] = []
-    failed: list[str] = []
     batches = [names[i : i + args.batch_size] for i in range(0, len(names), args.batch_size)]
     head = PROMPT_HEAD.format(profile=owner_profile())
-    for batch in batches:
-        prompt = head + "".join(conversation_block(args.source_dir, name) for name in batch)
-        items = None
-        for _ in range(2):
-            items = validate_items(run_agy(prompt, schema_file.name), batch)
-            if items is not None:
-                break
-        if items is None:
-            failed.extend(batch)
-            print(f"batch failed: {batch[0]}...", file=sys.stderr)
-            continue
-        collected.extend(items)
-        print(f"{len(collected)}/{len(names)} mined", file=sys.stderr)
-
-    print(json.dumps({"items": collected, "failed": failed}, ensure_ascii=False, indent=1))
+    try:
+        with written_schema(OUTPUT_SCHEMA, "chatgpt-mine-schema-") as schema_path:
+            for batch in batches:
+                prompt = head + "".join(conversation_block(args.source_dir, name) for name in batch)
+                items = None
+                for _ in range(2):
+                    items = validate_items(run_agy(prompt, schema_path), batch)
+                    if items is not None:
+                        break
+                if items is None:
+                    print(f"batch failed: {batch[0]}...", file=sys.stderr)
+                    continue
+                collected.extend(items)
+                print(f"{len(collected)}/{len(names)} mined", file=sys.stderr)
+    finally:
+        # Also when the run is stopped or breaks: the batches before that are paid.
+        mined = {item["file"] for item in collected}
+        failed = [name for name in names if name not in mined]
+        print(json.dumps({"items": collected, "failed": failed}, ensure_ascii=False, indent=1))
     return 1 if failed else 0
 
 
