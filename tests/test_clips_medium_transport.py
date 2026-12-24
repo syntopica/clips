@@ -229,6 +229,22 @@ def test_an_http_error_reports_the_status_and_exits_one(
     assert capsys.readouterr().err == "https://medium.com/x returned 403\n"
 
 
+def test_a_cloudflare_challenge_is_named(
+    medium_transport: ModuleType,
+    monkeypatch: pytest.MonkeyPatch,
+    urlopen_for: InstallUrlopen,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    headers = HTTPMessage()
+    headers["cf-mitigated"] = "challenge"
+    urlopen_for(urllib.error.HTTPError("https://medium.com/x", 403, "Forbidden", headers, None))
+    argv(medium_transport, monkeypatch, "get", "https://medium.com/x")
+    monkeypatch.setenv("MEDIUM_HEADERS", "{}")
+
+    assert medium_transport.run() == 1
+    assert capsys.readouterr().err == "https://medium.com/x returned 403 (Cloudflare challenge)\n"
+
+
 def test_a_transport_level_failure_is_not_caught(
     medium_transport: ModuleType,
     monkeypatch: pytest.MonkeyPatch,

@@ -77,7 +77,11 @@ def main() -> int:
         )
         return 0
     except urllib.error.HTTPError as error:
-        sys.stderr.write(f"{url} returned {error.code}\n")
+        # Cloudflare names its own refusal: without this a challenged session
+        # reads like an expired login or a dead link.
+        challenged = error.headers.get("cf-mitigated") == "challenge"
+        cause = " (Cloudflare challenge)" if challenged else ""
+        sys.stderr.write(f"{url} returned {error.code}{cause}\n")
         return 1
     except Exception as error:
         sys.stderr.write(f"{url}: {error}\n")
