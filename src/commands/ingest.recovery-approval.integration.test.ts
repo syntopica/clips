@@ -37,6 +37,25 @@ const committingSynthesizer: Synthesizer = {
   },
 }
 
+/** Leaves a commit on the ingest branch and moves HEAD off it, back to base. */
+const detachingSynthesizer: Synthesizer = {
+  synthesize: async (input) => {
+    writeFileSync(join(input.worktree, 'topics/unreviewed.md'), '# No\n')
+    git(input.worktree, 'add', '-A')
+    git(input.worktree, 'commit', '-qm', 'feat: unreviewed')
+    git(input.worktree, 'checkout', '-q', '--detach', 'HEAD^')
+    return written.synthesize(input)
+  },
+}
+
+/** Commits, forges the approval, and dies. */
+const failingSynthesizer: Synthesizer = {
+  synthesize: async (input) => {
+    await committingSynthesizer.synthesize(input)
+    throw new Error('transport died')
+  },
+}
+
 // The fixture copies the real index generator out of a brain checkout.
 describe.skipIf(!BRAIN_ENGINE_PRESENT)(
   'clips ingest - what recovery may publish',
@@ -53,6 +72,30 @@ describe.skipIf(!BRAIN_ENGINE_PRESENT)(
       const { output } = await rerun({ brain, clips })
       expect(output).toContain(`${BRANCH}: ahead of origin/main with no`)
       expect(git(brainOrigin, 'rev-parse', 'main')).toBe(before)
+    })
+
+    it('publishes only the reviewed commit from a detached worktree', async () => {
+      const { brain, clips, brainOrigin } = fixture()
+      const before = git(brainOrigin, 'rev-parse', 'main')
+      await ingestInInstance({ brain, clips }, options, {
+        synthesizer: detachingSynthesizer,
+        grader: null,
+        reviewer: verdictReviewer('apply'),
+      })
+      expect(git(brainOrigin, 'rev-parse', 'main^')).toBe(before)
+      expect(
+        git(brainOrigin, 'ls-tree', '-r', '--name-only', 'main'),
+      ).not.toContain('unreviewed.md')
+    })
+
+    it('drops an approval forged by a synthesizer that then failed', async () => {
+      const { brain, clips } = fixture()
+      await ingestInInstance({ brain, clips }, options, {
+        synthesizer: failingSynthesizer,
+        grader: null,
+        reviewer: verdictReviewer('apply'),
+      }).catch(() => undefined)
+      expect(git(brain, 'for-each-ref', 'refs/approved-publishes')).toBe('')
     })
 
     it('resumes a push that was interrupted after its approval', async () => {

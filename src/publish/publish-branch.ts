@@ -4,7 +4,7 @@ import { runGit } from '../git/run-git.ts'
 import { approveCommit } from './approve-commit.ts'
 import { ingestBranchName } from './ingest-branch-name.ts'
 
-/** SPEC:399-414: push ingest/<clip_id> to main; on rejection fetch, rebuild
+/** SPEC:399-414: push the ingest commit to main; on rejection fetch, rebuild
  * the branch on the new origin/main by cherry-picking the wiki+ledger commit
  * in the ingest worktree, and retry exactly once. The changed sha is harmless
  * because the ledger never stores its own commit. A clean cherry-pick carries
@@ -18,10 +18,12 @@ export const publishBranch = async (
   commitSha: string,
 ): Promise<string> => {
   const branch = ingestBranchName(clipId)
-  const push = async (): ReturnType<typeof runGit> =>
-    runGit(brainRepository, ['push', 'origin', `${branch}:main`])
+  // The commit, not the branch: a synthesizer can detach HEAD and leave its own
+  // commit on the branch.
+  const push = async (sha: string): ReturnType<typeof runGit> =>
+    runGit(brainRepository, ['push', 'origin', `${sha}:refs/heads/main`])
 
-  const first = await push()
+  const first = await push(commitSha)
   if (first.exitCode === 0) return commitSha
 
   await runGit(brainRepository, ['fetch', 'origin'])
@@ -43,18 +45,14 @@ export const publishBranch = async (
         `the original commit is kept on ${branch}-orig`,
     )
   }
-  await approveCommit(
-    brainRepository,
-    clipId,
-    await resolveCommit(worktree, 'HEAD'),
-  )
-  const second = await push()
+  const picked = await resolveCommit(worktree, 'HEAD')
+  await approveCommit(brainRepository, clipId, picked)
+  const second = await push(picked)
   if (second.exitCode !== 0) {
     throw new Error(
       `push of ${branch} was rejected twice; both ${branch} and ${branch}-orig are kept. ${second.stderr.trim()}`,
     )
   }
   await runGit(brainRepository, ['branch', '-D', `${branch}-orig`])
-  const sha = await runGit(worktree, ['rev-parse', 'HEAD'])
-  return sha.stdout.trim()
+  return picked
 }

@@ -35,7 +35,7 @@ export const recoverIngestBranches = async (
       const push = await runGit(brainRepository, [
         'push',
         'origin',
-        `${branch}:main`,
+        `${tip}:refs/heads/main`,
       ])
       if (push.exitCode === 0)
         await clearApprovedPublish(brainRepository, clipId)
