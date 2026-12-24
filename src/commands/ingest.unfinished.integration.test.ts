@@ -33,7 +33,7 @@ describe.skipIf(!BRAIN_ENGINE_PRESENT)(
   'clips ingest - work a transport did not finish',
   () => {
     it.each([
-      ['pending', EXIT_CODE.success],
+      ['pending', EXIT_CODE.clipsStopped],
       ['exhausted', EXIT_CODE.exhausted],
     ] as const)(
       'leaves a clip whose review ended as %s pending, with no rejection',

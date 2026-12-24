@@ -21,6 +21,15 @@ describe('unansweredJobFailure', () => {
     ).toMatchObject({ exhausted: true })
   })
 
+  it('leaves an answer that came after the last poll for the next run', () => {
+    expect(
+      failure({
+        state: 'succeeded',
+        result: { result_id: 'r', control: null, output: { text: '{}' } },
+      }),
+    ).toMatchObject({ interrupted: true })
+  })
+
   it('waits for a coordinator that cannot say how the job is', () => {
     expect(failure(null)).toMatchObject({ interrupted: true })
   })

@@ -1,8 +1,8 @@
 import type { Clip } from '../clips/clip.ts'
 import type { PublishApprovedClipInput } from '../publish/publish-approved-clip-input.ts'
 import { publishApprovedClip } from '../publish/publish-approved-clip.ts'
-import { gradeCreatedPages } from './grade-created-pages.ts'
 import type { IngestDependencies } from './ingest-dependencies.ts'
+import { publishThenGrade } from './publish-then-grade.ts'
 import type { Repositories } from './repositories.ts'
 
 /** What an approved diff gets: publication, then grading. Grading follows
@@ -17,6 +17,15 @@ export const publishAndGradeClip = async (
   input: PublishApprovedClipInput,
   dependencies: IngestDependencies,
 ): Promise<void> => {
-  await publishApprovedClip(repositories, clip, input)
-  await gradeCreatedPages(repositories, input, dependencies.grader)
+  await publishThenGrade(
+    repositories,
+    {
+      clipId: clip.metadata.clip_id,
+      grader: dependencies.grader,
+      baseSha: input.baseSha,
+      validatedPaths: [...input.validatedPaths],
+      model: input.identity.model,
+    },
+    async () => publishApprovedClip(repositories, clip, input),
+  )
 }

@@ -13,7 +13,7 @@ describe('sensitiveDiffRefusal', () => {
 
   it('refuses a diff touching a business page', () => {
     expect(sensitiveDiffRefusal(header('business/companies.md'), [])).toBe(
-      'the diff touches a business/ page, which is never sent to an automatic reviewer',
+      'the diff touches a business/ page or its entry in the index, which is never sent to an automatic reviewer',
     )
   })
 
@@ -26,6 +26,14 @@ describe('sensitiveDiffRefusal', () => {
     const diff = `${header(PUBLIC_PAGE)}+see business/companies.md\n`
     expect(sensitiveDiffRefusal(diff, [])).toBeNull()
   })
+
+  it.each([' ', '+', '-'])(
+    'refuses an index entry of a sensitive page in a line marked %j',
+    (mark) => {
+      const diff = `${header('index.md')}${mark}- [[people/phil]] - a summary\n`
+      expect(sensitiveDiffRefusal(diff, [])).toContain('people/')
+    },
+  )
 
   it('refuses a sensitive path git lists, whatever the headers say', () => {
     expect(

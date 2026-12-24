@@ -19,9 +19,12 @@ import type { SynthesizerIdentity } from './synthesizer-identity.ts'
  *
  * `exhausted` is a transport out of capacity for the rest of the run - the
  * worker ladder fell to a local model too small for the prompt - and always
- * comes with `skipped`, so the clip stays pending and nothing retries it. */
+ * comes with `skipped`, so the clip stays pending and nothing retries it. `interrupted` comes with
+ * `skipped` too: the transport did not finish, which is not a person passing
+ * over the clip. */
 export type SynthesisResult = SynthesizedVerdict & {
   exhausted?: boolean
+  interrupted?: boolean
   identity: SynthesizerIdentity
   usage?: RunUsage | null
   workerJobIds?: string[]

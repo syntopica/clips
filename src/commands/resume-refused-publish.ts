@@ -8,7 +8,7 @@ import { findRefusedPublish } from '../publish/find-refused-publish.ts'
 import { publishCommittedClip } from '../publish/publish-committed-clip.ts'
 import { rebaseRefusedPublish } from '../publish/rebase-refused-publish.ts'
 import type { ClipOutcome } from './clip-outcome.ts'
-import { gradeCreatedPages } from './grade-created-pages.ts'
+import { publishThenGrade } from './publish-then-grade.ts'
 import { reportKeptArtifacts } from './report-kept-artifacts.ts'
 import type { Repositories } from './repositories.ts'
 
@@ -51,11 +51,16 @@ export const resumeRefusedPublish = async (
   }
   try {
     const commitSha = await resolveCommit(worktree, 'HEAD')
-    await publishCommittedClip(repositories, clip, worktree, commitSha)
-    await gradeCreatedPages(
+    await publishThenGrade(
       repositories,
-      { baseSha, validatedPaths, identity: ledger.synthesizer },
-      grader,
+      {
+        clipId,
+        grader,
+        baseSha,
+        validatedPaths: [...validatedPaths],
+        model: ledger.synthesizer.model,
+      },
+      async () => publishCommittedClip(repositories, clip, worktree, commitSha),
     )
     return 'published'
   } finally {

@@ -10,6 +10,8 @@ describe('shareableIndexText', () => {
       '',
       '- [[people/someone]] — a private summary',
       '  that goes on',
+      '  #1 of the family',
+      '  - a detail under it',
       '- [[personal/health]]',
       '',
       '## topics',

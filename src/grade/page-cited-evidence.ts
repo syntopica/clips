@@ -29,6 +29,8 @@ export const pageCitedEvidence = (
 ): CitedEvidence => {
   const byArticle = clipPathsByArticle(clips)
   const markers = new Map<string, string[]>()
+  let cited = 0
+  let resolved = 0
   const entries = sourceEntryValues(frontmatterListLines(page, 'sources'))
   for (const [index, entry] of entries.entries()) {
     const local = resolveLocalSource(brainRepository, entry)
@@ -40,8 +42,10 @@ export const pageCitedEvidence = (
       : local === null
         ? []
         : [local]
+    if (paths.length > 0) resolved += 1
+    if (paths.length > 0 || namesSource(entry)) cited += 1
     for (const path of paths)
       markers.set(path, [...(markers.get(path) ?? []), `S${String(index + 1)}`])
   }
-  return { cited: entries.filter(namesSource).length, markers }
+  return { cited, resolved, markers }
 }

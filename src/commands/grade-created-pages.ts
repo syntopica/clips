@@ -1,7 +1,7 @@
 import { createdPages } from '../grade/created-pages.ts'
 import type { PageGrader } from '../grade/page-grader.ts'
 import { wikiPagePath } from '../layout/wiki-page-path.ts'
-import type { PublishApprovedClipInput } from '../publish/publish-approved-clip-input.ts'
+import type { OwedGrade } from '../owed-grades/owed-grade.ts'
 import type { Repositories } from './repositories.ts'
 
 /** Step 0 of the post-ingest loop, moved inside the run it grades. It ran by
@@ -12,26 +12,20 @@ import type { Repositories } from './repositories.ts'
  * default because the pass costs a codex run per page, and it grades only the
  * pages this clip created for the same reason.
  *
- * It takes its fields under the publication input's own names,
- * because `identity` joined `baseSha` and `validatedPaths` here: the grader
- * needs to know who wrote the page so it refuses only the models that could
- * have. Which is to say the ledger's provenance record and the author/verifier
- * guard want the same value, and there is no reason to pull it apart.
+ * `model` is who wrote the pages: the grader needs it so it refuses only the
+ * models that could have.
  *
  * The validated paths are repository paths and the grader takes page paths, so
  * they are converted here: the sensitive-directory refusal is matched on the
  * page path, and a repository path under a subdirectory would slip past it. */
 export const gradeCreatedPages = async (
   repositories: Repositories,
-  input: Pick<
-    PublishApprovedClipInput,
-    'baseSha' | 'validatedPaths' | 'identity'
-  >,
+  owed: OwedGrade,
   grader: PageGrader | null,
 ): Promise<void> => {
   if (grader === null) return
   const created = (
-    await createdPages(repositories.brain, input.baseSha, input.validatedPaths)
+    await createdPages(repositories.brain, owed.baseSha, owed.validatedPaths)
   ).flatMap((path) => {
     const page = wikiPagePath(path)
     return page === null ? [] : [page]
@@ -44,6 +38,6 @@ export const gradeCreatedPages = async (
     repositories.brain,
     repositories.clips,
     created,
-    input.identity.model,
+    owed.model,
   )
 }

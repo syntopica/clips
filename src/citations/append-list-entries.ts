@@ -10,7 +10,9 @@ export const appendListEntries = (
   valuesOf: (lines: readonly string[]) => readonly string[],
 ): string[] => {
   const kept = new Set(valuesOf(committed))
-  const [margin] = committed.map((line) => /^(\s*)-/.exec(line)?.[1])
+  const margin = committed
+    .map((line) => /^(\s*)-/.exec(line)?.[1])
+    .find((indent) => indent !== undefined)
   const added = sourceEntryGroups(returned)
     .filter((group) => !valuesOf(group).some((value) => kept.has(value)))
     .flatMap((group) => {

@@ -1,8 +1,5 @@
-import { readFile } from 'node:fs/promises'
-import { join } from 'node:path'
 import type { Clip } from '../clips/clip.ts'
 import type { ThinClip } from '../clips/thin-clip.ts'
-import { wikiDirectory } from '../layout/wiki-directory.ts'
 import { exemptPage } from './exempt-page.ts'
 import type { GradeRunner } from './grade-runner.ts'
 import { gradeableEvidence } from './gradeable-evidence.ts'
@@ -10,6 +7,8 @@ import type { GradedPage } from './graded-page.ts'
 import { pageCitedEvidence } from './page-cited-evidence.ts'
 import { pageVerdict } from './page-verdict.ts'
 import { pageVerificationExempt } from './page-verification-exempt.ts'
+import { privateClipRefusal } from './private-clip-refusal.ts'
+import { readPageToGrade } from './read-page-to-grade.ts'
 import { sensitivePageRefusal } from './sensitive-page-refusal.ts'
 import { sensitiveSourceRefusal } from './sensitive-source-refusal.ts'
 import { ungradedPage } from './ungraded-page.ts'
@@ -42,19 +41,25 @@ export const gradePage = async (
   const refusal = sensitivePageRefusal(brainRepository, page)
   if (refusal !== null) return ungradedPage(page, refusal)
 
-  const absolute = join(wikiDirectory(brainRepository), page)
-  const text = await readFile(absolute, 'utf8').catch(() => null)
-  if (text === null) return ungradedPage(page, 'page not found')
+  const read = await readPageToGrade(brainRepository, page)
+  if (read === null) return ungradedPage(page, 'page not found')
+  const { absolute, text } = read
   if (pageVerificationExempt(text)) return exemptPage(page)
-  const sourceRefusal = sensitiveSourceRefusal(brainRepository, text)
+  const sourceRefusal =
+    sensitiveSourceRefusal(brainRepository, text) ??
+    privateClipRefusal(text, clips)
   if (sourceRefusal !== null) return ungradedPage(page, sourceRefusal)
 
-  const { cited, markers } = pageCitedEvidence(brainRepository, text, clips)
+  const { cited, resolved, markers } = pageCitedEvidence(
+    brainRepository,
+    text,
+    clips,
+  )
   if (cited === 0) return ungradedPage(page, 'page cites no sources')
   const counted = {
     page,
     citedUrls: cited,
-    evidenceClips: markers.size,
+    evidenceClips: resolved,
     exempt: false,
   }
   if (markers.size === 0)

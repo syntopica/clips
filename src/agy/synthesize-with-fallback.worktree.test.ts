@@ -14,6 +14,7 @@ const identity = { model: 'm', promptSha256: '', boundary: 'b' }
 
 describe('synthesizeWithFallback and the worktree', () => {
   let worktree = ''
+  let exhausted = true
 
   const synthesize = async (extra: Partial<SynthesisInput> = {}) =>
     synthesizeWithFallback.synthesize({
@@ -24,6 +25,7 @@ describe('synthesizeWithFallback and the worktree', () => {
     })
 
   beforeEach(() => {
+    exhausted = true
     worktree = temporaryDir('clips-fallback-')
     initGitRepo(worktree)
     writeTestFiles(worktree, { 'old.md': 'committed' })
@@ -40,6 +42,7 @@ describe('synthesizeWithFallback and the worktree', () => {
         reason:
           'Error: Individual quota reached. Please upgrade your subscription.',
         identity,
+        exhausted,
       })
     })
     vi.spyOn(agyBulkSynthesizer, 'synthesize').mockResolvedValue({
@@ -60,6 +63,15 @@ describe('synthesizeWithFallback and the worktree', () => {
 
     expect(existsSync(join(worktree, 'half.md'))).toBe(false)
     expect(readFileSync(join(worktree, 'old.md'), 'utf8')).toBe('committed')
+  })
+
+  it('keeps the pages of a finished answer that only mentions a spent quota', async () => {
+    exhausted = false
+
+    const { reason } = await synthesize()
+
+    expect(reason).toContain('quota reached')
+    expect(existsSync(join(worktree, 'half.md'))).toBe(true)
   })
 
   it('keeps the draft a correction starts from', async () => {

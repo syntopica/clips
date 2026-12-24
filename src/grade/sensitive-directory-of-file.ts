@@ -8,7 +8,8 @@ import { SENSITIVE_PAGE_DIRECTORIES } from './sensitive-page-directories.ts'
  * Judged on where the path leads rather than on how it was typed: `./business/`,
  * `topics/../business/`, a symlink into the directory and, on a disk that
  * ignores case, `Business/` all open the same page. The path as written counts
- * as well, so a file kept there as a link elsewhere is still covered. */
+ * as well, so a file kept there as a link elsewhere is still covered, and the
+ * directory counts as lying in itself. */
 export const sensitiveDirectoryOfFile = (
   brainRepository: string,
   path: string,
@@ -22,7 +23,9 @@ export const sensitiveDirectoryOfFile = (
   }
   return (
     SENSITIVE_PAGE_DIRECTORIES.find((prefix) =>
-      spellings.some((spelling) => spelling.toLowerCase().startsWith(prefix)),
+      spellings.some((spelling) =>
+        `${spelling}/`.toLowerCase().startsWith(prefix),
+      ),
     ) ?? null
   )
 }

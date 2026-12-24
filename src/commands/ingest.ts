@@ -4,6 +4,8 @@ import { orderClips } from '../clips/order-clips.ts'
 import { acquireLock } from '../lock/acquire-lock.ts'
 import { LockHeldError } from '../lock/lock-held-error.ts'
 import { releaseLock } from '../lock/release-lock.ts'
+import { clipFilterRefusal } from './clip-filter-refusal.ts'
+import { gradeOwedPages } from './grade-owed-pages.ts'
 import { ingestClips } from './ingest-clips.ts'
 import type { IngestDependencies } from './ingest-dependencies.ts'
 import { ingestDryRun } from './ingest-dry-run.ts'
@@ -46,7 +48,13 @@ export const ingest = async (
   try {
     for (const line of await recoverIngestBranches(repositories.brain))
       process.stdout.write(`${line}\n`)
+    await gradeOwedPages(repositories, dependencies.grader)
     const clips = orderClips(await discoverClips(repositories.clips))
+    const refusal = clipFilterRefusal(clips, options.clipFilter)
+    if (refusal !== null) {
+      process.stderr.write(`${refusal}\n`)
+      return EXIT_CODE.fatalLocal
+    }
     return await ingestClips(
       repositories,
       clips,

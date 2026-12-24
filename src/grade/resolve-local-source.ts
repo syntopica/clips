@@ -1,6 +1,4 @@
-import { existsSync } from 'node:fs'
-import { join, relative, resolve } from 'node:path'
-import { wikiDirectory } from '../layout/wiki-directory.ts'
+import { fileInsidePageRoot } from './file-inside-page-root.ts'
 
 /** One `sources:` entry resolved to a readable file inside the page root, or
  * null for everything else — a url, a path that escapes the root, a path to
@@ -21,11 +19,7 @@ import { wikiDirectory } from '../layout/wiki-directory.ts'
 export const resolveLocalSource = (
   brainRepository: string,
   value: string,
-): string | null => {
-  if (/^(?:https?|vexa):\/\//.test(value)) return null
-  const root = resolve(wikiDirectory(brainRepository))
-  const absolute = resolve(join(root, value))
-  const inside = relative(root, absolute)
-  if (inside === '' || inside.startsWith('..')) return null
-  return existsSync(absolute) ? absolute : null
-}
+): string | null =>
+  /^(?:https?|vexa):\/\//.test(value)
+    ? null
+    : fileInsidePageRoot(brainRepository, value.replace(/^\/+/u, ''))

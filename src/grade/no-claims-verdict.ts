@@ -11,6 +11,10 @@ import { NO_CLAIMS_SIGNALS } from './no-claims-signals.ts'
  * silence: a no-op verdict is indistinguishable from a real pass, and the
  * schema forces a verdict even when there was nothing to judge.
  *
+ * The grader's own count of the claims it compared decides. Its wording is read
+ * only when it gave no count, because a sentence can say this in more ways than
+ * a list of phrases holds, and a page about truncation says it innocently.
+ *
  * Only a `clean` verdict with every list empty is examined. A grader that
  * listed anything did read the page, whatever its summary says, and an
  * `unsupported` label already has `graderContradiction` watching it. */
@@ -22,7 +26,11 @@ export const noClaimsVerdict = (result: GradeResult): string | null => {
     result.misattributed.length > 0
   )
     return null
-  if (!NO_CLAIMS_SIGNALS.some((signal) => signal.test(result.summary)))
+  if (
+    result.claimsChecked === undefined
+      ? !NO_CLAIMS_SIGNALS.some((signal) => signal.test(result.summary))
+      : result.claimsChecked > 0
+  )
     return null
   return `grader reports it saw no claims and still labelled the page clean; its summary reads: ${result.summary}`
 }

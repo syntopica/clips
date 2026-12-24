@@ -1,4 +1,5 @@
 import { sensitiveDirectoryOf } from '../grade/sensitive-directory-of.ts'
+import { indexEntryDirectory } from './index-entry-directory.ts'
 
 /** Why a diff must not be sent to an automatic reviewer, or null when it may
  * be.
@@ -13,7 +14,8 @@ import { sensitiveDirectoryOf } from '../grade/sensitive-directory-of.ts'
  * the header is what the transmitted text actually is. Git quotes a path with
  * unusual characters, and a user's settings can change or drop the `a/` prefix;
  * each of those used to read as harmless, so a header that is not in the one
- * expected form now refuses. A match escalates to a person instead of refusing
+ * expected form now refuses. An index entry counts as well, context lines
+ * included: it holds the page's one-line summary. A match escalates to a person instead of refusing
  * outright: unlike grading, the work still has to be decided, and a human gate
  * is the reviewer these pages were always supposed to get. */
 export const sensitiveDiffRefusal = (
@@ -21,7 +23,8 @@ export const sensitiveDiffRefusal = (
   changedPaths: readonly string[],
 ): string | null => {
   const touched = [...changedPaths]
-  for (const line of diff.split('\n')) {
+  const lines = diff.split('\n')
+  for (const line of lines) {
     if (!line.startsWith('diff --git ')) continue
     const path = /^diff --git a\/(.+) b\/\1$/u.exec(line)?.[1]
     if (path === undefined)
@@ -29,8 +32,9 @@ export const sensitiveDiffRefusal = (
     touched.push(path)
   }
   const directory =
-    touched.map(sensitiveDirectoryOf).find((found) => found !== null) ?? null
+    touched.map(sensitiveDirectoryOf).find((found) => found !== null) ??
+    indexEntryDirectory(lines)
   return directory === null
     ? null
-    : `the diff touches a ${directory} page, which is never sent to an automatic reviewer`
+    : `the diff touches a ${directory} page or its entry in the index, which is never sent to an automatic reviewer`
 }

@@ -2,7 +2,6 @@ import { discardWorktreeChanges } from '../synthesis/discard-worktree-changes.ts
 import type { Synthesizer } from '../synthesis/synthesizer.ts'
 import { agyBulkSynthesizer } from './agy-bulk-synthesizer.ts'
 import { agyFineSynthesizer } from './agy-fine-synthesizer.ts'
-import { isAgyQuotaExhausted } from './is-agy-quota-exhausted.ts'
 
 /** Claude through agy first, Gemini behind it when that family's quota is
  * spent.
@@ -20,6 +19,10 @@ import { isAgyQuotaExhausted } from './is-agy-quota-exhausted.ts'
  * on the first model and routes the clip to needs-claude, rather than being
  * quietly re-answered by a different one.
  *
+ * The transport's own `exhausted` decides, never the reason: that text is the
+ * model's when it answered, and an article about quotas would throw away the
+ * pages it had finished.
+ *
  * The switch is announced. Two models do not write the same page, and the
  * operator is about to approve a diff without being told which wrote it
  * otherwise.
@@ -32,7 +35,7 @@ import { isAgyQuotaExhausted } from './is-agy-quota-exhausted.ts'
 export const synthesizeWithFallback: Synthesizer = {
   synthesize: async (input) => {
     const fine = await agyFineSynthesizer.synthesize(input)
-    if (!isAgyQuotaExhausted(fine.reason)) return fine
+    if (fine.exhausted !== true) return fine
     process.stderr.write(
       "agy's Claude quota is spent - synthesizing with Gemini instead. " +
         'Pin one with CLIPS_SYNTHESIS_RUNNER.\n',

@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-62dbbf11-ff0c-4efb-b373-fbb5e86650f9",
   "title": "A dry run of ingest with a clip id that matches nothing prints nothing and exits 0",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "related": [
     "t-9230cd04-23d1-46db-beb2-80f3ec5e2d5a"
   ],
@@ -20,5 +24,10 @@
   ],
   "done_when": [
     "A test runs the dry run with an unknown clip id and finds the sentence in the output."
+  ],
+  "closed": "2026-12-24",
+  "result": "A dry run of ingest with a clip id that matches nothing prints nothing and exits 0",
+  "evidence": [
+    "ingest-dry-run.ts prints the same sentence as the real run when no clip matches. Test: says on a dry run that no clip has the id."
   ]
 }

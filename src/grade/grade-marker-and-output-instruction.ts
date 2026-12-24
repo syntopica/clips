@@ -27,7 +27,9 @@ disk, and sending the reader to look for missing sources is how 20 of one page's
 Finish by responding with only the JSON object: unsupported (one entry per
 claim, each with claim - the page's words - and why, one sentence naming what
 the sources say instead), uncheckable (the page's words for each claim marked
-[OWN], as plain strings), misattributed (as described above), summary (one sentence), and verdict ("unsupported" if
+[OWN], as plain strings), misattributed (as described above),
+claims_checked (how many of the page's claims you compared with a source, 0 if
+you could not read the page or its sources), summary (one sentence), and verdict ("unsupported" if
 you found anything unsupported or misattributed, "clean" if you did not -
 uncheckable claims do not make a page unsupported, and a page whose only
 findings are uncheckable is clean).

@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import { repositoryPageDirectories } from '../layout/repository-page-directories.ts'
 import type { Synthesizer } from '../synthesis/synthesizer.ts'
 import { authorPinnedPort } from './author-pinned-port.ts'
+import { rememberSelections } from './remember-selections.ts'
 import { runWorkerWriting } from './run-worker-writing.ts'
 import { selectWorkerPages } from './select-worker-pages.ts'
 import { selectionRefusalResult } from './selection-refusal-result.ts'
@@ -40,7 +41,9 @@ export const workerSynthesizer = (
   today: () => string = () => new Date().toISOString().slice(0, 10),
 ): Synthesizer => ({
   synthesize: async ({ clipDirectory, worktree, guidance, correction }) => {
-    const tracked = trackWorkerJobIds(authorPinnedPort(port, correction))
+    const tracked = trackWorkerJobIds(
+      rememberSelections(authorPinnedPort(port, correction), worktree),
+    )
     const unsent = {
       model: workerAuthorModel(null),
       promptSha256: '',

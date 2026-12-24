@@ -6,7 +6,9 @@ import { orderClips } from '../clips/order-clips.ts'
 import { readSensitiveDomains } from '../routing/read-sensitive-domains.ts'
 import { routeClip } from '../routing/route-clip.ts'
 import { deriveClipState } from '../state/derive-clip-state.ts'
+import { clipFilterRefusal } from './clip-filter-refusal.ts'
 import { dryRunSuffix } from './dry-run-suffix.ts'
+import { formatIngestSummary } from './format-ingest-summary.ts'
 import { matchesClipFilter } from './matches-clip-filter.ts'
 
 /** `--dry-run` guarantees (SPEC:285-288): no modification to either
@@ -21,8 +23,15 @@ export const ingestDryRun = async (
   const domains = await readSensitiveDomains(brainRepository)
   const verdicts = await readLatestVerdicts(clipsRepository)
   const clips = orderClips(await discoverClips(clipsRepository))
-  for (const clip of clips) {
-    if (!matchesClipFilter(clip, clipFilter)) continue
+  const refusal = clipFilterRefusal(clips, clipFilter)
+  if (refusal !== null) {
+    process.stderr.write(`${refusal}\n`)
+    return EXIT_CODE.fatalLocal
+  }
+  const matching = clips.filter((clip) => matchesClipFilter(clip, clipFilter))
+  if (matching.length === 0)
+    process.stdout.write(formatIngestSummary(0, [], clipFilter))
+  for (const clip of matching) {
     const evidence = await deriveClipState({
       clip,
       brainRepository,

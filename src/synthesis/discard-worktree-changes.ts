@@ -2,12 +2,13 @@ import { GitFailedError } from '../git/git-failed-error.ts'
 import { runGit } from '../git/run-git.ts'
 
 /** Put an ingest worktree back to its base commit: every tracked page restored
- * and every untracked file a synthesis created removed. Ignored files stay. */
+ * and every untracked file a synthesis created removed, staged or not. Ignored
+ * files stay. */
 export const discardWorktreeChanges = async (
   worktree: string,
 ): Promise<void> => {
   for (const args of [
-    ['checkout', '--', '.'],
+    ['reset', '--hard', '-q', 'HEAD'],
     ['clean', '-fdq'],
   ]) {
     const result = await runGit(worktree, args)

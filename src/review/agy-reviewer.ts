@@ -1,15 +1,9 @@
-import { mkdtemp, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import { runCommand } from '../harvest/run-command.ts'
-import { unwrapAgyResponse } from '../harvest/triage/unwrap-agy-response.ts'
 import { agyReviewDependence } from './agy-review-dependence.ts'
 import { agyReviewPrompt } from './agy-review-prompt.ts'
-import { AGY_REVIEW_SCHEMA } from './agy-review-schema.ts'
 import { diffNeedsHuman } from './diff-needs-human.ts'
-import { readAgyVerdict } from './read-agy-verdict.ts'
 import type { ReviewOutcome } from './review-outcome.ts'
 import type { Reviewer } from './reviewer.ts'
+import { runAgyReview } from './run-agy-review.ts'
 import { sensitiveDiffRefusal } from './sensitive-diff-refusal.ts'
 
 /** A review gate that reads the diff with a model instead of a person.
@@ -34,36 +28,6 @@ export const agyReviewer = (model: string): Reviewer => ({
     if (sensitive !== null) return { verdict: 'claude', reason: sensitive }
     const blocked = diffNeedsHuman(diff)
     if (blocked !== null) return { verdict: 'claude', reason: blocked }
-
-    const scratch = await mkdtemp(join(tmpdir(), 'clips-review-agy-'))
-    const schemaPath = join(scratch, 'review-schema.json')
-    await writeFile(schemaPath, JSON.stringify(AGY_REVIEW_SCHEMA))
-    const result = await runCommand(
-      'agy',
-      [
-        '-p',
-        agyReviewPrompt(diff),
-        '--model',
-        model,
-        '--json-schema',
-        schemaPath,
-        '--output-format',
-        'json',
-        '--print-timeout',
-        '20m',
-        '--sandbox',
-        '--mode',
-        'plan',
-      ],
-      {
-        encoding: 'utf8',
-        maxBuffer: 8 * 1024 * 1024,
-        timeout: 25 * 60 * 1000,
-        killSignal: 'SIGKILL',
-      },
-    ).catch(() => null)
-    return readAgyVerdict(
-      result === null ? null : unwrapAgyResponse(result.stdout),
-    )
+    return runAgyReview(model, agyReviewPrompt(diff))
   },
 })

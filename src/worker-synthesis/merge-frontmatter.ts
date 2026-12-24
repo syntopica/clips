@@ -14,7 +14,7 @@ export const mergeFrontmatter = (
   const before = frontmatterEntries(committed)
   const recorded = before.get('contradictions')
   const added = named.get('contradictions')
-  if (recorded !== undefined && added !== undefined && recorded.length > 1)
+  if (recorded !== undefined && added !== undefined)
     named.set('contradictions', keepContradictions(recorded, added))
   for (const [key, lines] of before) if (!named.has(key)) named.set(key, lines)
   return [...named.values()].flat()

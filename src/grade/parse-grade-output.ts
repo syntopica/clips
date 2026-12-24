@@ -21,6 +21,9 @@ export const parseGradeOutput = (
     unsupported: output.data.unsupported,
     uncheckable: output.data.uncheckable,
     misattributed: output.data.misattributed,
+    ...(output.data.claims_checked === undefined
+      ? {}
+      : { claimsChecked: output.data.claims_checked }),
     summary: output.data.summary,
     verdict: output.data.verdict,
   }

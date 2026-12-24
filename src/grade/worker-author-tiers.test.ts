@@ -39,6 +39,16 @@ describe('workerAuthorTiers', () => {
     ])
   })
 
+  it.each(['claude-opus-5-5', 'opus', ''])(
+    'keeps agy from grading what the same model wrote as %j',
+    (model) => {
+      expect(workerAuthorTiers(`worker:claude/${model}`)).toEqual([
+        'claude',
+        'agy-fine',
+      ])
+    },
+  )
+
   it('places every OpenRouter model in one tier', () => {
     expect(
       workerAuthorTiers('worker:openrouter/qwen/qwen3.8-27b:free'),

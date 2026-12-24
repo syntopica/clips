@@ -52,6 +52,49 @@ describe('restoreAppendOnlySources', () => {
     },
   )
 
+  it.each([
+    'sources: [https://b.example, "https://c.example"]\n',
+    'sources: [\n  https://b.example,\n  "https://c.example",\n]\n',
+  ])('reads a returned list written in brackets: %s', (sources) => {
+    const proposed = COMMITTED.replace(/sources:[\s\S]*?(?=updated)/u, sources)
+
+    expect(pageSources(restoreAppendOnlySources(COMMITTED, proposed))).toEqual([
+      'https://a.example',
+      'https://b.example',
+      'https://c.example',
+    ])
+  })
+
+  it.each([
+    'sources: [https://a.example, https://b.example]\n',
+    'sources:\n# the first two\n  - https://a.example\n# next\n  - https://b.example\n',
+    'sources:\n  - url: https://a.example\n    title: A\n  - url: "https://b.example"\n',
+    'sources:\r\n  - https://a.example\r\n  - https://b.example\r\n',
+  ])('keeps the committed entries of a list written as %j', (sources) => {
+    const written = COMMITTED.replace(/sources:[\s\S]*?(?=updated)/u, sources)
+    const committed = sources.includes('\r')
+      ? written.replaceAll(/\r?\n/gu, '\r\n')
+      : written
+    const proposed = page('  - https://c.example\n')
+
+    expect(pageSources(restoreAppendOnlySources(committed, proposed))).toEqual([
+      'https://a.example',
+      'https://b.example',
+      'https://c.example',
+    ])
+  })
+
+  it('keeps two lines of free text that open with the same word', () => {
+    const committed = page('  - capture archive clip 12\n')
+    const proposed = page(
+      '  - capture archive clip 14\n  - https://c.example\n',
+    )
+
+    expect(restoreAppendOnlySources(committed, proposed)).toContain(
+      '  - capture archive clip 12\n  - capture archive clip 14\n  - https://c.example\n',
+    )
+  })
+
   it('lets a page without claim markers be reordered', () => {
     const proposed = page(
       '  - https://b.example\n  - https://a.example\n',

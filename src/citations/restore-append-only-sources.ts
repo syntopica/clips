@@ -1,10 +1,9 @@
 import { frontmatterListLines } from '../audit/frontmatter-list-lines.ts'
-import { pageSources } from '../audit/page-sources.ts'
-import { sourceEntryValues } from '../grade/source-entry-values.ts'
 import { appendListEntries } from './append-list-entries.ts'
 import { appendOnlySources } from './append-only-sources.ts'
 import { citesNewSource } from './cites-new-source.ts'
 import { pageClaimRefs } from './page-claim-refs.ts'
+import { sourceEntryKeys } from './source-entry-keys.ts'
 import { sourcesBlockRange } from './sources-block-range.ts'
 
 /** A rewritten page with its `sources:` list put back to append-only form: the
@@ -25,8 +24,8 @@ export const restoreAppendOnlySources = (
   committed: string,
   proposed: string,
 ): string => {
-  const kept = pageSources(committed)
-  const returned = pageSources(proposed)
+  const kept = sourceEntryKeys(frontmatterListLines(committed, 'sources'))
+  const returned = sourceEntryKeys(frontmatterListLines(proposed, 'sources'))
   if (appendOnlySources(kept, returned)) return proposed
   const marked = pageClaimRefs(proposed).length > 0 || citesNewSource(proposed)
   if (!marked && kept.every((source) => returned.includes(source)))
@@ -41,8 +40,8 @@ export const restoreAppendOnlySources = (
     'sources:',
     ...appendListEntries(
       frontmatterListLines(committed, 'sources'),
-      lines.slice(range.start, range.end),
-      sourceEntryValues,
+      frontmatterListLines(proposed, 'sources'),
+      sourceEntryKeys,
     ),
     ...lines.slice(range.end),
   ].join('\n')

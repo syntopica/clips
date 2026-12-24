@@ -32,7 +32,9 @@ import { readPageText } from './read-page-text.ts'
  * list gets the entry for that source in the same write.
  *
  * A page that adds no source has nothing for the marker to mean. Resolved all
- * the same, it credited the claim to whichever article stood last in the list.
+ * the same, it credited the claim to whichever article stood last in the list. One that
+ * lists an article a second time did add an entry, and that entry is the right
+ * one.
  *
  * A page whose file has already disqualified itself - a symlink, a binary, an
  * oversized blob - is left to `pageContentFailure`, which runs after this in the
@@ -45,7 +47,11 @@ export const claimRefFailure = async (
   if (!result.ok) return null
   if (citesNewSource(result.text)) {
     const before = pageSources((await committedPageText(worktree, path)) ?? '')
-    if (pageSources(result.text).every((source) => before.includes(source)))
+    const after = pageSources(result.text)
+    if (
+      after.length <= before.length &&
+      after.every((source) => before.includes(source))
+    )
       return '[SNEW] names a source the page never added: append this clip to sources:, or cite the entry the page already has by its number'
   }
   const text = completeNumberedSources(resolveNewSourceMarker(result.text))

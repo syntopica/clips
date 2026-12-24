@@ -12,6 +12,7 @@ export const workerSynthesisInterrupted = (
   pagesTouched: [],
   needsClaude: false,
   skipped: true,
+  interrupted: true,
   reason,
   identity,
 })

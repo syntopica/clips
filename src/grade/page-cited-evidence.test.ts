@@ -48,6 +48,7 @@ describe('pageCitedEvidence', () => {
   it('keeps the position of each file in the list and counts the missing one', () => {
     expect(pageCitedEvidence(brain, page, clips)).toEqual({
       cited: 3,
+      resolved: 2,
       markers: new Map([
         [join(brain, 'sources', 'note.md'), ['S3']],
         [join(brain, 'clip', 'index.md'), ['S4']],

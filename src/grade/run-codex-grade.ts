@@ -1,5 +1,5 @@
 import { execFile } from 'node:child_process'
-import { mkdtemp, readFile, writeFile } from 'node:fs/promises'
+import { mkdtemp, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
@@ -11,6 +11,7 @@ import { gradeFailureTail } from './grade-failure-tail.ts'
 import { GRADE_OUTPUT_SCHEMA } from './grade-output-schema.ts'
 import type { GradeRunner } from './grade-runner.ts'
 import { gradeTimeoutMs } from './grade-timeout-ms.ts'
+import { readCodexMessage } from './read-codex-message.ts'
 
 /** The real codex invocation for grading, and it is deliberately weaker than
  * the synthesizer's: `-s read-only` (the grader has nothing to write) and no
@@ -20,8 +21,8 @@ import { gradeTimeoutMs } from './grade-timeout-ms.ts'
  * whichever holds the page. The timeout scales with the evidence, SIGKILL, and stdin closed up front -
  * codex exec blocks reading stdin otherwise.
  *
- * A run that leaves no message keeps its output, because codex can exit 0 when
- * the workspace is out of credits and `gradeWithFallback` looks for that
+ * A run that leaves no message keeps both streams, because codex can exit 0
+ * when the workspace is out of credits, prints that on either, and `gradeWithFallback` looks for that
  * sentence. */
 export const runCodexGrade: GradeRunner = {
   evidenceCeilingBytes: EVIDENCE_BYTE_BUDGET,
@@ -48,9 +49,7 @@ export const runCodexGrade: GradeRunner = {
       )
       pending.child.stdin?.end()
       const { stdout, stderr } = await pending
-      const lastMessage = await readFile(lastMessagePath, 'utf8').catch(
-        () => null,
-      )
+      const lastMessage = await readCodexMessage(lastMessagePath)
       return {
         exitCode: 0,
         lastMessage,
@@ -63,8 +62,14 @@ export const runCodexGrade: GradeRunner = {
       const failure = error as CodexGradeFailure
       return {
         exitCode: failure.code ?? 1,
-        lastMessage: await readFile(lastMessagePath, 'utf8').catch(() => null),
-        stderrTail: gradeFailureTail(failure, timeout),
+        lastMessage: await readCodexMessage(lastMessagePath),
+        stderrTail: gradeFailureTail(
+          {
+            ...failure,
+            stderr: `${failure.stdout ?? ''}\n${failure.stderr ?? ''}`,
+          },
+          timeout,
+        ),
       }
     }
   },

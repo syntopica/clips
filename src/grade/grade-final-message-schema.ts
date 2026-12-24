@@ -21,6 +21,8 @@ export const GradeFinalMessageSchema = z.object({
       }),
     )
     .default([]),
+  /** Optional for the same reason: a log from before it was asked for. */
+  claims_checked: z.number().int().nonnegative().optional(),
   summary: z.string().max(2000),
   verdict: z.enum(['clean', 'unsupported']),
 })

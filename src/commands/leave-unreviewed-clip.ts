@@ -20,5 +20,5 @@ export const leaveUnreviewedClip = async (
   process.stdout.write(
     `${clip.metadata.clip_id}: left pending, its draft was not reviewed: ${reason}\n`,
   )
-  return verdict === 'exhausted' ? 'exhausted' : 'skipped'
+  return verdict === 'exhausted' ? 'exhausted' : 'stopped'
 }

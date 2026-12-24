@@ -1,3 +1,4 @@
+import { blockListLines } from '../audit/block-list-lines.ts'
 import { appendListEntries } from '../citations/append-list-entries.ts'
 import { contradictionValues } from './contradiction-values.ts'
 
@@ -9,9 +10,13 @@ export const keepContradictions = (
   committed: readonly string[],
   returned: readonly string[],
 ): string[] => {
-  const [key = '', ...entries] = committed
-  return [
-    key,
-    ...appendListEntries(entries, returned.slice(1), contradictionValues),
-  ]
+  const [recorded = [], added = []] = [committed, returned].map(
+    ([key = '', ...rest]) => blockListLines(key, rest),
+  )
+  return recorded.length === 0
+    ? [...returned]
+    : [
+        'contradictions:',
+        ...appendListEntries(recorded, added, contradictionValues),
+      ]
 }

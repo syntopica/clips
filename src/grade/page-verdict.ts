@@ -9,7 +9,8 @@ import { parseGradeOutput } from './parse-grade-output.ts'
  *
  * A runner that throws is a page without a verdict too. A refused request to
  * the worker used to end the whole pass, and the report is printed after the
- * last page, so the findings already paid for were never shown. */
+ * last page, so the findings already paid for were never shown. Neither is a
+ * message from a run that failed: a killed grader leaves whatever it had. */
 export const pageVerdict = async (
   runner: GradeRunner,
   root: string,
@@ -18,7 +19,7 @@ export const pageVerdict = async (
 ): Promise<Pick<GradedPage, 'result' | 'failure'>> => {
   try {
     const run = await runner.run(root, pagePath, [...markers.keys()], markers)
-    const result = parseGradeOutput(run.lastMessage)
+    const result = run.exitCode === 0 ? parseGradeOutput(run.lastMessage) : null
     if (result === null) return { result: null, failure: gradeRunFailure(run) }
     const unusable = gradeVerdictFailure(result)
     return unusable === null

@@ -18,7 +18,8 @@ import type { OpenSourceEntry } from './open-source-entry.ts'
  * **quoted** entry says the spaces are the value, and is taken whole - across
  * lines, because prettier wraps a long quoted scalar here rather than leaving
  * it alone, and a YAML flow scalar folds each wrap back to the single space it
- * replaced. Only a quote the same list closes is honoured; an unterminated one
+ * replaced. An entry written as a map, `- url: <url>`, is read by its first
+ * key: taken as `url:`, every one of them was the same source. Only a quote the same list closes is honoured; an unterminated one
  * yields nothing rather than swallowing the rest of the frontmatter. */
 export const sourceEntryValues = (lines: readonly string[]): string[] => {
   const values: string[] = []
@@ -34,7 +35,9 @@ export const sourceEntryValues = (lines: readonly string[]): string[] => {
       open = null
       continue
     }
-    const quoted = /^\s*-\s*(["'])(.*)$/.exec(line)
+    const quoted = /^\s*-\s*(?:(?:url|path|file|source):\s+)?(["'])(.*)$/.exec(
+      line,
+    )
     if (quoted !== null) {
       const [, quote = '', rest = ''] = quoted
       const closed = rest.indexOf(quote)
@@ -42,7 +45,9 @@ export const sourceEntryValues = (lines: readonly string[]): string[] => {
       else values.push(rest.slice(0, closed))
       continue
     }
-    const bare = /^\s*-\s+(\S+)/.exec(line)?.[1]
+    const bare = /^\s*-\s+(?:(?:url|path|file|source):\s+)?(\S+)/.exec(
+      line,
+    )?.[1]
     if (bare !== undefined) values.push(bare)
   }
   return values

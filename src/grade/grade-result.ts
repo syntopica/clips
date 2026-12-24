@@ -23,11 +23,15 @@ import type { UnsupportedClaim } from './unsupported-claim.ts'
  * grades `clean` - the shape `verification: exempt` already uses, a state that
  * reads differently without firing. Passing such a claim in silence was the
  * alternative and is worse: silence is how an unverified page came to look
- * clean in the first place. */
+ * clean in the first place.
+ *
+ * `claimsChecked` is how many claims the grader compared with a source, and
+ * absent when it did not say. */
 export type GradeResult = {
   unsupported: UnsupportedClaim[]
   uncheckable: string[]
   misattributed: MisattributedClaim[]
+  claimsChecked?: number
   summary: string
   verdict: GradeVerdict
 }

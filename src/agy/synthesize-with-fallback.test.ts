@@ -14,6 +14,7 @@ vi.mock('./agy-fine-synthesizer.ts', () => ({
         skipped: false,
         reason:
           'agy produced no parseable output (PROMPT_OUTPUT_INVALID): Error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 3h1m57s.',
+        exhausted: true,
         identity: {
           model: 'fine',
           promptSha256: 'a'.repeat(64),

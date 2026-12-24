@@ -33,5 +33,25 @@ describe.skipIf(!BRAIN_ENGINE_PRESENT)(
       expect(synthesize).not.toHaveBeenCalled()
       expect(grade).toHaveBeenCalledWith(brain, clips, [PAGE], 'scripted-model')
     })
+
+    it('grades on the next run what a stopped run had published', async () => {
+      const { brain, clips } = fixture()
+      const stopped = vi.fn().mockRejectedValue(new Error('killed'))
+      await expect(
+        ingestInInstance({ brain, clips }, options, {
+          synthesizer: writingSynthesizer(PAGE_BODY),
+          grader: { grade: stopped },
+          reviewer: verdictReviewer('apply'),
+        }),
+      ).rejects.toThrow('killed')
+
+      const grade = vi.fn().mockResolvedValue(0)
+      await rerun({ brain, clips }, { grade })
+      await rerun({ brain, clips }, { grade })
+
+      expect(grade.mock.calls).toEqual([
+        [brain, clips, [PAGE], 'scripted-model'],
+      ])
+    })
   },
 )

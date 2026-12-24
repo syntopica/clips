@@ -25,8 +25,8 @@ export const USAGE_TEXT = `clips - ingest capture archive captures into the brai
 A command refuses an option that is not listed for it.
 
 Options for ingest:
-  --clip <clip_id>               process one clip only; its first 8 characters
-                                 are enough
+  --clip <clip_id>               process one clip only; its first characters
+                                 are enough when no other clip has them
   --dry-run                      change nothing, print what would happen
   --manual                       human/Claude synthesizer instead of codex
   --grade                        grade each new page against the clips it cites

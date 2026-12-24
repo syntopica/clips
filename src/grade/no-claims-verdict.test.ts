@@ -99,6 +99,25 @@ describe('noClaimsVerdict', () => {
     ).toBeNull()
   })
 
+  it.each([
+    [0, 'Everything traced.', false],
+    [4, 'The page says the log is truncated, and so does its source.', true],
+  ])(
+    'goes by the count of %i checked claims',
+    (claimsChecked, summary, real) => {
+      const verdict = noClaimsVerdict({
+        unsupported: [],
+        uncheckable: [],
+        misattributed: [],
+        claimsChecked,
+        summary,
+        verdict: 'clean',
+      })
+
+      expect(verdict === null).toBe(real)
+    },
+  )
+
   it('accepts an ordinary clean summary', () => {
     expect(
       noClaimsVerdict({
