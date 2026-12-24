@@ -2,11 +2,15 @@
   "tadu": 2,
   "id": "t-9a48e1b2-1416-4fb8-8227-e3ce0f188355",
   "title": "Confirm worker synthesis on qwen3.6:35b yields validator-accepted pages: rerun smoke 3x on the TaxHacker clip, or fold into refusal-rate recount",
-  "state": "in_progress",
+  "state": "cancelled",
   "category": "general",
   "type": "test",
   "priority": "normal",
   "kind": "task",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Three runs of the TaxHacker clip, 2026-09-30: once the selection named pages",
     "without `.md` (now resolved leniently); twice the writing pass created a new",
@@ -24,5 +28,7 @@
     "the same clip three times once the worker drains, and close this only if the",
     "validator accepts the results.",
     "2026-11-24 audit: fix landed (35228ba link_from, 4de149f worker queue, 480c77d retry, 6ee5ac3 selection). Daily runs 2026-10-05..11 processed 1444 clips on the worker ladder, so the pipeline works at scale; but the specific 3x smoke rerun on the TaxHacker clip has no recorded result in repo. Remaining: recount refusal codes after 2026-10-11 (see Worker-ladder synthesis refusal rates task) and close this as superseded by that, or run the smoke rerun if the worker is idle. Evidence: git log, docs/worker-synthesis-contract.md, launchctl com.syntopica.clips-daily loaded."
-  ]
+  ],
+  "closed": "2026-12-24",
+  "resolution": "superseded: the model no longer writes synthesis. Recounted 2026-12-24, read-only: clips.synthesis results still in the coordinator by provider: (none) 32,agy 281,claude 2,codex 20,openrouter 21, none from the local ollama that serves qwen3.6:35b; the name survives only as the routing key, and no published clip records it as author. The failure the smoke rerun was to check, a new page no other page links to, does not appear with the models that do write: 0 of the 112 rejections recorded since 2026-10-12 and 0 lines of the daily log name it, and 17 new pages from worker models were published. The TaxHacker clip was published on 2026-09-30 by another author. The three smoke runs on qwen3.6:35b were not made."
 }
