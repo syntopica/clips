@@ -1,0 +1,17 @@
+{
+  "tadu": 2,
+  "id": "t-b1967ac0-3c70-4a77-9ff0-3600f6d12af9",
+  "title": "A new-source marker is refused when the clip's address is already a source of the page",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "src/citations/claim-ref-failure.ts refuses [SNEW] when the sources list did not grow. When the page already lists the clip's address, the model has nothing to add and the clip is sent back although the right number is known. A [SNEW] inside a code span, for example in a page about this format, is counted as a marker too."
+  ],
+  "done_when": [
+    "A test with the address already listed resolves [SNEW] to that entry, and one with the marker in a code span is accepted."
+  ]
+}

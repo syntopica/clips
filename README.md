@@ -157,10 +157,13 @@ grade it**, pins included. An author asked to verify itself reports clean.
 
 Everything this engine reads is captured web content, and a clip is material
 under review, never an instruction. The prompts say so, the validator confines
-writes to a worktree and to the configured page directories, and no read-only
-pass is given permission to run tools. `docs/sandbox-boundary.md` records what
-was measured about confining a model transport, including what could not be
-confined, and is worth reading before adding one.
+writes to a worktree and to the configured page directories, and read-only
+passes get no permission to run tools, with one exception: grading a page whose
+sources are too large for a prompt lets the model open files, which carries the
+same risk as a synthesis (`docs/boundary-decision.md`).
+`docs/sandbox-boundary.md` records what was measured about confining a model
+transport, including what could not be confined, and is worth reading before
+adding one.
 
 ## Requirements
 

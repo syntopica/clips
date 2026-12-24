@@ -1,4 +1,10 @@
-# brain-clips
+# Confining a model transport: what was measured
+
+This is a record of measurements made in July 2026, when this code was a package
+of a larger repository, and it is kept as it was written. The package name and
+the commands in it are from that time: `pnpm vitest run <file>` runs the same
+probes today, and `clips --help` lists the commands. What the engine does now,
+and who reviews a diff, is in `docs/boundary-decision.md`.
 
 TypeScript package for the brain clip-processing pipeline. Phase 4 of that
 pipeline is a synthesis step: turning a clipped web page into wiki-ready

@@ -31,7 +31,8 @@ Options for ingest:
   --manual                       human/Claude synthesizer instead of codex
   --grade                        grade each new page against the clips it cites
   --auto-review                  let agy read the diff instead of prompting;
-                                 new pages and index.md still need a person
+                                 a diff that drops an index entry still
+                                 needs a person
 
 Options for harvest:
   --source <name>                harvest one source only (newsletter, medium-list)

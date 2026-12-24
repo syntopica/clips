@@ -19,9 +19,8 @@ import { PROBE_ASSERTIONS } from './probe-assertions.ts'
  * design: it records that the operator explicitly accepted running codex with
  * filesystem reads open (2026-07-28), so there are no probe rows to check -
  * the justification field is the record, and the row validation below would
- * be theater. It still runs codex under its native workspace-write sandbox
- * (writes confined, command network denied); only the read boundary is
- * waived.
+ * be theater. Codex then runs with no sandbox at all: `codexExecArguments`
+ * passes `danger-full-access`, so reads, writes and network are all open.
  */
 export function readBoundaryDecision(path: string): BoundaryDecision {
   const decision = BoundaryDecisionSchema.parse(
