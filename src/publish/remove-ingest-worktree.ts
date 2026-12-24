@@ -2,6 +2,7 @@ import { refExists } from '../git/ref-exists.ts'
 import { runGit } from '../git/run-git.ts'
 import { ingestBranchName } from './ingest-branch-name.ts'
 import { ingestDraftRef } from './ingest-draft-ref.ts'
+import { removeIngestWorktreeParent } from './remove-ingest-worktree-parent.ts'
 import { saveIngestDraft } from './save-ingest-draft.ts'
 
 /** Cleanup that refuses to destroy work: no `--force` on either command, so a
@@ -29,6 +30,7 @@ export const removeIngestWorktree = async (
       '--force',
       worktree,
     ])
+    await removeIngestWorktreeParent(worktree)
     const kept = forced.exitCode === 0 ? [] : [`worktree ${worktree}`]
     return [...kept, `branch ${branch}`, `draft ${draft}`].join(', ')
   }
@@ -38,6 +40,7 @@ export const removeIngestWorktree = async (
     'remove',
     worktree,
   ])
+  await removeIngestWorktreeParent(worktree)
   if (removed.exitCode !== 0) kept.push(`worktree ${worktree}`)
   // A draft saved by an earlier run makes the branch its marker, even once
   // the checkout is clean: deleting it would let synthesis overwrite the draft.
