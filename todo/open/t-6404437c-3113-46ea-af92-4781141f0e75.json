@@ -1,0 +1,26 @@
+{
+  "tadu": 2,
+  "id": "t-6404437c-3113-46ea-af92-4781141f0e75",
+  "title": "A video whose transcript request fails is saved with only its description and counted as complete",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "related": [
+    "t-12bb6612-11f8-40e4-b0a4-3f907134e770"
+  ],
+  "notes": [
+    "Found by code review on 2026-12-24 and confirmed with a small script.",
+    "src/capture/extract-transcript-page.ts:29-31 accepts any result of 100 characters or more. When the caption request fails, the defuddle YouTube extractor catches the error and returns the video's description without a transcript, so the length check passes.",
+    "The script ran the real function on a watch page with a caption track and a description of 185 characters. With captions answering it returned 1950 characters with the transcript. With a 429 answer, and with the network down, it returned the 185 characters of the description and no error.",
+    "src/commands/drain-capture.ts:36-45 then writes the clip, marks the capture as drained and counts it as `clipped`. The address is now in the store, so the video is not fetched again and synthesis works from the description. A video without captions gets the same result, although the comment in extract-transcript-page.ts says it becomes a clip without a body.",
+    "This is separate from the task about temporary fetch failures: there the page request fails, here it succeeds and only the second request fails.",
+    "Next step: read the transcript variable of the defuddle result and return no page when it is missing, with a reason that says whether the page listed caption tracks. A page that lists tracks but gives no transcript should stay in the inbox."
+  ],
+  "done_when": [
+    "Tests show that a watch page with a long description gives no complete clip when the caption request answers 429, and when the video has no caption tracks."
+  ]
+}
