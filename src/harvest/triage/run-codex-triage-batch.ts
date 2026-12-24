@@ -3,10 +3,12 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { currentSyntopicaConfig } from '../../config/current-syntopica-config.ts'
 import { runCommand } from '../run-command.ts'
+import { codexTriageArguments } from './codex-triage-arguments.ts'
 import type { CodexTriageFailure } from './codex-triage-failure.ts'
 import type { CodexTriageResult } from './codex-triage-result.ts'
 import { configuredTriageTopics } from './configured-triage-topics.ts'
 import { isCodexOutOfCredits } from './is-codex-out-of-credits.ts'
+import { reportTriageProcessFailure } from './report-triage-process-failure.ts'
 import { triageOutputSchema } from './triage-output-schema.ts'
 import { triagePrompt } from './triage-prompt.ts'
 
@@ -37,23 +39,12 @@ export const runCodexTriageBatch = async (
   await writeFile(schemaPath, JSON.stringify(triageOutputSchema(topics)))
   const pending = runCommand(
     'codex',
-    [
-      'exec',
+    codexTriageArguments(
       triagePrompt(batch, currentSyntopicaConfig().triageProfile, topics),
-      '-C',
       scratch,
-      '-m',
-      'gpt-5.5',
-      '-c',
-      'model_reasoning_effort=low',
-      '-s',
-      'read-only',
-      '--skip-git-repo-check',
-      '--output-schema',
       schemaPath,
-      '-o',
       lastMessagePath,
-    ],
+    ),
     {
       encoding: 'utf8',
       maxBuffer: 8 * 1024 * 1024,
@@ -65,6 +56,7 @@ export const runCodexTriageBatch = async (
 
   let stdout: string
   let stderr: string
+  let processError: unknown = null
   try {
     const settled = await pending
     stdout = settled.stdout
@@ -72,11 +64,21 @@ export const runCodexTriageBatch = async (
   } catch (error) {
     // codex does not always exit non-zero on the credit wall, so both paths
     // have to be read for it rather than only the failure one.
+    processError = error
     const failure = error as CodexTriageFailure
     stdout = failure.stdout ?? ''
     stderr = failure.stderr ?? ''
   }
 
   const message = await readFile(lastMessagePath, 'utf8').catch(() => null)
-  return { message, outOfCredits: isCodexOutOfCredits(stdout, stderr) }
+  const outOfCredits = isCodexOutOfCredits(stdout, stderr)
+  if (message === null)
+    reportTriageProcessFailure(
+      'codex',
+      processError,
+      outOfCredits
+        ? 'the workspace is out of credits'
+        : stderr.trim().slice(-400),
+    )
+  return { message, outOfCredits }
 }

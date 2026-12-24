@@ -2,8 +2,10 @@ import { mkdtemp, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { currentSyntopicaConfig } from '../../config/current-syntopica-config.ts'
+import { agyFailureTail } from '../../grade/agy-failure-tail.ts'
 import { runCommand } from '../run-command.ts'
 import { configuredTriageTopics } from './configured-triage-topics.ts'
+import { reportTriageProcessFailure } from './report-triage-process-failure.ts'
 import { triageOutputSchema } from './triage-output-schema.ts'
 import { triagePrompt } from './triage-prompt.ts'
 import type { TriageRunner } from './triage-runner.ts'
@@ -33,7 +35,7 @@ import { unwrapAgyResponse } from './unwrap-agy-response.ts'
  *   long, so it is raised here rather than left to trip on large batches.
  *
  * A non-zero exit or an unreadable envelope returns null, which degrades the
- * batch to "review" rather than losing it. */
+ * batch to "review" rather than losing it, and says why on stderr. */
 export const agyTriageRunner = (model: string): TriageRunner => ({
   run: async (batch) => {
     const scratch = await mkdtemp(join(tmpdir(), 'clips-triage-agy-'))
@@ -63,7 +65,18 @@ export const agyTriageRunner = (model: string): TriageRunner => ({
         timeout: 25 * 60 * 1000,
         killSignal: 'SIGKILL',
       },
-    ).catch(() => null)
-    return result === null ? null : unwrapAgyResponse(result.stdout)
+    ).catch((error: unknown) => {
+      reportTriageProcessFailure('agy', error, agyFailureTail(error))
+      return null
+    })
+    if (result === null) return null
+    const answer = unwrapAgyResponse(result.stdout)
+    if (answer === null)
+      reportTriageProcessFailure(
+        'agy',
+        null,
+        'no readable answer in its output',
+      )
+    return answer
   },
 })

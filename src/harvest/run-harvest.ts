@@ -53,9 +53,10 @@ export const runHarvest = async (
     return EXIT_CODE.fatalLocal
   }
 
+  const triageRunner = configuredRunner('triage')
   const triaged = await classifyArticles(
     run.articles,
-    selectTriageRunner(configuredRunner('triage')),
+    selectTriageRunner(triageRunner),
     selectTriageRefiner(configuredRunner('triageRefiner')),
   )
   writeTriageOutput({
@@ -69,7 +70,7 @@ export const runHarvest = async (
   // Only a run that actually read newsletters may move the window; see
   // NEWSLETTER_SWEEP_MARKER for what advancing it on the others would cost.
   if (run.newsletterSwept) markNewsletterSweep(directory, since, run.emailCount)
-  return reportTriageGaps(triaged, run.skipped)
+  return reportTriageGaps(triaged, run.skipped, triageRunner)
     ? EXIT_CODE.success
     : EXIT_CODE.fatalLocal
 }

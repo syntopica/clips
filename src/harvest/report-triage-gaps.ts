@@ -11,12 +11,13 @@ import type { TriagedArticle } from './triage/triaged-article.ts'
 export const reportTriageGaps = (
   triaged: readonly TriagedArticle[],
   skippedCollectors: number,
+  runnerName: string | null,
 ): boolean => {
   const unclassified = countUnclassified(triaged)
   if (unclassified === triaged.length) {
     process.stderr.write(
-      'the classifier returned nothing for any batch, so every article was filed under ' +
-        'review unexamined; check `codex exec` (quota, auth) and rerun\n',
+      `the "${String(runnerName)}" triage runner returned nothing for any batch, so every ` +
+        'article was filed under review unexamined; fix the cause it logged above and rerun\n',
     )
     return false
   }
