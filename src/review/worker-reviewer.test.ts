@@ -54,6 +54,9 @@ describe('workerReviewer', () => {
 
     expect(outcome.verdict).toBe('apply')
     expect(port.prompts[0]).toContain('+A new line.')
+    // An unchanged summary escalated a sound addition on 2026-11-24.
+    expect(port.prompts[0]).toMatch(/summary that does not\s+mention/u)
+    expect(port.prompts[0]).toMatch(/citation/iu)
   })
 
   it('escalates a verdict from the tier that wrote the diff', async () => {
