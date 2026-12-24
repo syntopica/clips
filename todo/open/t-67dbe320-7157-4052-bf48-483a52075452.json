@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-67dbe320-7157-4052-bf48-483a52075452",
+  "title": "Removing an ingest worktree leaves its empty temp directory behind",
+  "state": "in_progress",
+  "category": "general",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
+  "notes": [
+    "2026-12-24: createIngestWorktree makes a brain-ingest-* parent with mkdtemp and git worktree remove deletes only the checkout inside it; a failed worktree add leaves the parent too. 1656 of these directories were in the temp directory of the working machine, up to three days old, 94 of them holding a checkout of a test repository."
+  ],
+  "done_when": [
+    "Removing or failing to create an ingest worktree leaves no brain-ingest-* directory, and a parent that holds anything else is kept. Tests cover both."
+  ]
+}
