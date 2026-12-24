@@ -9,11 +9,15 @@ import pytest
 from tests.chatgpt_tools_exported_page import exported_page
 from tests.chatgpt_tools_tools import TOOLS
 
-# Answers for the pinned tab and logs every script handed to the page.
+# Answers for the pinned tab, logs every script handed to the page, and aborts on
+# the collector itself, as chrome-cli does after the page has started it.
 CHROME_CLI = """#!/bin/sh
 case "$1" in
   info) echo 'Url: https://chatgpt.com/' ;;
-  execute) printf '%s\\n' "$2" | head -c 300 >> "$CHROME_LOG"; echo >> "$CHROME_LOG"; echo idle ;;
+  list) cat "$CHROME_TABS" ;;
+  execute) printf '%s\\n' "$2" | head -c 300 >> "$CHROME_LOG"; echo >> "$CHROME_LOG"
+    case "$2" in *collectConversations*) touch "$CHROME_LOG.started"; kill -ABRT $$ ;; esac
+    if [ -e "$CHROME_LOG.started" ]; then echo starting; else echo idle; fi ;;
 esac
 """
 

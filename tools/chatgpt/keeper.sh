@@ -38,6 +38,7 @@ BATCH="${KEEPER_BATCH:-100}"
 LOCK="$HOME/.brain-chatgpt-keeper.lock"
 LOG="${KEEPER_LOG:-$DATA/../.brain-chatgpt-keeper.log}"
 BEAT="$HOME/.brain-chatgpt-keeper.beat"
+OPENEDFILE="${CHATGPT_OPENED_FILE:-$HOME/.brain-chatgpt-opened}"
 
 say() { echo "$(date '+%Y-%m-%d %H:%M:%S') $*" >> "$LOG"; }
 
@@ -186,15 +187,24 @@ while true; do
   case "$state" in
     fetching*|listing*|starting*) : ;;
     *)
-      # Attempted even when chrome-cli just failed: run.sh opens Chrome itself
-      # if no chatgpt.com tab is up, and the attempt's own failure is the
-      # honest record of whether this copy has the Automation grant.
+      # Attempted even when chrome-cli just failed: the attempt's own failure is
+      # the honest record of whether this copy has the Automation grant. Opening
+      # Chrome takes the operator's screen, so it is allowed once a day: on
+      # 2026-12-24 every tick opened another window.
+      no_open=0
+      [ -z "$(find "$OPENEDFILE" -mmin -1440 2>/dev/null)" ] || no_open=1
       say "collector not running (state=$state); relaunching (resume=$resume, ${left:-?} left in the index)"
-      if CHATGPT_RESUME=$resume CHATGPT_WORKERS=1 CHATGPT_PACE=4000 bash "$DIR/run.sh" >> "$LOG" 2>&1; then
-        say "relaunched"
-      else
-        say "relaunch failed - most likely TCC denying AppleEvents to this copy"
-      fi
+      CHATGPT_NO_OPEN=$no_open CHATGPT_RESUME=$resume CHATGPT_WORKERS=1 CHATGPT_PACE=4000 bash "$DIR/run.sh" >> "$LOG" 2>&1
+      case $? in
+        0) say "relaunched" ;;
+        69)
+          # Waiting for tomorrow's opening would hold the machine awake all day.
+          publish 1 || exit 1
+          say "no chatgpt.com tab, and Chrome was already opened in the last day; stopping until the next start"
+          exit 0
+          ;;
+        *) say "relaunch failed; the lines above say why" ;;
+      esac
       ;;
   esac
 

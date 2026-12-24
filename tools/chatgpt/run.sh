@@ -20,7 +20,8 @@
 # Usage:  tools/chatgpt/run.sh [chrome-profile-directory]
 # Env:    CHATGPT_WORKERS (default 1), CHATGPT_PACE ms (default 1500),
 #         CHATGPT_INDEX (default ~/Downloads/chatgpt-index.json),
-#         CHATGPT_RESUME=1 to continue from that index without listing
+#         CHATGPT_RESUME=1 to continue from that index without listing,
+#         CHATGPT_NO_OPEN=1 to exit 69 instead of opening Chrome
 
 set -euo pipefail
 DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -61,6 +62,8 @@ command -v chrome-cli >/dev/null 2>&1 || {
 # The id is resolved once and remembered, because rediscovering it means an
 # `info` call per tab and there were 640 of them.
 TABFILE="${CHATGPT_TAB_FILE:-$HOME/.brain-chatgpt-tab}"
+# Its modification time is when a run last opened Chrome; the keeper reads it.
+OPENEDFILE="${CHATGPT_OPENED_FILE:-$HOME/.brain-chatgpt-opened}"
 
 tab_url() { timeout 15 chrome-cli info -t "$1" 2>/dev/null | sed -n 's/^Url: //p'; }
 
@@ -72,19 +75,33 @@ if [ -f "$TABFILE" ]; then
   esac
 fi
 
+# The ids of every chatgpt.com tab, one per line, whatever window holds them.
+chatgpt_tabs() {
+  timeout 60 chrome-cli list links 2>/dev/null |
+    sed -n -E 's#^\[([0-9]+:)?([0-9]+)\] https://chatgpt\.com/.*#\2#p' | sort
+}
+
 if [ -z "$TAB" ]; then
+  if [ "${CHATGPT_NO_OPEN:-0}" = "1" ]; then
+    echo "the pinned chatgpt.com tab is gone, and this run may not open Chrome" >&2
+    exit 69
+  fi
+  # Only a tab that was not there before the opening is ours: one already open
+  # may belong to another Chrome profile, so to another account. The active tab
+  # says nothing either, because the operator may be typing in another window.
+  before="$(chatgpt_tabs)"
+  touch "$OPENEDFILE"
   open -na "Google Chrome" --args --profile-directory="$PROFILE" "https://chatgpt.com/"
-  sleep 8
-  # Safe to read the active tab here and only here: the window was just opened,
-  # so it is the frontmost one by construction.
-  TAB="$(timeout 15 chrome-cli info 2>/dev/null | sed -n 's/^Id: //p')"
-  case "$(tab_url "$TAB")" in
-    https://chatgpt.com/*) printf '%s\n' "$TAB" > "$TABFILE" ;;
-    *)
-      echo "could not open and pin a chatgpt.com tab" >&2
-      exit 1
-      ;;
-  esac
+  for _ in 1 2 3 4 5 6; do
+    sleep "${CHATGPT_OPEN_WAIT:-8}"
+    TAB="$(comm -13 <(printf '%s\n' "$before") <(chatgpt_tabs) | tail -1)"
+    [ -z "$TAB" ] || break
+  done
+  if [ -z "$TAB" ]; then
+    echo "could not open and pin a chatgpt.com tab" >&2
+    exit 1
+  fi
+  printf '%s\n' "$TAB" > "$TABFILE"
 fi
 echo "pinned tab $TAB"
 
@@ -131,6 +148,16 @@ else
   echo "listing the account; $(cg 'String(window.__cgExported.length)') conversations already exported"
 fi
 
-cg "$(node "$DIR/collect.js")"
+# chrome-cli can abort on the collector's answer after the page has started it,
+# so the state the page publishes decides, not the exit status.
+cg "$(node "$DIR/collect.js")" >/dev/null || true
+STATE="$(cg 'String(window.__cgState)' || true)"
+case "$STATE" in
+  starting*|listing*|fetching*|DONE*) : ;;
+  *)
+    echo "the collector did not start (state=${STATE:-none})" >&2
+    exit 1
+    ;;
+esac
 echo "collector started (workers=$WORKERS pace=${PACE}ms)"
 echo "poll with: chrome-cli execute 'String(window.__cgState)' -t $TAB"

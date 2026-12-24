@@ -19,7 +19,7 @@ def _wait_for(log, text) -> str:
     raise AssertionError(f"{text!r} never appeared in {written!r}")
 
 
-def _keeper(tmp_path):
+def _keeper(tmp_path, page="https://chatgpt.com/"):
     """A running keeper whose index is older than its start, its log and data."""
     data = tmp_path / "data"
     data.mkdir()
@@ -29,7 +29,7 @@ def _keeper(tmp_path):
     for name in ("chrome-cli", "caffeinate", "open"):
         stub = tmp_path / "bin" / name
         stub.parent.mkdir(exist_ok=True)
-        stub.write_text("#!/bin/sh\necho 'Url: https://chatgpt.com/'\n")
+        stub.write_text(f"#!/bin/sh\necho 'Url: {page}'\n")
         stub.chmod(0o755)
     (tmp_path / "tab").write_text("7")
     index = tmp_path / "chatgpt-index.json"
@@ -87,6 +87,18 @@ def test_a_stopped_keeper_ends_and_frees_only_its_own_lock(tmp_path) -> None:
         keeper.terminate()
         assert keeper.wait(timeout=20) == 143
         assert lock.read_text() == "1\n"
+    finally:
+        keeper.kill()
+        keeper.wait()
+
+
+def test_a_keeper_without_a_tab_opens_chrome_only_once_a_day(tmp_path) -> None:
+    (tmp_path / ".brain-chatgpt-opened").write_text("")
+    keeper, log, _, _ = _keeper(tmp_path, page="https://example.com/")
+    try:
+        written = _wait_for(log, "stopping until the next start")
+        assert "may not open Chrome" in written
+        assert keeper.wait(timeout=20) == 0
     finally:
         keeper.kill()
         keeper.wait()
