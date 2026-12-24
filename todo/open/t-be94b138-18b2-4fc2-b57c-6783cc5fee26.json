@@ -13,7 +13,8 @@
     "agent:lane"
   ],
   "notes": [
-    "2026-12-22: tools/daily/daily.sh at 06:30 got 403 from https://medium.com/me/lists on 2026-12-09 to 12-12, 12-14 to 12-19, 12-21 and 12-22, plus article fetches on 12-22, so harvest and promote exited 1. The same collector run by hand from a terminal at 12:2x the same day ended without an error (clips harvest --source medium-list --dry-run). Suspect an expired cf_clearance cookie that Chrome renews during the day; not proven. Smallest next step: log the cookie's expiry in the 06:30 run and compare it with a run that works."
+    "2026-12-22: tools/daily/daily.sh at 06:30 got 403 from https://medium.com/me/lists on 2026-12-09 to 12-12, 12-14 to 12-19, 12-21 and 12-22, plus article fetches on 12-22, so harvest and promote exited 1. The same collector run by hand from a terminal at 12:2x the same day ended without an error (clips harvest --source medium-list --dry-run). Suspect an expired cf_clearance cookie that Chrome renews during the day; not proven. Smallest next step: log the cookie's expiry in the 06:30 run and compare it with a run that works.",
+    "2026-12-24: the expired-cookie suspicion is not supported. Cloudflare challenges these requests intermittently (header cf-mitigated: challenge). 24 paired requests to the lists page, 1.5 s apart: 1 of 12 refused with cf_clearance, 2 of 12 without. The harvest gave up on the first refusal. dd933f5 waits 5 s and then 20 s after a named challenge; 14 live requests through it all succeeded, 3 of them after one pause. Not explained: why the first request of a run is refused more often (12 of 16 mornings). Close when a scheduled 06:30 run has read the list; the first one with this fix is 2026-12-25."
   ],
   "done_when": [
     "a scheduled 06:30 harvest reads the saved list without a 403, or the run reports the expired cookie by name"
