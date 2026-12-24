@@ -1,0 +1,19 @@
+{
+  "tadu": 2,
+  "id": "t-612c127c-0db0-4818-ac01-39ef42b24569",
+  "title": "The keeper and the daily job commit on whatever branch the data checkout is on, and the keeper then rebases that branch",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found and verified by code review on 2026-12-24. Lines refer to commit 2f45037.",
+    "Where: tools/chatgpt/keeper.sh:124 and tools/daily/daily.sh:148.",
+    "Failing scenario: The checkout is left on a feature branch with no upstream. The keeper commits pages there, the push fails and it rebases the branch onto origin/main, rewriting the other session commits. The daily job commits new captures there, so they are absent from main.",
+    "Evidence: Neither script reads the current branch before committing; the TypeScript movers do.",
+    "Smallest fix: Require the current branch to be main before committing, rebasing or pushing; otherwise log and wait."
+  ]
+}

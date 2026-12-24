@@ -1,0 +1,19 @@
+{
+  "tadu": 2,
+  "id": "t-67906d6b-020d-4bbc-b85f-6ad423472ddc",
+  "title": "Configuration and doctor accept page directories that every wiki command rejects",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found and verified by code review on 2026-12-24. Lines refer to commit 2f45037.",
+    "Where: src/config/load-syntopica-config.ts:49.",
+    "Failing scenario: brain.pages names a directory not under the directory of brain.index. Loading succeeds and doctor reports valid; ingest and audit then throw InvalidSyntopicaConfigError.",
+    "Evidence: wikiLayoutOf is only called lazily.",
+    "Smallest fix: Call wikiLayoutOf inside loadSyntopicaConfig."
+  ]
+}

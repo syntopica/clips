@@ -1,0 +1,22 @@
+{
+  "tadu": 2,
+  "id": "t-558b97b4-7db7-4213-8df1-6cc7d670bdff",
+  "title": "A member-only preview from a Medium publication on its own domain is saved as the whole article",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "related": [
+    "t-9d439ff8-8c96-4319-a963-f5085fdbce76"
+  ],
+  "notes": [
+    "Found and verified by code review on 2026-12-24. Lines refer to commit 2f45037.",
+    "Where: src/capture/capture-page.ts:52.",
+    "Failing scenario: A member-only story on a custom domain is fetched without a cookie. The preview check runs only for isMediumHost, so the introduction is saved as complete and the capture drains. The harvest path refuses the same page.",
+    "Evidence: is-medium-host.ts excludes own domains; extractPage accepts 100+ characters. Contradicts the decision in closed task t-5a14b9a7.",
+    "Smallest fix: Run isMediumPreview for every host and set temporary: isMediumHost(address)."
+  ]
+}

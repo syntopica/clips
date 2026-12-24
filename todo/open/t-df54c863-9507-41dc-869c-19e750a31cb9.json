@@ -1,0 +1,19 @@
+{
+  "tadu": 2,
+  "id": "t-df54c863-9507-41dc-869c-19e750a31cb9",
+  "title": "Length limits that the grader is never told about throw away a whole paid verdict",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found and verified by code review on 2026-12-24. Lines refer to commit 2f45037.",
+    "Where: src/grade/grade-final-message-schema.ts:8.",
+    "Failing scenario: A summary over 2000 characters (or claim/why over 2000, marker over 100) rejects the whole verdict as no readable verdict, with no hint of the cause.",
+    "Evidence: GRADE_OUTPUT_SCHEMA has no maxLength and no prompt states a limit.",
+    "Smallest fix: Truncate over-long strings when parsing, or declare the same maxLength in the output schema."
+  ]
+}

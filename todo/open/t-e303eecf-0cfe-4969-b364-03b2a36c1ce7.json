@@ -14,7 +14,8 @@
     "src/commands/requeue-matching-clip.ts:33 moves the clip without checking the archive checkout first. src/reconcile/requeue-clip.ts:31-42 commits the move, and only then src/reconcile/push-clips-repository.ts:20-24 finds that the checkout is not on main and stops with 'is on <branch>, not main; nothing was pushed'.",
     "Probe with throwaway repositories on a branch called side: exit 1, one new commit on side with the move, and main still has the clip in needs-claude. A second try on that branch says the clip is already in pending. After switching back to main the clip is parked again, and the leftover commit can reach main later with a merge.",
     "The comment in requeue-matching-clip.ts:11-13 says a run that declines leaves no trace.",
-    "Next step: check the branch before the first move, for example with preflightRepository, as ingest does."
+    "Next step: check the branch before the first move, for example with preflightRepository, as ingest does.",
+    "2026-12-24 review at commit 2f45037: clips pull has the same ordering fault. src/inbox/commit-and-push-until-settled.ts:15-17 copies and commits the inbox clips before pushClipsRepository refuses a branch other than main, so the commit stays on that branch and a second pull there holds the clips as committed but not pushed (no data is lost; the inbox copy stays). Smallest fix: check that the archive is on main before the first copy or commit in collectInbox."
   ],
   "done_when": [
     "A test with the archive on another branch gets exit 1 and finds no new commit on any branch."

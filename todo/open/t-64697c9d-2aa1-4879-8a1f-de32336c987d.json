@@ -1,0 +1,19 @@
+{
+  "tadu": 2,
+  "id": "t-64697c9d-2aa1-4879-8a1f-de32336c987d",
+  "title": "Triage runner values the schema accepts fail only after the harvest has collected",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found and verified by code review on 2026-12-24. Lines refer to commit 2f45037.",
+    "Where: src/harvest/run-harvest.ts:54.",
+    "Failing scenario: runners.triage is cursor, agy-fine or unset (or triageRefiner is cursor). The schema and doctor accept it, the harvest reads every collector and only then throws Unknown triage runner, discarding the collected run.",
+    "Evidence: selectTriageRunner and selectTriageRefiner are called after collectHarvest. Only work is wasted: nothing is marked swept.",
+    "Smallest fix: Call both selectors before collectHarvest (dry runs exempt) and limit each schema enum to what its selector accepts."
+  ]
+}

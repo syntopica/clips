@@ -1,0 +1,19 @@
+{
+  "tadu": 2,
+  "id": "t-bd9c5ee9-12b5-4c6b-b72b-c8a5f9af92a1",
+  "title": "Boilerplate slug matching by substring silently drops real articles",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found and verified by code review on 2026-12-24. Lines refer to commit 2f45037.",
+    "Where: src/harvest/newsletter/is-boilerplate-link.ts:16.",
+    "Failing scenario: A digest links .../tuning-the-network-at-medium-scale-0123456789ab. It contains \"work-at-medium\" (inside \"network-at-medium\"), so the link is treated as boilerplate and never reaches triage.",
+    "Evidence: isBoilerplateLink uses path.includes(slug) and returns true for that path when called; extract-digest-links.ts:23 then continues without counting it. The existing medium-slug test covers none of the three boilerplate slugs.",
+    "Smallest fix: Compare the last path segment, minus its trailing post id, for equality with each boilerplate slug."
+  ]
+}

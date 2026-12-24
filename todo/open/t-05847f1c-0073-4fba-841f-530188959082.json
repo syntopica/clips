@@ -1,0 +1,22 @@
+{
+  "tadu": 2,
+  "id": "t-05847f1c-0073-4fba-841f-530188959082",
+  "title": "A synthesis or review job left waiting that later expires sends its clip to needs-claude",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "related": [
+    "t-94ba1b79-078c-4217-90d8-87de2a02a8f8"
+  ],
+  "notes": [
+    "Found and verified by code review on 2026-12-24. Lines refer to commit 2f45037.",
+    "Where: src/worker-synthesis/unanswered-job-failure.ts:34.",
+    "Failing scenario: A run leaves the clip pending and the next one happens after the unacknowledged deadline (72 h by default). submitWorkerJob returns the same job, its result is gone, and \"ended without an answer\" escalates the clip although a rerun was promised to collect it. Mostly reachable for selection jobs with an unchanged wiki index.",
+    "Evidence: State unacked_expired yields neither interrupted nor exhausted. Still so at a545718, which changed pending-job-failure.ts but not this path.",
+    "Smallest fix: Return interrupted: true for expired, unacked_expired, cancelled and superseded."
+  ]
+}

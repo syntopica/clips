@@ -1,0 +1,19 @@
+{
+  "tadu": 2,
+  "id": "t-6930e098-12f2-478a-9b8b-5a4582e15b11",
+  "title": "One network error kills a purge worker, hides the error and can leave the purge state stuck",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found and verified by code review on 2026-12-24. Lines refer to commit 2f45037.",
+    "Where: tools/chatgpt/purge/remove-conversation.browser.js:9.",
+    "Failing scenario: fetch rejects once. Promise.all in run-purge rejects and the state becomes ERROR, but the other workers keep deleting and overwrite it with purging X/N. DONE is never written, the failed id is not recorded and purge.sh then refuses until the tab is reloaded. Nothing is lost or wrongly deleted.",
+    "Evidence: No try/catch in remove-conversation or purge-worker.",
+    "Smallest fix: Catch inside the attempt loop, wait and retry, and return the error string after the last attempt."
+  ]
+}

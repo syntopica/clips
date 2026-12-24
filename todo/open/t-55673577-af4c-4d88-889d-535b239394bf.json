@@ -1,0 +1,22 @@
+{
+  "tadu": 2,
+  "id": "t-55673577-af4c-4d88-889d-535b239394bf",
+  "title": "Any failed push of the clip archive is treated as a moved remote, and the local commit is discarded",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "related": [
+    "t-d737b23d-972c-44d3-a7a6-4b315b21f87f"
+  ],
+  "notes": [
+    "Found and verified by code review on 2026-12-24. Lines refer to commit 2f45037.",
+    "Where: src/reconcile/push-clips-repository.ts:40.",
+    "Failing scenario: A pre-push hook, authentication or the network rejects the push. The commit is rewound without checking why. With the network down the following fetch throws and a rejection commit is already gone, so the next run stops on the kept ingest branch. With a hook refusal it is redone and rewound three times and ends with \"kept advancing\". The push stderr is never shown. Requeue, routing, pull and cited moves revert the same way.",
+    "Evidence: Any non-zero push with branch and HEAD unchanged runs reset --keep HEAD~1, fetch, ff-only; push.exitCode is never classified. The integration test covers only remote-advanced, concurrent-commit and off-main. The lost commit survives only in the reflog.",
+    "Smallest fix: Fetch before rewinding and rewind only when origin/main actually moved; otherwise keep the commit and throw with the push stderr."
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "tadu": 2,
+  "id": "t-e3a47b24-40f9-4310-836d-71b540f163b5",
+  "title": "The inline agy grading prompt exceeds the Linux per-argument limit well below the advertised ceiling",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found and verified by code review on 2026-12-24. Lines refer to commit 2f45037.",
+    "Where: src/grade/agy-grade-args.ts:31.",
+    "Failing scenario: On Linux a page with about 200 KB of evidence fails to spawn with E2BIG and stays ungraded, although under the 512 KB ceiling.",
+    "Evidence: The prompt is one argv element; Linux caps one argument at 128 KiB. The ceiling was measured on macOS only.",
+    "Smallest fix: Use the file handoff above a platform-dependent threshold, or pass the prompt on stdin."
+  ]
+}

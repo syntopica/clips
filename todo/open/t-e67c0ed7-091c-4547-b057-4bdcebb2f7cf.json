@@ -1,0 +1,19 @@
+{
+  "tadu": 2,
+  "id": "t-e67c0ed7-091c-4547-b057-4bdcebb2f7cf",
+  "title": "A page response cut off mid-body is saved as a complete article",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found and verified by code review on 2026-12-24. Lines refer to commit 2f45037.",
+    "Where: src/capture/capture_page_transport_fetch.py:31.",
+    "Failing scenario: The connection drops under a Content-Length. read(amt) returns the short body without raising, the partial HTML is saved and the capture drains. A cut gzip body raises EOFError and lands in the permanent branch.",
+    "Evidence: Checked in memory: 16 of 1000 declared bytes returned with no exception and response.length 984; only the upper size bound is checked.",
+    "Smallest fix: Raise IncompleteRead when response.length is still non-zero and treat gzip EOFError as temporary (exit 75). The test FakeResponse needs .length."
+  ]
+}

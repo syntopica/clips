@@ -1,0 +1,19 @@
+{
+  "tadu": 2,
+  "id": "t-69f68ab8-4506-4342-846b-bd220c157e82",
+  "title": "A quotation attributed to an X thread URL is never checked",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found and verified by code review on 2026-12-24. Lines refer to commit 2f45037.",
+    "Where: src/audit/source-text-for-ref.ts:23.",
+    "Failing scenario: The only evidence for an X status URL is the scraped thread under sources/x/ and the body quotes words that are not in it. sourceTextForRef looks only at clips and returns null, and the URL counts as resolved elsewhere, so no audit check flags it.",
+    "Evidence: xThreadSourcePath is used by other checks but not here. Raw JSON also escapes newlines and quotes, so a thread listed by path can report true quotes as ungrounded. Advisory check, not the publish gate.",
+    "Smallest fix: Fall back to xThreadSourcePath and compare against the parsed text strings of the JSON."
+  ]
+}

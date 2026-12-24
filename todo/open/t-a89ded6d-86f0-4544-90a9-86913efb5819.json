@@ -1,0 +1,19 @@
+{
+  "tadu": 2,
+  "id": "t-a89ded6d-86f0-4544-90a9-86913efb5819",
+  "title": "A refused clip-move commit leaves the move staged for good, while status shows the clip as done",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found and verified by code review on 2026-12-24. Lines refer to commit 2f45037.",
+    "Where: src/reconcile/move-clip.ts:11 and move-cited-clips-processed.ts:30.",
+    "Failing scenario: A commit hook refuses, or a merge in progress blocks the partial commit, after git mv and state.json are staged. The next run sees the clip under processed/ as reconciled or skips it under needs-claude/. Nothing commits or pushes the move, other machines still see it pending, and the staged rename can enter another session commit.",
+    "Evidence: No rollback after stageClipMove; preflightPendingClips only looks for added or untracked files under clips/pending.",
+    "Smallest fix: On a failed commit move the directory back and restore the index for those paths, or have preflight refuse while moves under clips/ are staged."
+  ]
+}

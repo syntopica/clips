@@ -1,0 +1,22 @@
+{
+  "tadu": 2,
+  "id": "t-25c6258b-47ec-4cd9-bb7e-5c0d2db8873e",
+  "title": "The daily job autostash pull can leave conflict markers in another session files and still report success",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "related": [
+    "t-87b6f04b-25bb-4297-84c5-b2c6978c0e65"
+  ],
+  "notes": [
+    "Found and verified by code review on 2026-12-24. Lines refer to commit 2f45037.",
+    "Where: tools/daily/daily.sh:121.",
+    "Failing scenario: Another session has an uncommitted edit to a file origin also changed. git pull --rebase --autostash exits 0 although the autostash failed to apply (status UU, stash kept). The script pushes and logs nothing of its own.",
+    "Evidence: No overlap test, unlike keeper.sh:119-123. Reproduced in a throwaway repository with git 2.98.",
+    "Smallest fix: Skip the pull when git diff --name-only HEAD overlaps the incoming paths."
+  ]
+}

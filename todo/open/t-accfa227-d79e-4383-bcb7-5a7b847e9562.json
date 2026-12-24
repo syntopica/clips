@@ -1,0 +1,19 @@
+{
+  "tadu": 2,
+  "id": "t-accfa227-d79e-4383-bcb7-5a7b847e9562",
+  "title": "Some spellings of reviewed: true leave a curated page unprotected",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found and verified by code review on 2026-12-24. Lines refer to commit 2f45037.",
+    "Where: src/validation/is-reviewed-page.ts:18.",
+    "Failing scenario: A page is marked reviewed: True or with a trailing comment, both valid YAML true. It is treated as not reviewed and a synthesis may rewrite it.",
+    "Evidence: The line comparison is exact and is the only mechanical guard.",
+    "Smallest fix: Accept true, True and TRUE with an optional trailing comment at top level."
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "tadu": 2,
+  "id": "t-ceb4e307-8425-4b35-87ca-e17a5c9194f8",
+  "title": "A refused ledger commit in reconcile --cited leaves ledger files that later runs count as done",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found and verified by code review on 2026-12-24. Lines refer to commit 2f45037.",
+    "Where: src/reconcile/publish-cited-ledgers.ts:30 and partition-unledgered-candidates.ts:15.",
+    "Failing scenario: A wiki pre-commit hook refuses the commit. The ledgers stay written and staged. The next reconcile --cited counts them as already carrying a ledger, prints 0 to reconcile and exits 0; ingest reports synthesized / ledger_uncommitted and stops on each clip. Nothing commits them, and another session commit can pick them up.",
+    "Evidence: commitStagedChanges throws with no cleanup; preflight allows a dirty tree; partitioning reads the working-tree ledger. The closed task t-fb759bdb noted this but its evidence covers only the preflight change.",
+    "Smallest fix: When the commit fails, unstage and delete the files this run wrote, then rethrow (or treat a ledger absent from HEAD as still to publish)."
+  ]
+}

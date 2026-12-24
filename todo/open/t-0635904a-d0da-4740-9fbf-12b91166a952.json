@@ -1,0 +1,19 @@
+{
+  "tadu": 2,
+  "id": "t-0635904a-d0da-4740-9fbf-12b91166a952",
+  "title": "The daily job uses up its clip allowance when ingest refuses the whole run with exit 3 or exit 1",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found and verified by code review on 2026-12-24. Lines refer to commit 2f45037.",
+    "Where: tools/daily/daily.sh:183.",
+    "Failing scenario: A manual ingest holds the lock (exit 3), or a refused capture commit leaves files staged so every preflight returns 1. Only exit 5 waits, so up to 40 clips are counted within seconds with outcome=none and the job ends done with exit 0. Nothing is lost; the next day retries.",
+    "Evidence: daily.sh:176-194; ingest returns EXIT_CODE.lockHeld; run-ingest-preflight-checks.ts:40 returns fatalLocal for every clip.",
+    "Smallest fix: Wait and retry on exit 3 as on exit 5, and return repositoryNotReady for the uncommitted-clips preflight."
+  ]
+}

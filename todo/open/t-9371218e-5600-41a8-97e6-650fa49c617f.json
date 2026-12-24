@@ -1,0 +1,19 @@
+{
+  "tadu": 2,
+  "id": "t-9371218e-5600-41a8-97e6-650fa49c617f",
+  "title": "A failed account listing in the purge leaves the collector state at listing, which blocks later runs",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found and verified by code review on 2026-12-24. Lines refer to commit 2f45037.",
+    "Where: tools/chatgpt/purge/withhold-changed.browser.js:18.",
+    "Failing scenario: The listing fails partway. __cgState stays \"listing ...\" because it is reset only on success. run.sh and purge.sh refuse with a collector is already running and keeper.sh treats it as alive until the tab is reloaded.",
+    "Evidence: The purge catch sets only __cgPurgeState. No test covers a failing listing.",
+    "Smallest fix: Set the idle state in a finally around the listing loop."
+  ]
+}

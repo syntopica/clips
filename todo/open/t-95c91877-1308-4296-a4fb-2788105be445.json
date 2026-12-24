@@ -1,0 +1,19 @@
+{
+  "tadu": 2,
+  "id": "t-95c91877-1308-4296-a4fb-2788105be445",
+  "title": "An explicit --since later than the computed window still advances the sweep marker, so the mail in between is never read",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found and verified by code review on 2026-12-24. Lines refer to commit 2f45037.",
+    "Where: src/harvest/run-harvest.ts:65.",
+    "Failing scenario: The last marked sweep was on day D-10 and the user runs clips harvest --since D-1. completesNewsletterSweep ignores since, so day D gets the marker and the next normal run starts at D-2. Mail between the previous sweep and D-2 is never read and nothing reports it.",
+    "Evidence: run-harvest.ts:26 uses options.since as given; harvest-window-start.ts checks only that the marker exists and never reads its stored since. No test covers a narrow --since. A same-day rerun or a manual earlier --since recovers.",
+    "Smallest fix: Write the marker only when since <= harvestWindowStart(brainRepository, date). Add an integration test for a narrow --since."
+  ]
+}

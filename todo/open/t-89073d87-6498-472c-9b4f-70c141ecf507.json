@@ -1,0 +1,22 @@
+{
+  "tadu": 2,
+  "id": "t-89073d87-6498-472c-9b4f-70c141ecf507",
+  "title": "Concurrent drain or harvest promotion runs clip the same article twice",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "related": [
+    "t-9b8ca639-6e0b-4ebc-b8ca-952a40c407be"
+  ],
+  "notes": [
+    "Found and verified by code review on 2026-12-24. Lines refer to commit 2f45037.",
+    "Where: src/commands/drain.ts:45, src/harvest/promote/promote.ts:37 and src/commands/run-unlocked-write-command.ts:35.",
+    "Failing scenario: The daily job is promoting and the same command is started by hand. Neither takes a lock, each reads the already clipped keys once at the start, and both write the unwritten articles under different ids. Their writes to promote-failures.json also overwrite each other.",
+    "Evidence: harvest and drain are dispatched outside the ingest lock; fresh is computed once from discoverClips and never rechecked; record-promote-outcome.ts does an unguarded read-merge-write; ingest does not dedupe by article key.",
+    "Smallest fix: Hold a separate drain/promote lock, or recheck the clip store keys before each write. Reusing the ingest lock would block promote during long ingests."
+  ]
+}

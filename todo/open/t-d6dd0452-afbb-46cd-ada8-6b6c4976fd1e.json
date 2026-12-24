@@ -1,0 +1,19 @@
+{
+  "tadu": 2,
+  "id": "t-d6dd0452-afbb-46cd-ada8-6b6c4976fd1e",
+  "title": "A contradictions value written as plain text on the key line is not read, so it is lost on merge and reported as none",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found and verified by code review on 2026-12-24. Lines refer to commit 2f45037.",
+    "Where: src/audit/frontmatter-list-lines.ts:18 and src/worker-synthesis/merge-frontmatter.ts:17.",
+    "Failing scenario: A page or a model answer writes contradictions: A says 1, B says 2. The audit prints none. On merge, a returned inline value against a committed block list is dropped, and a committed inline value is replaced by the returned one.",
+    "Evidence: Read at 2f45037; a545718 added block-list-lines.ts, which handles the bracketed [a, b] form only, so a plain scalar still yields no entries. The synthesis prompts ask for \"one line, both sides named\".",
+    "Smallest fix: Treat a non-empty scalar on the key line as one entry in block-list-lines.ts, or have the gate refuse the inline form."
+  ]
+}

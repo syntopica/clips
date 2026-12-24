@@ -1,0 +1,19 @@
+{
+  "tadu": 2,
+  "id": "t-a7891c2b-bc54-42dd-8767-b53879f461eb",
+  "title": "Image backfill fetches any address named by untrusted markup, including local and private networks",
+  "state": "pending",
+  "category": "security",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found and verified by code review on 2026-12-24. Lines refer to commit 2f45037.",
+    "Where: tools/capture/capture_backfill_assets_fetch.py:20.",
+    "Failing scenario: An image tag in a captured page or newsletter body names a loopback, private or link-local address, directly or by redirect. It is requested from the local machine, unattended during promotion, and the answer is stored under assets/.",
+    "Evidence: asset_urls.py filters only startswith(\"http\"); plain urlopen with default redirects and no address check. The clipper spec requires refusing these for extension asset fetches; this lane has no check.",
+    "Smallest fix: Allow only http(s) hosts whose resolved addresses are all public, check every redirect hop and keep only image responses."
+  ]
+}

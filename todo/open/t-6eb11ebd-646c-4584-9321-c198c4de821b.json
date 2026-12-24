@@ -1,0 +1,19 @@
+{
+  "tadu": 2,
+  "id": "t-6eb11ebd-646c-4584-9321-c198c4de821b",
+  "title": "A truncated image is recorded as saved and never fetched again",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found and verified by code review on 2026-12-24. Lines refer to commit 2f45037.",
+    "Where: tools/capture/capture_backfill_assets_fetch.py:21.",
+    "Failing scenario: The connection drops during an image with a Content-Length. The partial bytes are recorded status ok with their hash; later runs skip ok entries and clips that already have assets.json.",
+    "Evidence: Returns ok after read(amt) without checking response.length.",
+    "Smallest fix: Treat non-zero response.length as a failure status and return no body."
+  ]
+}

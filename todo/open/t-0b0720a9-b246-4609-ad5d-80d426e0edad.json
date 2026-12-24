@@ -1,0 +1,19 @@
+{
+  "tadu": 2,
+  "id": "t-0b0720a9-b246-4609-ad5d-80d426e0edad",
+  "title": "Autostash guard in the export keeper ignores staged changes, so a staged edit can end up as conflict markers",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found and verified by code review on 2026-12-24. Lines refer to commit 2f45037.",
+    "Where: tools/chatgpt/keeper.sh:120.",
+    "Failing scenario: Another session has staged, uncommitted work on a page origin also changed. git diff --name-only lists unstaged paths only, so --autostash is chosen; the reapply conflicts, git exits 0 and the keeper logs \"pushed after rebase\".",
+    "Evidence: Reproduced with push_pages in a throwaway repository: status UU with markers and the autostash left in the stash. Contradicts the comment at lines 112-117.",
+    "Smallest fix: Compare git diff --name-only HEAD with the incoming paths."
+  ]
+}

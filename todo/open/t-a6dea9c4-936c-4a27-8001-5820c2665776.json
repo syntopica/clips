@@ -1,0 +1,19 @@
+{
+  "tadu": 2,
+  "id": "t-a6dea9c4-936c-4a27-8001-5820c2665776",
+  "title": "Clips saved in the same run can get the same directory, and the second silently overwrites the first",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found and verified by code review on 2026-12-24. Lines refer to commit 2f45037.",
+    "Where: src/harvest/promote/clip-directory-name.ts:14.",
+    "Failing scenario: The suffix is clipId.slice(0, 8), which is ULID timestamp bits only (1024 ms buckets), and promoteArticles passes one shared now to the whole batch. Two articles with the same site and truncated title slug (two issues of a fixed-subject newsletter, \"Part 1\"/\"Part 2\" long titles, non-Latin titles with an empty slug) resolve to one path. The second replaces the four files of the first and both count as written. In the drain lane two such body-less captures within about a second are both marked drained, so the first is lost for good.",
+    "Evidence: new-clip-id.ts puts 10 base32 timestamp characters first; promote.ts creates one now per run; write-clip.ts uses mkdirSync recursive and writeFileSync with no existence check. No test covers a collision.",
+    "Smallest fix: Make the suffix come from the random part (clipId.slice(-8)) and create the leaf directory without recursive, so a collision is a reported failure. matches-clip-filter.ts uses startsWith, so the suffix stops working as a --clip value; update clip-directory-name.test.ts and write-clip.integration.test.ts."
+  ]
+}

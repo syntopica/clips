@@ -1,0 +1,22 @@
+{
+  "tadu": 2,
+  "id": "t-41d1b978-72d2-4f68-874b-0e7844798a71",
+  "title": "A Codex out-of-credits refusal can be cut from the tail that the grading fallback reads, so grading never switches",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "related": [
+    "t-39d1ba56-c389-4e76-90da-e7707b30e5dc"
+  ],
+  "notes": [
+    "Found and verified by code review on 2026-12-24. Lines refer to commit 2f45037.",
+    "Where: src/grade/grade-with-fallback.ts:48 and grade-failure-tail.ts.",
+    "Failing scenario: The refusal sentence is followed by more than about 110 characters of other output. gradeFailureTail returns a prefix that does not match the pattern plus the last 200 characters, so the report says out of credits and no fallback grader runs.",
+    "Evidence: isCodexOutOfCredits is run on stderrTail; tests cover only the sentence as last output. a545718 now passes stdout on the failing-exit path but keeps the 200-character tail. Depends on the real codex output layout.",
+    "Smallest fix: Return an explicit out-of-credits flag from the runner, or include the matched sentence in the tail. Add a test with output after the sentence."
+  ]
+}

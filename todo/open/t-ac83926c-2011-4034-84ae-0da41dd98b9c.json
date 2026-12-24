@@ -1,0 +1,19 @@
+{
+  "tadu": 2,
+  "id": "t-ac83926c-2011-4034-84ae-0da41dd98b9c",
+  "title": "A failed job submission in worker triage or refine aborts the whole harvest and discards verdicts already received",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found and verified by code review on 2026-12-24. Lines refer to commit 2f45037.",
+    "Where: src/harvest/triage/run-triage-worker.ts:45 and run-refine-worker.ts:37.",
+    "Failing scenario: The coordinator is down or answers 5xx at submit time, or one batch has used its four keys (WorkerRetriesExhaustedError). The error reaches commands/harvest.ts, no triage output is written and earlier verdicts are lost, including all bulk verdicts when only the optional refine submit fails. Those jobs were already acknowledged, so reruns pay again under :r1 to :r3 until every harvest with that content fails.",
+    "Evidence: Neither runner, batchVerdicts, classifyArticles, refineTriageVerdicts nor runHarvest catches submitWorkerJob. The runner comments promise degradation when waitMs runs out, not on a submit failure.",
+    "Smallest fix: Catch a temporary WorkerRequestError and WorkerRetriesExhaustedError around submitWorkerJob in both runners, report it and return null. Fix together with the sweep marker so unclassified articles are offered again."
+  ]
+}

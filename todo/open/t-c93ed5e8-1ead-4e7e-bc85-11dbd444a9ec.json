@@ -1,0 +1,19 @@
+{
+  "tadu": 2,
+  "id": "t-c93ed5e8-1ead-4e7e-bc85-11dbd444a9ec",
+  "title": "A change of account or workspace on a resume can mark every queued conversation unfetchable",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Found and verified by code review on 2026-12-24. Lines refer to commit 2f45037.",
+    "Where: tools/chatgpt/record_unfetchable.py:30.",
+    "Failing scenario: The pinned tab is switched to another account and the keeper relaunches with resume=1. The queue comes from the first account index; each 404 sets gave_up and the keeper can log export complete with none exported.",
+    "Evidence: Nothing records the listed account. Unverified assumption: another account answers 404 (no service contact). A listing run or deleting raw/unfetchable.json recovers.",
+    "Smallest fix: Store the account id in the index and stop with an ERROR when read-session returns another one."
+  ]
+}
