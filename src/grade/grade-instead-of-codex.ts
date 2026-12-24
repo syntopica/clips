@@ -8,10 +8,10 @@ import { gradeableEvidence } from './gradeable-evidence.ts'
 export const gradeInsteadOfCodex = async (
   grader: GradeRunner,
   why: string,
-  [root, pagePath, evidencePaths]: Parameters<GradeRunner['run']>,
+  page: Parameters<GradeRunner['run']>,
 ): Promise<CodexRunResult> => {
   const overCeiling = await gradeableEvidence(
-    evidencePaths,
+    page[2],
     grader.evidenceCeilingBytes,
   )
   if (overCeiling !== null)
@@ -25,5 +25,5 @@ export const gradeInsteadOfCodex = async (
       'this run may come from two different models; pin one with ' +
       'CLIPS_GRADE_RUNNER.\n',
   )
-  return grader.run(root, pagePath, evidencePaths)
+  return grader.run(...page)
 }

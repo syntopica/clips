@@ -38,14 +38,14 @@ export const workerGradeRunner = (
   environ: NodeJS.ProcessEnv = process.env,
 ): GradeRunner => ({
   evidenceCeilingBytes: AGY_EVIDENCE_CEILING_BYTES,
-  run: async (root, pagePath, evidencePaths) => {
+  run: async (root, pagePath, _evidencePaths, markers) => {
     const pageText = await readFile(pagePath, 'utf8').catch(() => null)
     if (pageText === null)
       return { exitCode: 1, lastMessage: null, stderrTail: 'page not readable' }
     const prompt = workerGradePrompt(
       relative(root, pagePath) || pagePath,
       pageText,
-      await readInlineSources(root, evidencePaths),
+      await readInlineSources(root, markers),
     )
     const { dataRoot } = currentSyntopicaConfig()
     const model = workerModel(environ)

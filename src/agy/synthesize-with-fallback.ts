@@ -1,3 +1,4 @@
+import { discardWorktreeChanges } from '../synthesis/discard-worktree-changes.ts'
 import type { Synthesizer } from '../synthesis/synthesizer.ts'
 import { agyBulkSynthesizer } from './agy-bulk-synthesizer.ts'
 import { agyFineSynthesizer } from './agy-fine-synthesizer.ts'
@@ -22,6 +23,11 @@ import { isAgyQuotaExhausted } from './is-agy-quota-exhausted.ts'
  * The switch is announced. Two models do not write the same page, and the
  * operator is about to approve a diff without being told which wrote it
  * otherwise.
+ *
+ * Whatever the first model wrote before its quota ran out is discarded: kept,
+ * it would be published as the second model's work, and the first could then be
+ * asked to verify its own text. A correction keeps the worktree, because the
+ * draft to correct is what it holds.
  */
 export const synthesizeWithFallback: Synthesizer = {
   synthesize: async (input) => {
@@ -31,6 +37,8 @@ export const synthesizeWithFallback: Synthesizer = {
       "agy's Claude quota is spent - synthesizing with Gemini instead. " +
         'Pin one with CLIPS_SYNTHESIS_RUNNER.\n',
     )
+    if (input.correction === undefined)
+      await discardWorktreeChanges(input.worktree)
     return agyBulkSynthesizer.synthesize(input)
   },
 }

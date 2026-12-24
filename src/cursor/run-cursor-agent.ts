@@ -1,5 +1,6 @@
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
+import { sendStandardInput } from '../process/send-standard-input.ts'
 import type { CursorAgentFailure } from './cursor-agent-failure.ts'
 import type { CursorRun } from './cursor-run.ts'
 
@@ -47,7 +48,7 @@ export const runCursorAgent = async (
       timeout: timeoutMs,
       killSignal: 'SIGKILL',
     })
-    pending.child.stdin?.end(prompt)
+    sendStandardInput(pending.child, prompt)
     const { stdout, stderr } = await pending
     return { stdout, stderr, failed: false }
   } catch (error) {

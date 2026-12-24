@@ -1,6 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { synthesizeWithFallback } from './synthesize-with-fallback.ts'
 
+vi.mock('../synthesis/discard-worktree-changes.ts', () => ({
+  discardWorktreeChanges: async () => Promise.resolve(),
+}))
+
 vi.mock('./agy-fine-synthesizer.ts', () => ({
   agyFineSynthesizer: {
     synthesize: async () =>

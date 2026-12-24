@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-76569a8d-9239-405f-834b-64f4a46a715d",
   "title": "One worker error during a grading run throws away the verdicts already finished",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found by code review on 2026-12-24.",
     "src/commands/grade.ts:47-51 grades every page first and prints the report after the loop. Its catch block at lines 60-65 prints only the error message.",
@@ -18,5 +22,10 @@
   ],
   "done_when": [
     "A test with two pages, where the second request fails, prints the first page's verdict, names the second as not graded and exits 2."
+  ],
+  "closed": "2026-12-24",
+  "result": "One worker error during a grading run throws away the verdicts already finished",
+  "evidence": [
+    "page-verdict.ts turns a runner that throws into a page not graded; src/commands/grade.test.ts grades two pages, the second request fails, the first verdict is printed and the exit code is 2"
   ]
 }

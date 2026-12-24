@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-28edee9a-8f78-4abf-bb87-aa184907ffb8",
   "title": "A child process that ends before it reads its input stops the whole program with EPIPE",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found by code review on 2026-12-24 and confirmed with a small script.",
     "src/cursor/run-cursor-agent.ts:50 and src/git/run-git-with-input.ts:19 write to the child's stdin without an error listener. When the child ends first and the text is larger than the pipe buffer, the stream emits EPIPE. The try/catch around the promise does not receive it, so Node ends the process.",
@@ -19,5 +23,10 @@
   ],
   "done_when": [
     "A test with a child that exits without reading a 200,000 byte input gets a failed result, and the process stays alive."
+  ],
+  "closed": "2026-12-24",
+  "result": "A child process that ends before it reads its input stops the whole program with EPIPE",
+  "evidence": [
+    "src/process/send-standard-input.ts handles the broken pipe in the three places; send-standard-input.test.ts sends 200,000 bytes to a cursor-agent and a git that exit without reading, and both return a failed result"
   ]
 }

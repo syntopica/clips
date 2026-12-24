@@ -1,5 +1,7 @@
 import type { AgyResponseEnvelope } from './agy-response-envelope.ts'
 import type { AgyStructuredEnvelope } from './agy-structured-envelope.ts'
+import { isAgyErrorEnvelope } from './is-agy-error-envelope.ts'
+
 /** Pull the model's answer out of an `agy --output-format json` envelope.
  *
  * agy wraps the run in `{conversation_id, status, response, structured_output,
@@ -13,6 +15,10 @@ import type { AgyStructuredEnvelope } from './agy-structured-envelope.ts'
  * Returning a string rather than the parsed object keeps this runner
  * interchangeable with the codex one, which hands back a raw final message.
  *
+ * An envelope that reports an error returns null too: its `response` is the
+ * error sentence, and handed on as an answer it hid a spent quota from the
+ * fallback that waits for it.
+ *
  * Every malformed shape returns null, which `parseTriageVerdicts` turns into an
  * empty verdict map and the caller turns into "review" for the whole batch. A
  * transport that cannot be read must not silently reject articles. */
@@ -24,6 +30,7 @@ export const unwrapAgyResponse = (stdout: string): string | null => {
     return null
   }
   if (typeof envelope !== 'object' || envelope === null) return null
+  if (isAgyErrorEnvelope(envelope)) return null
   const structured = (envelope as AgyStructuredEnvelope).structured_output
   if (typeof structured === 'object' && structured !== null)
     return JSON.stringify(structured)

@@ -64,7 +64,7 @@ import { withoutFrontmatter } from './without-frontmatter.ts'
  * caller reports as a page that could not be graded - never as a clean one. */
 export const agyGradeRunner = (model: string): GradeRunner => ({
   evidenceCeilingBytes: EVIDENCE_BYTE_BUDGET,
-  run: async (root, pagePath, evidencePaths) => {
+  run: async (root, pagePath, evidencePaths, markers) => {
     const pageText = await readFile(pagePath, 'utf8').catch(() => null)
     if (pageText === null)
       return { exitCode: 1, lastMessage: null, stderrTail: 'page not readable' }
@@ -84,7 +84,7 @@ export const agyGradeRunner = (model: string): GradeRunner => ({
         : agyGradeArgs(
             inlineGradePrompt(
               pageClaimsText(withoutFrontmatter(pageText)),
-              await readInlineSources(root, evidencePaths),
+              await readInlineSources(root, markers),
             ),
             model,
             schemaPath,
@@ -102,10 +102,11 @@ export const agyGradeRunner = (model: string): GradeRunner => ({
         lastMessage: null,
         stderrTail: agyFailureTail(result),
       }
+    const lastMessage = unwrapAgyResponse(result.stdout)
     return {
       exitCode: 0,
-      lastMessage: unwrapAgyResponse(result.stdout),
-      stderrTail: '',
+      lastMessage,
+      stderrTail: lastMessage === null ? agyFailureTail(result) : '',
     }
   },
 })

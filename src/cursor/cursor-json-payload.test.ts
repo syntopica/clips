@@ -26,6 +26,16 @@ describe('cursorJsonPayload', () => {
     expect(cursorJsonPayload(answer)).toBe('{"final":true}')
   })
 
+  it('is not misled by an odd quote mark in the narration', () => {
+    expect(cursorJsonPayload('For a 5" screen: {"ok":true}')).toBe(OK_JSON)
+  })
+
+  it('is not misled by an unclosed brace in the narration', () => {
+    expect(cursorJsonPayload('I opened a "{" and then {"ok":true}')).toBe(
+      OK_JSON,
+    )
+  })
+
   it('is not unbalanced by a brace inside a string', () => {
     const answer = 'note: {"reason":"the page said {this} verbatim"}'
 

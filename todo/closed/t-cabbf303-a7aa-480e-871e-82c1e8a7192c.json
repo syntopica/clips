@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-cabbf303-a7aa-480e-871e-82c1e8a7192c",
   "title": "Quota messages from agy are missed when it exits normally, so the fallback does not start",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found by code review on 2026-12-24.",
     "src/agy/run-agy-synthesis.ts:79-87 returns an empty stderrTail whenever there is a last message, and src/harvest/triage/unwrap-agy-response.ts returns the `response` text even when the envelope says `status: error`. src/grade/run-agy-grade.ts:105-109 does the same for grading.",
@@ -18,5 +22,10 @@
   ],
   "done_when": [
     "Tests with an error envelope and exit code 0 show that synthesis and grading both move to the fallback."
+  ],
+  "closed": "2026-12-24",
+  "result": "Quota messages from agy are missed when it exits normally, so the fallback does not start",
+  "evidence": [
+    "unwrapAgyResponse returns null for an error envelope and both runners keep the quota sentence; exit-zero-refusal.test.ts runs a fake agy that exits 0 with it. Synthesis then falls back. Grading has no fallback behind agy to move to, so the page is reported ungraded with the quota named instead of an unreadable verdict"
   ]
 }

@@ -118,6 +118,17 @@ describe('workerSynthesisPortOnQueue', () => {
     )
   })
 
+  it('never sends a job over the coordinator limit', async () => {
+    const answer = await infer('x'.repeat(1_100_000))
+
+    expect(answer).toEqual({
+      failure: expect.stringMatching(
+        /over the worker's 1048576-byte/,
+      ) as unknown,
+    })
+    expect(calls).toEqual([])
+  })
+
   it('discards an over-window answer the local model gave', async () => {
     // 1000 tokens at three bytes each is 3000 bytes, the prompt included.
     // Ollama truncates such a prompt from the head without saying so.

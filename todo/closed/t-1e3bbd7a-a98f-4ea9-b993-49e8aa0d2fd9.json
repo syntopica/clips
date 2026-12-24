@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-1e3bbd7a-a98f-4ea9-b993-49e8aa0d2fd9",
   "title": "Graders that get the sources inline are not told how citation markers work",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found by code review on 2026-12-24 and confirmed by printing the prompt.",
     "src/grade/inline-grade-prompt.ts never explains [S1], [OWN], `misattributed` or `uncheckable`, which the prompt used for Codex does. It is the prompt of src/grade/run-cursor-grade.ts and of src/grade/run-agy-grade.ts for normal page sizes.",
@@ -18,5 +22,10 @@
   ],
   "done_when": [
     "A test shows that both prompts contain the same marker rules and that each inline source carries its S number."
+  ],
+  "closed": "2026-12-24",
+  "result": "Graders that get the sources inline are not told how citation markers work",
+  "evidence": [
+    "The inline prompt uses the marker rules of the Codex prompt from one constant, and every inline source is headed by its S number; checked in page-cited-evidence.test.ts"
   ]
 }

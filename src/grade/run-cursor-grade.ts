@@ -40,14 +40,14 @@ import { withoutFrontmatter } from './without-frontmatter.ts'
  * that could not be graded - never as a clean one. */
 export const cursorGradeRunner = (model: string): GradeRunner => ({
   evidenceCeilingBytes: CURSOR_EVIDENCE_CEILING_BYTES,
-  run: async (root, pagePath, evidencePaths) => {
+  run: async (root, pagePath, evidencePaths, markers) => {
     const pageText = await readFile(pagePath, 'utf8').catch(() => null)
     if (pageText === null)
       return { exitCode: 1, lastMessage: null, stderrTail: 'page not readable' }
     const prompt =
       inlineGradePrompt(
         pageClaimsText(withoutFrontmatter(pageText)),
-        await readInlineSources(root, evidencePaths),
+        await readInlineSources(root, markers),
       ) + CURSOR_SCHEMA_INSTRUCTION
     const timeout = gradeTimeoutMs(await evidenceBytes(evidencePaths)) * 2
     const result = await runCursorAgent(cursorGradeArgs(model), prompt, timeout)

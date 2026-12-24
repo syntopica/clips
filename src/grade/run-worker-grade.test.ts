@@ -93,6 +93,7 @@ describe('workerGradeRunner', () => {
         root,
         join(root, 'brain', 'topics', 'a.md'),
         [join(root, 'clips', 'b.md')],
+        new Map([[join(root, 'clips', 'b.md'), ['S1']]]),
       )
     })
 
@@ -115,7 +116,7 @@ describe('workerGradeRunner', () => {
       schema: { required: string[] }
     }
     const prompt = input.messages[0]?.content ?? ''
-    expect(prompt).toContain('=== SOURCE: clips/b.md ===\nevidence')
+    expect(prompt).toContain('=== SOURCE [S1]: clips/b.md ===\nevidence')
     expect(prompt).toContain('=== PAGE: brain/topics/a.md ===\nThe page [S1].')
     expect(prompt).toContain('The page is at brain/topics/a.md.')
     // The codex grader's full output contract, markers included.

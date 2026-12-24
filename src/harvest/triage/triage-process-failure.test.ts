@@ -87,7 +87,7 @@ describe('a classification process that answers nothing says why', () => {
       'agy answering outside its envelope',
       agy,
       'echo nonsense',
-      'agy classified nothing: no readable answer in its output\n',
+      'agy classified nothing: no readable answer in its output: nonsense\n',
     ],
   ])('%s', async (_name, runner, script, expected) => {
     await expect(failureOf(runner, script)).resolves.toBe(expected)

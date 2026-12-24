@@ -36,20 +36,20 @@ export const gradeWithFallback = (author: string | null): GradeRunner => ({
   // grade must not be refused up front because the fallback it may never
   // reach could not take it. The fallback checks its own ceiling below.
   evidenceCeilingBytes: runCodexGrade.evidenceCeilingBytes,
-  run: async (root, pagePath, evidencePaths) => {
+  run: async (...page) => {
     const synthesis = configuredRunner('synthesis') ?? undefined
     if (modelsThatWroteBatch(author, synthesis).includes('codex'))
       return gradeInsteadOfCodex(
         fallbackGraderAfterCodex(author, synthesis),
         'codex may have written this page',
-        [root, pagePath, evidencePaths],
+        page,
       )
-    const codex = await runCodexGrade.run(root, pagePath, evidencePaths)
+    const codex = await runCodexGrade.run(...page)
     if (!isCodexOutOfCredits('', codex.stderrTail)) return codex
     return gradeInsteadOfCodex(
       fallbackGraderAfterCodex(author, synthesis),
       'codex is out of credits',
-      [root, pagePath, evidencePaths],
+      page,
     )
   },
 })

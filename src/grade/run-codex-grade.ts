@@ -18,7 +18,11 @@ import { gradeTimeoutMs } from './grade-timeout-ms.ts'
  * instead of "do the cited sources say this". `--skip-git-repo-check` because
  * the clip store and the brain are separate roots and the grader is pointed at
  * whichever holds the page. The timeout scales with the evidence, SIGKILL, and stdin closed up front -
- * codex exec blocks reading stdin otherwise. */
+ * codex exec blocks reading stdin otherwise.
+ *
+ * A run that leaves no message keeps its output, because codex can exit 0 when
+ * the workspace is out of credits and `gradeWithFallback` looks for that
+ * sentence. */
 export const runCodexGrade: GradeRunner = {
   evidenceCeilingBytes: EVIDENCE_BYTE_BUDGET,
   run: async (root, pagePath, evidencePaths) => {
@@ -43,11 +47,17 @@ export const runCodexGrade: GradeRunner = {
         },
       )
       pending.child.stdin?.end()
-      await pending
+      const { stdout, stderr } = await pending
+      const lastMessage = await readFile(lastMessagePath, 'utf8').catch(
+        () => null,
+      )
       return {
         exitCode: 0,
-        lastMessage: await readFile(lastMessagePath, 'utf8').catch(() => null),
-        stderrTail: '',
+        lastMessage,
+        stderrTail:
+          lastMessage === null
+            ? gradeFailureTail({ stderr: `${stdout}\n${stderr}` }, timeout)
+            : '',
       }
     } catch (error) {
       const failure = error as CodexGradeFailure

@@ -1,4 +1,4 @@
-import { SENSITIVE_PAGE_DIRECTORIES } from './sensitive-page-directories.ts'
+import { sensitiveDirectoryOfFile } from './sensitive-directory-of-file.ts'
 
 /** Why this page must not be handed to a grading transport, or null when it
  * may be.
@@ -11,17 +11,18 @@ import { SENSITIVE_PAGE_DIRECTORIES } from './sensitive-page-directories.ts'
  * costs no quota and sends nothing anywhere - and then record that reading in
  * `last_verified:`, which is the field built for it.
  *
- * Matched on the path the caller passed rather than on the page's content. A
+ * Matched on where the page is rather than on what it contains. A
  * content sniffer would be the more precise check and the wrong one: it fires
  * on the presence of a secret, so a page that merely describes a bank
  * relationship passes, and the page is transmitted before anyone learns the
  * sniffer was too narrow. The directory is what the wiki's own conventions
  * already use to say how a page is treated. */
-export const sensitivePageRefusal = (page: string): string | null => {
-  const directory = SENSITIVE_PAGE_DIRECTORIES.find((prefix) =>
-    page.startsWith(prefix),
-  )
-  if (directory === undefined) return null
+export const sensitivePageRefusal = (
+  brainRepository: string,
+  page: string,
+): string | null => {
+  const directory = sensitiveDirectoryOfFile(brainRepository, page)
+  if (directory === null) return null
   return (
     `refused: ${directory} pages are never sent to a grading transport, which ` +
     'would inline this page and its sources into a prompt on a third-party ' +

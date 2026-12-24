@@ -1,3 +1,4 @@
+import { sendStandardInput } from '../../process/send-standard-input.ts'
 import { runCommand } from '../run-command.ts'
 import { MEDIUM_GRAPHQL_URL } from './medium-graphql-url.ts'
 import { MEDIUM_TRANSPORT_PATH } from './medium-transport-path.ts'
@@ -25,7 +26,7 @@ export const postMediumGraphql = async (
       },
     },
   )
-  pending.child.stdin?.end(body)
+  sendStandardInput(pending.child, body)
   const { stdout } = await pending
   return JSON.parse(stdout)
 }

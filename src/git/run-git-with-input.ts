@@ -1,5 +1,6 @@
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
+import { sendStandardInput } from '../process/send-standard-input.ts'
 import type { GitExecutionFailure } from './git-execution-failure.ts'
 import type { GitResult } from './git-result.ts'
 
@@ -16,7 +17,7 @@ export const runGitWithInput = async (
     maxBuffer: 64 * 1024 * 1024,
     env: { ...process.env, LC_ALL: 'C' },
   })
-  running.child.stdin?.end(input)
+  sendStandardInput(running.child, input)
   try {
     const { stdout, stderr } = await running
     return { stdout, stderr, exitCode: 0 }

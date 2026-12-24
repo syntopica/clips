@@ -75,7 +75,7 @@ export const agyTriageRunner = (model: string): TriageRunner => ({
       reportTriageProcessFailure(
         'agy',
         null,
-        'no readable answer in its output',
+        `no readable answer in its output: ${agyFailureTail(result)}`,
       )
     return answer
   },

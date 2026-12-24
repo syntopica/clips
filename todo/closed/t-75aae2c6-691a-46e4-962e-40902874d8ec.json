@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-75aae2c6-691a-46e4-962e-40902874d8ec",
   "title": "A grade does not say when a local source file is missing",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Found by code review on 2026-12-24.",
     "src/grade/page-source-files.ts:35-36 leaves out a `sources:` entry whose file does not exist, and src/grade/grade-page.ts:59-64 counts the total after that. A page with one clip and one missing file is reported as '1/1 cited sources on disk', and its claims from the missing file come back as unsupported with no hint why.",
@@ -17,5 +21,10 @@
   ],
   "done_when": [
     "A test with one missing local file reports 1/2."
+  ],
+  "closed": "2026-12-24",
+  "result": "A grade does not say when a local source file is missing",
+  "evidence": [
+    "page-cited-evidence.ts counts the entries of the list; page-cited-evidence.test.ts has a page with a missing local file that reports 2 of 3"
   ]
 }

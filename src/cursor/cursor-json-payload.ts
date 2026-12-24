@@ -1,4 +1,4 @@
-import { endOfJsonString } from './end-of-json-string.ts'
+import { endOfJsonObject } from './end-of-json-object.ts'
 import { parsedJsonText } from './parsed-json-text.ts'
 
 /** The JSON object buried in a Cursor answer, or null when there is none.
@@ -20,26 +20,20 @@ import { parsedJsonText } from './parsed-json-text.ts'
  *
  * The **last** balanced object is taken rather than the first, because the
  * narration quotes paths and shapes of its own while the contract object is by
- * construction the final thing said. Strings are skipped whole, so a brace
- * inside a page title cannot unbalance the scan, and a candidate is returned
- * only if it parses - this hands back text and leaves the caller's schema to
- * decide whether it is the right shape. */
+ * construction the final thing said. Quotes count only inside an object: the
+ * narration around it is prose, and one odd mark there - `a 5" screen` - used
+ * to hide the object that followed. A brace that opens no JSON is passed over
+ * the same way, and a candidate is returned only if it parses - this hands back
+ * text and leaves the caller's schema to decide whether it is the right
+ * shape. */
 export const cursorJsonPayload = (text: string): string | null => {
-  let depth = 0
-  let start = -1
   let last: string | null = null
-  for (let index = 0; index < text.length; index += 1) {
-    const character = text[index]
-    if (character === '"') {
-      index = endOfJsonString(text, index) - 1
-    } else if (character === '{') {
-      if (depth === 0) start = index
-      depth += 1
-    } else if (character === '}' && depth > 0) {
-      depth -= 1
-      if (depth === 0)
-        last = parsedJsonText(text.slice(start, index + 1)) ?? last
-    }
+  let open = text.indexOf('{')
+  while (open !== -1) {
+    const end = endOfJsonObject(text, open)
+    const payload = end === null ? null : parsedJsonText(text.slice(open, end))
+    if (payload !== null) last = payload
+    open = text.indexOf('{', end === null || payload === null ? open + 1 : end)
   }
   return last
 }

@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-4b20ad7e-db53-4ee4-96f9-e2566ab7d7a7",
   "title": "A grade that says the page could not be read still counts as clean",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Seen in a real grading answer and confirmed with a small script on 2026-12-24.",
     "src/grade/no-claims-signals.ts lists the phrases that show a grader never saw the page. These two do not match any of them: 'Grading could not be completed because the page is missing and no cited source files were listed.' and 'I was unable to open the source files, so no claims were checked.' With a clean verdict and empty lists, src/grade/grade-verdict-failure.ts returns null and the page counts as graded clean.",
@@ -16,5 +20,10 @@
   ],
   "done_when": [
     "Tests with both sentences return a failure, and real clean summaries still pass."
+  ],
+  "closed": "2026-12-24",
+  "result": "A grade that says the page could not be read still counts as clean",
+  "evidence": [
+    "Patterns added to no-claims-signals.ts; both sentences now fail in no-claims-verdict.test.ts, and clean summaries such as 'could not find any claim the sources do not support' still pass"
   ]
 }

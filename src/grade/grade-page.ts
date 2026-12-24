@@ -4,17 +4,14 @@ import type { Clip } from '../clips/clip.ts'
 import type { ThinClip } from '../clips/thin-clip.ts'
 import { wikiDirectory } from '../layout/wiki-directory.ts'
 import { exemptPage } from './exempt-page.ts'
-import { gradeRunFailure } from './grade-run-failure.ts'
 import type { GradeRunner } from './grade-runner.ts'
-import { gradeVerdictFailure } from './grade-verdict-failure.ts'
 import { gradeableEvidence } from './gradeable-evidence.ts'
 import type { GradedPage } from './graded-page.ts'
-import { pageEvidencePaths } from './page-evidence-paths.ts'
-import { pageSourceFiles } from './page-source-files.ts'
-import { pageSourceUrls } from './page-source-urls.ts'
+import { pageCitedEvidence } from './page-cited-evidence.ts'
+import { pageVerdict } from './page-verdict.ts'
 import { pageVerificationExempt } from './page-verification-exempt.ts'
-import { parseGradeOutput } from './parse-grade-output.ts'
 import { sensitivePageRefusal } from './sensitive-page-refusal.ts'
+import { sensitiveSourceRefusal } from './sensitive-source-refusal.ts'
 import { ungradedPage } from './ungraded-page.ts'
 
 /** Grade one page against the clips it cites. Every way this can come up short
@@ -42,45 +39,40 @@ export const gradePage = async (
   clips: readonly (Clip | ThinClip)[],
   runner: GradeRunner,
 ): Promise<GradedPage> => {
-  const refusal = sensitivePageRefusal(page)
+  const refusal = sensitivePageRefusal(brainRepository, page)
   if (refusal !== null) return ungradedPage(page, refusal)
 
   const absolute = join(wikiDirectory(brainRepository), page)
   const text = await readFile(absolute, 'utf8').catch(() => null)
   if (text === null) return ungradedPage(page, 'page not found')
   if (pageVerificationExempt(text)) return exemptPage(page)
+  const sourceRefusal = sensitiveSourceRefusal(brainRepository, text)
+  if (sourceRefusal !== null) return ungradedPage(page, sourceRefusal)
 
-  const urls = pageSourceUrls(text)
-  const localFiles = pageSourceFiles(brainRepository, text)
-  if (urls.length === 0 && localFiles.length === 0)
-    return ungradedPage(page, 'page cites no sources')
-
-  const clipPaths = pageEvidencePaths(brainRepository, urls, localFiles, clips)
+  const { cited, markers } = pageCitedEvidence(brainRepository, text, clips)
+  if (cited === 0) return ungradedPage(page, 'page cites no sources')
   const counted = {
     page,
-    citedUrls: urls.length + localFiles.length,
-    evidenceClips: clipPaths.length,
+    citedUrls: cited,
+    evidenceClips: markers.size,
     exempt: false,
   }
-  if (clipPaths.length === 0)
+  if (markers.size === 0)
     return {
       ...counted,
       result: null,
-      failure: `no evidence on disk for any of its ${String(urls.length + localFiles.length)} cited sources`,
+      failure: `no evidence on disk for any of its ${String(cited)} cited sources`,
     }
 
   const overBudget = await gradeableEvidence(
-    clipPaths,
+    [...markers.keys()],
     runner.evidenceCeilingBytes,
   )
   if (overBudget !== null)
     return { ...counted, result: null, failure: overBudget }
 
-  const run = await runner.run(brainRepository, absolute, clipPaths)
-  const result = parseGradeOutput(run.lastMessage)
-  if (result === null)
-    return { ...counted, result: null, failure: gradeRunFailure(run) }
-  const unusable = gradeVerdictFailure(result)
-  if (unusable !== null) return { ...counted, result: null, failure: unusable }
-  return { ...counted, result, failure: null }
+  return {
+    ...counted,
+    ...(await pageVerdict(runner, brainRepository, absolute, markers)),
+  }
 }

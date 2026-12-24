@@ -84,7 +84,7 @@ export const agySynthesisRunner = (model: string): CodexRunner => ({
     return {
       exitCode: 0,
       lastMessage,
-      stderrTail: lastMessage === null ? result.stdout.slice(-400) : '',
+      stderrTail: lastMessage === null ? agyFailureTail(result) : '',
       usage: parseAgyUsage(result.stdout),
     }
   },

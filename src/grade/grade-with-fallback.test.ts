@@ -9,7 +9,7 @@ import { runCodexGrade } from './run-codex-grade.ts'
 
 const grade = async (author: string | null) =>
   withFixtureSyntopicaConfig(async () =>
-    gradeWithFallback(author).run('/root', 'topics/a.md', []),
+    gradeWithFallback(author).run('/root', 'topics/a.md', [], new Map()),
   )
 
 describe('gradeWithFallback', () => {

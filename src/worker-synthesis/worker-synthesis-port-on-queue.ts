@@ -2,16 +2,17 @@ import { currentSyntopicaConfig } from '../config/current-syntopica-config.ts'
 import { localGradeOverflow } from '../grade/local-grade-overflow.ts'
 import { awaitWorkerResult } from '../worker/await-worker-result.ts'
 import { readWorkerJobState } from '../worker/read-worker-job-state.ts'
+import { readWorkerMaxPayloadBytes } from '../worker/read-worker-max-payload-bytes.ts'
 import { readWorkerModelContext } from '../worker/read-worker-model-context.ts'
 import { submitWorkerJob } from '../worker/submit-worker-job.ts'
 import { workerModel } from '../worker/worker-model.ts'
 import { workerOutputText } from '../worker/worker-output-text.ts'
 import type { WorkerTiming } from '../worker/worker-timing.ts'
+import { oversizedJobFailure } from './oversized-job-failure.ts'
 import { unansweredJobFailure } from './unanswered-job-failure.ts'
 import { unsubmittedJobFailure } from './unsubmitted-job-failure.ts'
-import { workerSynthesisDigest } from './worker-synthesis-digest.ts'
+import { workerSynthesisJob } from './worker-synthesis-job.ts'
 import type { WorkerSynthesisPort } from './worker-synthesis-port.ts'
-import { workerSynthesisRequirements } from './worker-synthesis-requirements.ts'
 
 /** Synthesis inference as jobs on a worker queue.
  *
@@ -44,24 +45,21 @@ export const workerSynthesisPortOnQueue = (
     workerSynthesisPortOnQueue(queue, timing, environ, providers),
   infer: async (step, prompt, schema, { reserveBytes, attempt = '' }) => {
     const model = workerModel(environ)
-    const digest = workerSynthesisDigest({
-      model,
-      step,
-      prompt,
-      excluded,
-      attempt,
-    })
-    const submitted = await submitWorkerJob({
-      contract: 1,
-      kind: 'inference',
+    const { dataRoot } = currentSyntopicaConfig()
+    const job = workerSynthesisJob(
       queue,
-      idempotency_key: `synthesis-${step}:${digest}`,
-      priority: 45,
-      privacy: 'personal',
-      max_attempts: 2,
-      requirements: workerSynthesisRequirements(model, excluded),
-      input: { messages: [{ role: 'user', content: prompt }], schema },
-    }).catch((error: unknown) => unsubmittedJobFailure(error, queue))
+      { model, step, prompt, excluded, attempt },
+      schema,
+    )
+    const oversized = oversizedJobFailure(
+      job,
+      queue,
+      readWorkerMaxPayloadBytes(dataRoot),
+    )
+    if (oversized !== null) return oversized
+    const submitted = await submitWorkerJob(job).catch((error: unknown) =>
+      unsubmittedJobFailure(error, queue),
+    )
     if (typeof submitted !== 'string') return submitted
     const jobId = submitted
     const result = await awaitWorkerResult(jobId, timing)
@@ -77,7 +75,7 @@ export const workerSynthesisPortOnQueue = (
     const overflow = localGradeOverflow(
       executor,
       Buffer.byteLength(prompt, 'utf8') + reserveBytes,
-      readWorkerModelContext(currentSyntopicaConfig().dataRoot, model),
+      readWorkerModelContext(dataRoot, model),
     )
     if (overflow !== null) return { failure: overflow, jobId, exhausted: true }
     return { text, executor, jobId }

@@ -57,6 +57,14 @@ describe('unwrapAgyResponse', () => {
     expect(unwrapAgyResponse(JSON.stringify({ status: 'error' }))).toBeNull()
   })
 
+  it('returns null for an error envelope, whatever text it carries', () => {
+    expect(
+      unwrapAgyResponse(
+        JSON.stringify({ status: 'error', response: 'Individual quota.' }),
+      ),
+    ).toBeNull()
+  })
+
   it('returns null for a JSON scalar rather than an envelope', () => {
     expect(unwrapAgyResponse('"just a string"')).toBeNull()
     expect(unwrapAgyResponse('null')).toBeNull()

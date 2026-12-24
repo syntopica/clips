@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-dfadff32-8bb8-4102-b82a-3e8bcdf644dc",
   "title": "A clip too large for the worker stops every worker ingest run at the same place",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "related": [
     "t-8e71d413-8578-43c8-ad90-7d1465f8fea1",
     "t-4e74b93c-a4fa-4034-bf03-27589be73fcf"
@@ -22,5 +26,10 @@
   ],
   "done_when": [
     "A test with a prompt over the limit returns a failure for that clip, and the next clip is processed."
+  ],
+  "closed": "2026-12-24",
+  "result": "A clip too large for the worker stops every worker ingest run at the same place",
+  "evidence": [
+    "The port compares the job with max_payload_bytes before sending and returns a failure for that clip; tested in worker-synthesis-port-on-queue.test.ts and oversized-job-failure.test.ts. A 413 answer already failed only its clip since 0b188b1"
   ]
 }

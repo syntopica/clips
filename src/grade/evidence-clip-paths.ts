@@ -1,8 +1,7 @@
-import { join } from 'node:path'
 import type { Clip } from '../clips/clip.ts'
 import type { ThinClip } from '../clips/thin-clip.ts'
-import { articleDedupKey } from '../harvest/newsletter/article-dedup-key.ts'
 import { citationDedupKey } from './citation-dedup-key.ts'
+import { clipPathsByArticle } from './clip-paths-by-article.ts'
 
 /** The `index.md` of every clip a page cites, matched on the same dedup key the
  * harvest uses: one Medium post reaches the store under several url spellings,
@@ -24,13 +23,7 @@ export const evidenceClipPaths = (
   sourceUrls: readonly string[],
   clips: readonly (Clip | ThinClip)[],
 ): string[] => {
+  const byArticle = clipPathsByArticle(clips)
   const wanted = new Set(sourceUrls.map((url) => citationDedupKey(url)))
-  const paths: string[] = []
-  for (const clip of clips) {
-    if (clip.kind !== 'clip') continue
-    if (clip.metadata.snapshot_mode === 'omitted') continue
-    if (!wanted.has(articleDedupKey(clip.metadata.normalized_url))) continue
-    paths.push(join(clip.directory, 'index.md'))
-  }
-  return paths
+  return [...wanted].flatMap((key) => byArticle.get(key) ?? [])
 }

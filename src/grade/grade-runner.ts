@@ -1,4 +1,5 @@
 import type { CodexRunResult } from '../codex/codex-run-result.ts'
+import type { EvidenceMarkers } from './evidence-markers.ts'
 
 /** The process boundary, injected so the grade lane's logic is testable without
  * spending any model quota.
@@ -8,7 +9,8 @@ import type { CodexRunResult } from '../codex/codex-run-result.ts'
  * `-s read-only`, while agy has to be handed their contents, in the opposite
  * order. Building the prompt inside the runner is what lets those two coexist
  * without either shape leaking into the caller. `root` is the directory the
- * names in the report are relative to. */
+ * names in the report are relative to, and `markers` says which claim marker
+ * each evidence file answers to. */
 export type GradeRunner = {
   /** The most evidence this transport may be handed, in bytes. Per-transport
    * because the binding limit differs in kind: codex is given paths and reads
@@ -21,5 +23,6 @@ export type GradeRunner = {
     root: string,
     pagePath: string,
     evidencePaths: readonly string[],
+    markers: EvidenceMarkers,
   ): Promise<CodexRunResult>
 }

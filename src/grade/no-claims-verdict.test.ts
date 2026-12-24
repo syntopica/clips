@@ -29,6 +29,37 @@ describe('noClaimsVerdict', () => {
     ).not.toBeNull()
   })
 
+  it.each([
+    'Grading could not be completed because the page is missing and no cited source files were listed.',
+    'I was unable to open the source files, so no claims were checked.',
+    'The cited files cannot be read from here.',
+  ])('catches a grader that could not read its input: %s', (summary) => {
+    expect(
+      noClaimsVerdict({
+        unsupported: [],
+        uncheckable: [],
+        misattributed: [],
+        summary,
+        verdict: 'clean',
+      }),
+    ).not.toBeNull()
+  })
+
+  it.each([
+    'I could not find any claim the sources do not support.',
+    'No claims were graded unsupported; the files listed cover them all.',
+  ])('accepts a real clean pass: %s', (summary) => {
+    expect(
+      noClaimsVerdict({
+        unsupported: [],
+        uncheckable: [],
+        misattributed: [],
+        summary,
+        verdict: 'clean',
+      }),
+    ).toBeNull()
+  })
+
   it('accepts a real clean pass that phrases its verdict as an absence', () => {
     // "no unsupported claims" describes the findings, not the input. Matching
     // it is the always-fires failure this check exists to avoid.
