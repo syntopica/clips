@@ -59,6 +59,7 @@ if TYPE_CHECKING:
     from tools.chatgpt.newest_records import newest_records
     from tools.chatgpt.part_text import part_text
     from tools.chatgpt.record_unfetchable import record_unfetchable
+    from tools.chatgpt.redact_part import redact_part
     from tools.chatgpt.stamp import stamp
 else:
     from chatgpt_convert_message_text import chatgpt_convert_message_text as message_text
@@ -72,6 +73,7 @@ else:
     from newest_records import newest_records
     from part_text import part_text
     from record_unfetchable import record_unfetchable
+    from redact_part import redact_part
     from stamp import stamp
 
 # The shape of an exported conversation is ChatGPT's, not ours, and it has
@@ -107,6 +109,8 @@ def main() -> int:
     raw_dir = out / "raw"
     raw_dir.mkdir(exist_ok=True)
 
+    for part in parts:
+        redact_part(part)
     held = {page.conversation_id: page for page in exported_pages(out)}
     records, failed = newest_records(parts)
     empty = 0
