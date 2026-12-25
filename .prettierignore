@@ -11,7 +11,7 @@ pnpm-lock.yaml
 # its shape, and formatting it would make every prune a formatting diff.
 eslint-suppressions.json
 # Task JSON uses tadu's canonical format.
-todo/open/*.json
-todo/closed/*.json
+.tadu/open/*.json
+.tadu/closed/*.json
 # Local Serena workspace metadata is not repository content.
 /.serena/project.yml

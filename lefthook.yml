@@ -19,8 +19,7 @@ pre-commit:
       exclude:
         - '*.md'
         - 'docs/**'
-        - 'todo/**'
-        - 'TODO_HISTORY_INDEX.jsonl'
+        - '.tadu/**'
       run: env -u GIT_DIR -u GIT_INDEX_FILE -u GIT_WORK_TREE -u GIT_PREFIX pnpm test:affected && env -u GIT_DIR -u GIT_INDEX_FILE -u GIT_WORK_TREE -u GIT_PREFIX uv run codeality-py affected
 
 pre-push:
