@@ -229,8 +229,8 @@ importers:
         specifier: 0.17.3
         version: 0.17.3(@commitlint/config-conventional@21.3.0)(@typescript/typescript6@6.0.2)(dependency-cruiser@18.9.1)(knip@6.56.0)(oxlint@1.98.0)
       '@syntopica/test-quality':
-        specifier: 0.9.0
-        version: 0.9.0(vitest@5.1.2)
+        specifier: 0.10.0
+        version: 0.10.0(vitest@5.1.2)
       '@syntopica/tsconfig':
         specifier: ^0.3.2
         version: 0.3.2
@@ -1134,8 +1134,8 @@ packages:
       oxlint:
         optional: true
 
-  '@syntopica/test-quality@0.9.0':
-    resolution: {integrity: sha512-HbbdHSaOBg97AAlhHKJQET3dQlmZ0dgybACBmfSkp/2dKSq7tC6WGFDcHGev3YhFAsTrrvx0YstNnpx3nFDg8w==}
+  '@syntopica/test-quality@0.10.0':
+    resolution: {integrity: sha512-Fo45tYHoJvORKy2AVJyRWdIZpQ+FLk9BWv664MTpD9RwWrEmN+AEAbRDqVO+FLEEEuYS6pFQb34zlh8PBUod4g==}
     engines: {node: '>=22'}
     hasBin: true
     peerDependencies:
@@ -4084,11 +4084,12 @@ snapshots:
       knip: 6.56.0
       oxlint: 1.98.0
 
-  '@syntopica/test-quality@0.9.0(vitest@5.1.2)':
+  '@syntopica/test-quality@0.10.0(vitest@5.1.2)':
     dependencies:
       '@babel/parser': 8.1.9
       '@babel/types': 8.1.8
       vitest: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.1.0)(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
+      yaml: 2.9.1
 
   '@syntopica/tsconfig@0.3.2': {}
 
