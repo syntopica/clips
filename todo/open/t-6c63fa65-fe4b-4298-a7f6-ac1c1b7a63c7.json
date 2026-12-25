@@ -1,0 +1,17 @@
+{
+  "tadu": 2,
+  "id": "t-6c63fa65-fe4b-4298-a7f6-ac1c1b7a63c7",
+  "title": "Decide whether exported ChatGPT pages skip the vaultify check",
+  "state": "pending",
+  "category": "chatgpt",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "decision",
+  "created": "2026-12-25",
+  "notes": [
+    "2026-12-25: vaultify refused the export commit because a conversation held source code (100+ findings: variable names, file ids, SHA-256 digests, ffmpeg output). The four real values were upload tokens, now masked by redact_tokens.py. Every later conversation with code will stop the export the same way until someone commits it with LEFTHOOK_EXCLUDE=vaultify. clips/** is already excluded in the wiki's lefthook.yml for the same reason; gitleaks still scans both. The cost of excluding brain/sources/chatgpt/** too: a password pasted in a chat that gitleaks does not recognise would be committed to the private wiki."
+  ],
+  "done_when": [
+    "The owner has chosen, and the hook or the exporter does what was chosen"
+  ]
+}
