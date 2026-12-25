@@ -1,4 +1,5 @@
 import { commitStagedChanges } from './commit-staged-changes.ts'
+import { GitCommitFailedError } from './git-commit-failed-error.ts'
 import { instanceCommitMessage } from './instance-commit-message.ts'
 
 try {
@@ -14,8 +15,10 @@ try {
     paths,
   )
 } catch (error) {
+  const message = error instanceof Error ? error.message : String(error)
+  // The keeper takes the pages back out of the index after a refusal.
   process.stderr.write(
-    `${error instanceof Error ? error.message : String(error)}\n`,
+    `${error instanceof GitCommitFailedError ? error.refusal : message}\n`,
   )
   process.exitCode = 1
 }

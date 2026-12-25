@@ -5,6 +5,7 @@ import subprocess
 import pytest
 
 from tests.keeper_publish import keeper_publish
+from tests.run_git import run_git
 
 
 @pytest.mark.parametrize(("refuse", "left"), [(False, False), (True, False), (False, True)])
@@ -41,10 +42,14 @@ def test_keeper_commit_hook(tmp_path, refuse, left):
         encoding="utf-8",
     )
     hook.chmod(0o755)
-    if not refuse:
-        # Another session's staged page stays out of the unattended commit.
-        (repository / "page.md").write_text("page\n", encoding="utf-8")
-        subprocess.run(["git", "-C", str(repository), "add", "page.md"], check=True)
+    # Another session's staged page stays out of the unattended commit.
+    (repository / "page.md").write_text("page\n", encoding="utf-8")
+    subprocess.run(["git", "-C", str(repository), "add", "page.md"], check=True)
+    if refuse:
+        # A page staged before the attempt, and changed since, keeps its staged version.
+        subprocess.run(["git", "-C", str(repository), "add", "sources"], check=True)
+        (sources / "conversation.md").write_text("# Longer conversation\n", encoding="utf-8")
+        (sources / "second.md").write_text("# Second\n", encoding="utf-8")
     if left:
         # An earlier run committed the pages and could not push them.
         for arguments in [
@@ -52,17 +57,18 @@ def test_keeper_commit_hook(tmp_path, refuse, left):
             ["commit", "-qm", "docs(chatgpt): export 1 conversations", "--", "sources"],
         ]:
             subprocess.run(["git", "-C", str(repository), *arguments], check=True)
+    index_before = run_git(repository, "ls-files", "--stage")
     result = keeper_publish(repository, tmp_path / "keeper.log")
     if refuse:
         assert result.returncode == 1
-        assert "docs(chatgpt): export 1 conversations" in result.stderr
+        assert "docs(chatgpt): export 2 conversations" in result.stderr
         assert "hook refused [type-empty]" in result.stderr
-        assert "staged but uncommitted" in result.stderr
+        assert "staged but uncommitted" not in result.stderr
         assert result.stderr.strip() in (tmp_path / "keeper.log").read_text()
-        staged = subprocess.check_output(
-            ["git", "-C", str(repository), "diff", "--cached", "--name-only"], text=True
+        assert run_git(repository, "ls-files", "--stage") == index_before
+        assert (sources / "conversation.md").read_text(encoding="utf-8") == (
+            "# Longer conversation\n"
         )
-        assert staged.strip() == "sources/chatgpt/conversation.md"
         assert "committed" not in result.stdout
     else:
         assert result.returncode == 0, result.stderr

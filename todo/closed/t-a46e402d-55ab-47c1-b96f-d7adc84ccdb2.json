@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-a46e402d-55ab-47c1-b96f-d7adc84ccdb2",
   "title": "Unstage exported conversations when the export commit is refused",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "normal",
@@ -13,5 +13,10 @@
   ],
   "done_when": [
     "A test shows that a refused export commit leaves the index as it was before the attempt"
+  ],
+  "closed": "2026-12-25",
+  "result": "Unstage exported conversations when the export commit is refused",
+  "evidence": [
+    "tests/test_chatgpt_keeper_commit.py: a refused export commit leaves 'git ls-files --stage' identical, including a page staged before the attempt; red before the change, 968 pytest and 1913 vitest passed after it, pnpm check rc 0"
   ]
 }

@@ -119,14 +119,17 @@ commit_pages() {
   # Explicit paths only. `git add -A` here would sweep whatever another session
   # has dirty into an unattended commit, which is the one thing CLAUDE.md
   # forbids outright.
-  if ! git -C "$DATA" add -- "$CHATGPT_SOURCES"; then
+  local index_before commit_output
+  if ! index_before=$(git -C "$DATA" write-tree) || ! git -C "$DATA" add -- "$CHATGPT_SOURCES"; then
     say "the new pages could not be staged; will retry"
     return 0
   fi
-  local commit_output
   if ! commit_output=$(node "$DIR/../../src/git/commit-chatgpt-export-cli.ts" "$DATA" "$1" "$CHATGPT_SOURCES" 2>&1); then
     say "$commit_output"
     printf '%s\n' "$commit_output" >&2
+    # Left staged, another session's commit in this checkout would take the pages.
+    git -C "$DATA" reset -q "$index_before" -- "$CHATGPT_SOURCES" ||
+      say "the refused pages are still staged"
     return 1
   fi
   say "committed $1 conversations"
