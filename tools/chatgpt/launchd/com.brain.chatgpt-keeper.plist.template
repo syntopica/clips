@@ -53,6 +53,15 @@
     <key>SuccessfulExit</key>
     <false/>
   </dict>
+  <!-- A complete export ends the job, so a daily start picks up new talk. launchd
+       skips it while a run is active and catches up after the Mac sleeps. -->
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Hour</key>
+    <integer>6</integer>
+    <key>Minute</key>
+    <integer>30</integer>
+  </dict>
   <key>ThrottleInterval</key>
   <integer>600</integer>
 

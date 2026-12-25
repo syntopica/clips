@@ -38,6 +38,8 @@ def test_documented_render_passes_the_instance_directory(tmp_path, monkeypatch):
     assert job["WorkingDirectory"] == str(engine)
     assert job["StandardOutPath"] == str(tmp_path / ".brain-chatgpt-keeper.launchd.log")
     assert job["StandardErrorPath"] == job["StandardOutPath"]
+    assert job["KeepAlive"] == {"SuccessfulExit": False}
+    assert job["StartCalendarInterval"] == {"Hour": 6, "Minute": 30}
     assert b"__DATA_ROOT__" not in rendered
     assert b"__ENGINE_ROOT__" not in rendered
     assert b"__WORKSPACE_ROOT__" not in rendered
