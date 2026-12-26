@@ -1,0 +1,18 @@
+{
+  "tadu": 2,
+  "id": "t-1963a78e-172c-4ea2-846a-373947c7a7fd",
+  "title": "Make the identifier guard pass with the owner's real pattern list",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-26",
+  "notes": [
+    "2026-12-26: tests/test_no_personal_identifier_in_engine.py is skipped when its pattern variable is unset, which is the case in agent shells. With the real list set it reports 60 files. Most matches are one product name; the others are repository and brand names. No secret was found.",
+    "Smallest next step: decide whether that product name belongs in the list. Then clean the few files that remain."
+  ],
+  "done_when": [
+    "The Python gate passes with the pattern variable set to the real list."
+  ]
+}
