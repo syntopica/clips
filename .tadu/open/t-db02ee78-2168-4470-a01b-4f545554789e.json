@@ -13,7 +13,8 @@
   "created": "2026-12-24",
   "notes": [
     "Since 2026-12-24 this engine keeps the query parameters that name a page (src/harvest/newsletter/identity-query.ts, tools/capture/identity_query.py). The capture service lives in another repository and drops the whole query when it answers whether an address was captured, so it can still say yes for a page nobody saved.",
-    "2026-12-26: Referenced in this checkout: `src/harvest/newsletter/identity-query.ts`, `tools/capture/identity_query.py`, `tests/data/article-addresses.json`."
+    "2026-12-26: Referenced in this checkout: `src/harvest/newsletter/identity-query.ts`, `tools/capture/identity_query.py`, `tests/data/article-addresses.json`.",
+    "2026-12-26: capture ported the identity rules in 937f4db (pushed, parity check passes). Still not deployed; the deploy waits for the audit of stored keys in the capture backlog."
   ],
   "done_when": [
     "The service gives the same address as tests/data/article-addresses.json for each example."
