@@ -17,7 +17,7 @@
     "    `local` tier. A direct agent CLI on Ollama was probed first and dropped:",
     "    opencode confines its tools to the worktree (`external_directory: deny`,",
     "    measured), but Ollama's OpenAI endpoint cannot pin `num_ctx`, and one such",
-    "    call reloaded the 22 GB model at 262,144 tokens under Vexa. The brain",
+    "    call reloaded the 22 GB model at 262,144 tokens under the mail client. The brain",
     "    engine's schema accepts `worker` for synthesis since brain `0463313`.",
     "    Verified by `pnpm check` (274 files, 1248 tests) and three real runs on a",
     "    throwaway copy of the pages, never the wiki repo: 436 s, 181 s and 93 s",

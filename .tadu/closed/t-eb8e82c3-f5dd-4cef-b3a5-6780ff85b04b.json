@@ -13,7 +13,7 @@
     "agent:cloud"
   ],
   "notes": [
-    "src/harvest/newsletter/body-article-url.ts builds the address from sender, subject and day. Two different messages of one day get the same address and only one is offered; matchesBodyArticle then takes the newest. Related: a resend is offered again when the first message was moved to the trash (vexa-body-header-query.ts leaves it out) or came more than RESEND_DAYS earlier."
+    "src/harvest/newsletter/body-article-url.ts builds the address from sender, subject and day. Two different messages of one day get the same address and only one is offered; matchesBodyArticle then takes the newest. Related: a resend is offered again when the first message was moved to the trash (the body header query leaves it out) or came more than RESEND_DAYS earlier."
   ],
   "done_when": [
     "A test with two different messages of one day offers both and promotes each with its own text."

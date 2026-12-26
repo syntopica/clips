@@ -107,7 +107,7 @@ A note for any client of the local Ollama server, which is why the worker, and
 not an agent CLI, is the route: a request that does not pin `num_ctx` makes
 Ollama 0.34 size the runner to the model's full 262,144-token context. Measured
 2026-09-30: one `/v1/chat/completions` call reloaded the 22 GB model at 262,144
-(25 s), and the next Vexa request reloaded it back at 40,960 (15 s). The
+(25 s), and the next mail client request reloaded it back at 40,960 (15 s). The
 OpenAI-compatible endpoint has no way to pin `num_ctx`, so a CLI that speaks it
 (opencode, pi) thrashes the model against every other client. The worker sends
 the pinned `num_ctx` on every job.

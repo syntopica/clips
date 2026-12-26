@@ -16,7 +16,7 @@
   "notes": [
     "Found and verified by code review on 2026-12-24. Lines refer to commit 2f45037.",
     "Where: src/harvest/promote/promote.ts:51.",
-    "Failing scenario: All fresh articles are vexa:// and need no fetch. mediumCookieJar() is still evaluated first, so a locked keychain or a missing cookie database in an unattended run throws: nothing is promoted and no failure is recorded. The visible exit is fatal and a later run can promote them.",
+    "Failing scenario: All fresh articles come from email bodies and need no fetch. mediumCookieJar() is still evaluated first, so a locked keychain or a missing cookie database in an unattended run throws: nothing is promoted and no failure is recorded. The visible exit is fatal and a later run can promote them.",
     "Evidence: cookies: mediumCookieJar() is evaluated while building the arguments; it runs security and copies the Chrome cookie database, both of which throw. promoteBodyArticle never uses cookies.",
     "Smallest fix: Read the cookie jar only when some fresh article is not a body-article URL, or lazily on the first Medium fetch."
   ],

@@ -16,7 +16,7 @@
     "without `.md` (now resolved leniently); twice the writing pass created a new",
     "page and returned no page linking to it, so the validator refused it",
     "(`no other page links to it`), even with the rule stated twice in the prompt.",
-    "One selection also invented a relation (the tool \"developed for InteliFactu\").",
+    "One selection also invented a relation (the tool \"developed for\" one of the owner's products).",
     "Fix landed the same day: each new page names a shown page in `link_from`, the",
     "engine inserts the `[[link]]` (into a Related / See also list, else a",
     "`See also:` line ahead of `## Contested`), and an answer whose new page names",

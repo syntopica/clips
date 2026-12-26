@@ -36,14 +36,14 @@ denial meaningless, not evidence of isolation.
 Re-run the plain-command boundary probe (no codex involved) with:
 
 ```
-pnpm --filter brain-clips test src/sandbox/composed-boundary.integration.test.ts
+pnpm test src/sandbox/composed-boundary.integration.test.ts
 ```
 
 Re-run the codex-in-boundary attempt, which is expected to fail and is kept
 `it.skip`'d as the reproducible record of that failure, with:
 
 ```
-pnpm --filter brain-clips test src/sandbox/codex-in-boundary.integration.test.ts
+pnpm test src/sandbox/codex-in-boundary.integration.test.ts
 ```
 
 ## Evidence: the plain-command boundary holds
@@ -177,8 +177,7 @@ No build step: `package.json` has no `bin` and no `build` script, and
 `turbo.json`'s `build` task has no implementation here. Node strips TypeScript
 types natively, so the CLI runs straight from source with `node src/main.ts`.
 Reach it through `./tools/clips/clips.sh` (the wrapper the umbrella design
-fixes: `pnpm --dir "$(dirname "$0")" clips "$@"`) or
-`pnpm --filter brain-clips clips`.
+fixes: `pnpm --dir "$(dirname "$0")" clips "$@"`) or `pnpm clips`.
 
 `status` only ever reads; it takes no lock and runs no preflight, because
 nothing it does needs one.
@@ -236,6 +235,6 @@ alone would accept a path-traversal payload like
 ## Development
 
 ```
-pnpm --filter brain-clips test
-pnpm --filter brain-clips type-check
+pnpm test
+pnpm type-check
 ```

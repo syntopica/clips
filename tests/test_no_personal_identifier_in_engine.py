@@ -6,6 +6,8 @@ from pathlib import Path
 
 import pytest
 
+from tests.personal_identifier_matches import personal_identifier_matches
+
 ROOT = Path(__file__).resolve().parents[1]
 
 # Every tracked file is scanned. An explicit path list was tried first and
@@ -54,13 +56,5 @@ def test_no_personal_identifier_in_engine() -> None:
         if name and name not in ALLOWED and (ROOT / name).exists()
     ]
     assert files, "no tracked files to scan: the guard would pass vacuously"
-    result = subprocess.run(
-        ["rg", "-a", "-l", "-i", "-f", patterns, *files],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    assert result.returncode in (0, 1), result.stderr
-    matches = sorted(result.stdout.splitlines())
+    matches = personal_identifier_matches(ROOT, files, Path(patterns))
     assert not matches, f"Personal identifiers in {len(matches)} files:\n" + "\n".join(matches)

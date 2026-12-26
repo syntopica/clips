@@ -16,15 +16,15 @@
   "notes": [
     "Found by code review on 2026-12-24 and confirmed with a small script.",
     "src/harvest/triage/write-triage-output.ts:22-30 writes one file per topic of the new run and never removes the files of topics that no longer appear. Example: the first run puts an article under topic A as 'ingest', the second run moves it to topic B or rejects it. A.md stays, and promote reads every file in the directory, so the rejected article is still captured.",
-    "The check that protects a fuller run counts too few: src/harvest/triage/ticked-or-unticked-pattern.ts:6 only matches http and https entries, so articles read from an email body (vexa:// addresses) do not count. A smaller second run can then replace a fuller one, against the rule in src/harvest/run-harvest.ts:42-54.",
-    "Next step: delete the topic files the new run did not write (only files the harvest itself names), and count vexa:// entries."
+    "The check that protects a fuller run counts too few: src/harvest/triage/ticked-or-unticked-pattern.ts:6 only matches http and https entries, so articles read from an email body (the mail address scheme) do not count. A smaller second run can then replace a fuller one, against the rule in src/harvest/run-harvest.ts:42-54.",
+    "Next step: delete the topic files the new run did not write (only files the harvest itself names), and count email-body entries."
   ],
   "done_when": [
-    "Tests: a topic missing from the second run leaves no file, and a directory of vexa:// entries is counted in full."
+    "Tests: a topic missing from the second run leaves no file, and a directory of email-body entries is counted in full."
   ],
   "closed": "2026-12-24",
   "result": "Running the harvest again on the same date leaves old topic files that still get promoted",
   "evidence": [
-    "A rerun removes topic files it left empty, only when their first line is the one the harvest writes. The count that protected a fuller run is gone, because runs on one date are now merged and vexa:// entries are read like the others. Covered by run-harvest.integration.test.ts."
+    "A rerun removes topic files it left empty, only when their first line is the one the harvest writes. The count that protected a fuller run is gone, because runs on one date are now merged and email-body entries are read like the others. Covered by run-harvest.integration.test.ts."
   ]
 }
