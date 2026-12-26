@@ -1,6 +1,6 @@
 """List the tracked files that name something private to the owner's instance."""
 
-import subprocess
+import re
 from pathlib import Path
 
 # The harvest reads mail through this CLI, so its own source has to name it. The
@@ -20,25 +20,18 @@ MAIL_CLI_PATHS = (
 
 
 def personal_identifier_matches(root: Path, files: list[str], patterns: Path) -> list[str]:
-    listed = patterns.read_text(encoding="utf-8").splitlines()
+    # An empty expression would match every file.
+    listed = [line for line in patterns.read_text(encoding="utf-8").splitlines() if line.strip()]
     excused = [line for line in listed if line.strip().lower() != MAIL_CLI]
-    integration = [name for name in files if name.startswith(MAIL_CLI_PATHS)]
-    others = [name for name in files if not name.startswith(MAIL_CLI_PATHS)]
+    # Compiled here rather than handed to ripgrep, which CI runners do not have.
+    everywhere, integration = (
+        [re.compile(line, re.IGNORECASE | re.MULTILINE) for line in lines]
+        for lines in (listed, excused)
+    )
     matches: list[str] = []
-    for expressions, names in ((listed, others), (excused, integration)):
-        # Without a file argument ripgrep would search the whole directory, and
-        # an empty expression matches every line.
-        lines = [line for line in expressions if line.strip()]
-        if not names or not lines:
-            continue
-        result = subprocess.run(
-            ["rg", "-a", "-l", "-i", "-f", "-", "--", *names],
-            cwd=root,
-            input="\n".join(lines) + "\n",
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        assert result.returncode in (0, 1), result.stderr
-        matches += result.stdout.splitlines()
+    for name in files:
+        text = (root / name).read_text(encoding="utf-8", errors="replace")
+        expressions = integration if name.startswith(MAIL_CLI_PATHS) else everywhere
+        if any(expression.search(text) for expression in expressions):
+            matches.append(name)
     return sorted(matches)
