@@ -4,13 +4,17 @@
   "title": "Make the ingest integration tests faster",
   "state": "pending",
   "category": "general",
-  "type": "untriaged",
+  "type": "test",
   "priority": "normal",
   "kind": "task",
+  "labels": [
+    "validation"
+  ],
   "created": "2026-12-25",
   "notes": [
     "The slow-tests report of 2026-12-25 puts 57 to 62% of the test time in 19 files. The first are src/commands/ingest.correction (18.7 s), ingest.review-gate (18.7 s, one test 7.6 s), ingest.resume-publish (14.8 s), ingest.resume-approval (11.9 s) and ingest.unfinished (10.6 s), all .integration.test.ts.",
-    "Look for a real wait or for repository setup repeated per case. Do not remove a check."
+    "Look for a real wait or for repository setup repeated per case. Do not remove a check.",
+    "2026-12-26: Record the input, the expected result and the actual result for the named check."
   ],
   "done_when": [
     "The same tests pass and those five files take half the time in the slow tests block."

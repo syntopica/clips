@@ -7,9 +7,13 @@
   "type": "feature",
   "priority": "low",
   "kind": "decision",
+  "labels": [
+    "decision-record"
+  ],
   "created": "2026-12-24",
   "notes": [
-    "Linux passes at most 128 KiB as one argument. A page whose evidence is over 512 KB is already handed over as paths, with --dangerously-skip-permissions, by a recorded decision. Between the two sizes the page is refused with a message naming codex. Using the same handoff there would grade more pages and let a model that reads captured text open any file on more of them (src/grade/agy-args-for-page.ts)."
+    "Linux passes at most 128 KiB as one argument. A page whose evidence is over 512 KB is already handed over as paths, with --dangerously-skip-permissions, by a recorded decision. Between the two sizes the page is refused with a message naming codex. Using the same handoff there would grade more pages and let a model that reads captured text open any file on more of them (src/grade/agy-args-for-page.ts).",
+    "2026-12-26: Referenced in this checkout: `src/grade/agy-args-for-page.ts`."
   ],
   "done_when": [
     "The owner says whether the handoff also covers prompts from 128 KiB up."

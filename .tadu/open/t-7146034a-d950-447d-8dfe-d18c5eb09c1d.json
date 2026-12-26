@@ -7,5 +7,14 @@
   "type": "feature",
   "priority": "low",
   "kind": "later",
-  "created": "2026-11-24"
+  "labels": [
+    "deferred-review"
+  ],
+  "created": "2026-11-24",
+  "notes": [
+    "2026-12-26: Keep this out of the active queue until the original condition changes. Check for newer work covering the same scope before resuming."
+  ],
+  "done_when": [
+    "Revisit only when the recorded trigger occurs. Document the outcome or the explicit decision to retire this request."
+  ]
 }

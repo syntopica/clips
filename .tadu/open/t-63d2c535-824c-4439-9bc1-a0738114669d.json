@@ -7,9 +7,16 @@
   "type": "bug",
   "priority": "low",
   "kind": "task",
+  "labels": [
+    "release-check"
+  ],
   "created": "2026-12-23",
   "notes": [
     "2026-12-23: ingest printed 'could not mirror ingested for URL: CAPTURE_TOKEN is not set' 33 times during the relaunch, so the capture service does not know those clips are ingested. Next step: check whether the daily run has the token, then mirror the missed clips with the token read from 1Password.",
-    "2026-12-24: the launchd job that runs the daily ingest sets only PATH and SYNTOPICA_DATA, so its environment never has CAPTURE_TOKEN and no clip it publishes is mirrored. tools/capture/push_index_to_service.py is the existing backfill; it needs the credential and writes to the service."
+    "2026-12-24: the launchd job that runs the daily ingest sets only PATH and SYNTOPICA_DATA, so its environment never has CAPTURE_TOKEN and no clip it publishes is mirrored. tools/capture/push_index_to_service.py is the existing backfill; it needs the credential and writes to the service.",
+    "2026-12-26: Referenced in this checkout: `tools/capture/push_index_to_service.py`."
+  ],
+  "done_when": [
+    "Identify the target environment and revision and capture the outcome of the affected flow there."
   ]
 }
