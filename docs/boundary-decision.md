@@ -1,71 +1,96 @@
-# The boundary decision
+# Model access and review
 
-This engine hands captured web pages to a model. A clipped page is untrusted
-text written by someone else, and a model reading it can be instructed by it.
-That is the whole threat, and everything below follows from it.
+Treat every captured article as untrusted text. A page can include instructions
+that try to make a model open other files or send their contents elsewhere. The
+prompts tell models to treat clips as evidence. A prompt cannot enforce file or
+network permissions.
 
-## What a synthesis transport is given
+## Before you choose a writer
 
-A synthesizer writes wiki pages, so it must write files. There is no
-configuration in which it both writes the pages and cannot write anything: the
-safe posture and the task are mutually exclusive. The transports this engine can
-drive run with the filesystem open, and with a network path of their own. So a
-prompt-injection payload inside a captured page can, in principle, make the
-model read whatever the account running it can read, and send it out through the
-model channel.
+Interactive writing starts no model on its own. You can select it with
+`--manual` or leave `runners.synthesis` unset. You still get the validator and
+the review step. Automatic review and grading are separate options and can make
+model calls even when you write the page yourself.
 
-Read-only passes are different and are configured differently: grading, triage
-and classification need no tools, and they run in their transport's plan or
-sandbox mode, where a tool request from an injected payload blocks instead of
-being approved.
+A command-line writer starts in a Git worktree, a separate checkout for the
+draft. A process with wider permissions can read or change files outside that
+directory. It can also send data to a provider. Isolate the process from files
+and credentials it should never see. Choose a provider whose handling of your
+data you accept.
 
-There is one exception. When the clips behind a page are too large to fit in a
-prompt, `clips grade` through agy hands over file paths, and the model gets
-permission to open them (`src/grade/agy-file-grade-args.ts`). That run has the
-same risk as a synthesis: text inside a clip could make the model read other
-files of this account and send them out. The run changes no file, and a page
-whose sources are sensitive, private or restricted is refused before it.
+The [worker](worker-synthesis-contract.md) takes a different approach. The model
+receives text and returns proposed edits without tools. Clips checks the paths
+and writes the files itself. Check where the queue can send jobs before sharing
+any content. A local writer does not imply a local reviewer.
 
-## What still holds when that happens
+## What the validator protects
 
-Four things, none of which depend on the model behaving:
+Clips limits the proposed page changes it accepts for publication. It rejects
+changes outside the configured page directories, direct edits to the index,
+changes to pages already marked `reviewed: true` and loss of entries from the
+Contested section. A new page needs a link from another page. Clips rebuilds the
+index from page summaries before review.
 
-- Writes are confined to the ingest worktree, which is a throwaway checkout.
-- The validator accepts only paths inside the configured page directories,
-  refuses a change to the index, which the engine derives from the pages,
-  refuses a page already marked reviewed, and refuses a change that drops a
-  contested-belief entry.
-- Every diff is reviewed before it is committed. By default a person reads it.
-  With `--auto-review` a model of another family than the author's decides, and
-  a person is asked only when the diff removes an entry from the index or
-  touches a sensitive directory. Whoever turns that option on accepts that no
-  person sees most diffs.
-- Grading never reads back what wrote a page: the author and the verifier are
-  different model families, and the check is on who actually wrote it rather
-  than on who was configured to.
+You decide whether to accept the diff by default. With `--auto-review`, Clips
+can send the diff to a second model and publish an approved draft without a
+person reading it. A diff that drops an index entry or heading, touches a
+sensitive directory or includes a sensitive index entry needs human attention.
+Automatic approval also depends on the reviewer's independence from the writer.
 
-## Why the shipped decision refuses
+These checks apply to the proposed changes. They cannot undo anything a writer
+already did elsewhere on your computer.
 
-`boundary-decision.json` ships as `CODEX_DISABLED`. The risk above is not the
-engine's to accept - it is accepted by a person, on a particular machine, with
-particular data on it, for a particular corpus of clips. A default that granted
-it would be this repository accepting it on behalf of everyone who installs it.
+## What leaves the machine
 
-The floor is `--manual`, the interactive synthesizer: it starts no model, spends
-no credits, needs no boundary decision, and runs the same validator and the same
-review gate.
+Triage can send titles, words from URLs and the topics and profile you supplied.
+Screening can send article text. Writing can expose the clip, the wiki index and
+existing pages. Review can expose a diff and source references. Grading compares
+page claims with saved evidence.
 
-## What an operator who wants a model synthesizer is accepting
+Clips routes clips marked private or restricted away from automatic writing.
+Grading refuses pages and local sources in `business/`, `personal/` and
+`people/`, and evidence from clips marked private or restricted. These checks
+depend on file locations and metadata. Keep private text out of material you
+send to a model.
 
-Write your own decision inside your data directory and point
-`clips.boundaryDecision` at it in `syntopica.config.json`; the engine's copy
-stays refusing and is used only when that key is null. Record which mechanisms
-you evaluated, the probe rows that justify an enabled decision, and - if you are
-overriding rather than sandboxing - say so in the justification and state what
-you accepted. The reader re-checks the rows rather than trusting the verdict,
-and a hand-edited verdict with no evidence behind it is refused.
+For read-only work, runners use measures such as plan mode, a read-only sandbox
+or a prompt with no tools. The Codex grader opens files in read-only mode. The
+protections depend on the runner. In particular, agy normally receives evidence
+inline in plan mode. Above 512 KiB of evidence, within the grading budget,
+[agy gets paths](../src/grade/agy-args-for-page.ts) and
+[permission to open files](../src/grade/agy-file-grade-args.ts). A malicious
+clip could then expose other readable files. The grading command reports
+findings without editing the wiki.
 
-Two properties are worth keeping whatever you decide: prefer transports that do
-not retain your data, and never hand a private page to any of them. This engine
-refuses the page directories a configuration marks sensitive ahead of every
-other check, with no override flag.
+## Who can grade a page
+
+With `--grade`, Clips uses the writer recorded by the run, including a fallback,
+and checks new pages after publication. A separate grade uses authors from the
+wiki's import records. The guard blocks the model groups that wrote the page
+even when you pin a grader. An unrecognized recorded model rules out every
+group.
+
+If there is no record, a pinned grader can run with a warning. The fallback uses
+the configured writer as a guide. Interactive writing records no specific model
+to exclude. In these cases you must keep the writer and grader separate
+yourself.
+
+## The Codex decision
+
+The shipped [decision file](../boundary-decision.json) sets `CODEX_DISABLED` for
+synthesis. The [writer selector](../src/cli/select-synthesizer.ts) falls back to
+interactive writing. This setting governs the Codex writer only.
+
+To record a separate decision for an instance, keep the file in the data
+directory and name it in `clips.boundaryDecision`. A null setting uses the
+shipped file. Document the mechanisms you tested, the results and any risk you
+accept. The [decision reader](../src/sandbox/read-boundary-decision.ts) checks
+the required probe results for `CODEX_ENABLED`. It accepts
+`CODEX_OPERATOR_OVERRIDE` without passing probes.
+
+An accepted decision does not install a sandbox. The
+[Codex invocation](../src/codex/codex-exec-arguments.ts) requests
+`danger-full-access` and search. It allows reads, writes and network access. The
+[historical sandbox experiments](sandbox-boundary.md) explain why isolating a
+plain command did not prove the same boundary for Codex. Use this page for the
+shipped behavior.
