@@ -124,7 +124,9 @@ least eight characters. Without a filter it considers the queue.
    affected pages in the wiki's import ledger and updates the archive. A
    rejected draft can still produce a Git push with the rejection reason.
 5. The optional `--grade` step checks new pages after publication. Read the
-   grade report even if the import succeeds. A finding does not undo a push.
+   grade report even if the import succeeds. A finding does not undo a push. If
+   a grading run fails, the grade stays owed and the next `--grade` run retries
+   it.
 
 ## Check or recover work
 

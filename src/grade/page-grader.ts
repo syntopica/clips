@@ -1,8 +1,9 @@
 /** The grade pass as an injected dependency, so the ingest lane can run it
  * without importing a command and a test can drive it without spending codex
- * quota. It returns the pass's own exit code, which the ingest run reports
- * rather than acts on: an unsupported claim is a finding for the operator to
- * read, not a reason to abandon a page that is already published.
+ * quota. It returns the pass's own exit code. An unsupported claim is a finding
+ * for the operator to read, not a reason to abandon a page that is already
+ * published. `EXIT_CODE.fatalLocal` means a page was not graded, so the grade
+ * stays owed.
  *
  * `author` is the model the synthesis run reported for itself. It is on this
  * signature rather than read from the environment because the ingest lane knows

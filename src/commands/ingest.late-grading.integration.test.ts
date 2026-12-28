@@ -53,5 +53,25 @@ describe.skipIf(!BRAIN_ENGINE_PRESENT)(
         [brain, clips, [PAGE], 'scripted-model'],
       ])
     })
+
+    it('keeps the grade owed while the grading run fails', async () => {
+      const { brain, clips } = fixture()
+      const failed = vi.fn().mockResolvedValue(1)
+      await ingestInInstance({ brain, clips }, options, {
+        synthesizer: writingSynthesizer(PAGE_BODY),
+        grader: { grade: failed },
+        reviewer: verdictReviewer('apply'),
+      })
+
+      const grade = vi.fn().mockResolvedValue(0)
+      await rerun({ brain, clips }, { grade: failed })
+      await rerun({ brain, clips }, { grade })
+      await rerun({ brain, clips }, { grade })
+
+      expect(failed).toHaveBeenCalledTimes(2)
+      expect(grade.mock.calls).toEqual([
+        [brain, clips, [PAGE], 'scripted-model'],
+      ])
+    })
   },
 )

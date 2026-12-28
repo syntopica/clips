@@ -17,6 +17,10 @@ export const publishThenGrade = async (
   if (grader !== null) await recordOwedGrade(repositories.brain, clipId, owed)
   await publish()
   if (grader === null) return
-  await gradeCreatedPages(repositories, owed, grader)
-  await clearOwedGrade(repositories.brain, clipId)
+  if (await gradeCreatedPages(repositories, owed, grader))
+    await clearOwedGrade(repositories.brain, clipId)
+  else
+    process.stderr.write(
+      `${clipId}: its pages are still ungraded; the next run with --grade retries\n`,
+    )
 }

@@ -17,8 +17,9 @@ export const gradeOwedPages = async (
   for (const [clipId, owed] of await readOwedGrades(repositories.brain)) {
     process.stdout.write(`${clipId}: grading what an earlier run left\n`)
     try {
-      await gradeCreatedPages(repositories, owed, grader)
-      await clearOwedGrade(repositories.brain, clipId)
+      if (await gradeCreatedPages(repositories, owed, grader))
+        await clearOwedGrade(repositories.brain, clipId)
+      else process.stderr.write(`${clipId}: its pages are still ungraded\n`)
     } catch (error) {
       const reason = error instanceof Error ? error.message : String(error)
       process.stderr.write(

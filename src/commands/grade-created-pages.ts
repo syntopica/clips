@@ -1,3 +1,4 @@
+import { EXIT_CODE } from '../cli/exit-code.ts'
 import { createdPages } from '../grade/created-pages.ts'
 import type { PageGrader } from '../grade/page-grader.ts'
 import { wikiPagePath } from '../layout/wiki-page-path.ts'
@@ -17,13 +18,15 @@ import type { Repositories } from './repositories.ts'
  *
  * The validated paths are repository paths and the grader takes page paths, so
  * they are converted here: the sensitive-directory refusal is matched on the
- * page path, and a repository path under a subdirectory would slip past it. */
+ * page path, and a repository path under a subdirectory would slip past it.
+ *
+ * False when a page still awaits its grade. */
 export const gradeCreatedPages = async (
   repositories: Repositories,
   owed: OwedGrade,
   grader: PageGrader | null,
-): Promise<void> => {
-  if (grader === null) return
+): Promise<boolean> => {
+  if (grader === null) return true
   const created = (
     await createdPages(repositories.brain, owed.baseSha, owed.validatedPaths)
   ).flatMap((path) => {
@@ -32,12 +35,13 @@ export const gradeCreatedPages = async (
   })
   if (created.length === 0) {
     process.stdout.write('grade: this clip created no new page; not graded\n')
-    return
+    return true
   }
-  await grader.grade(
+  const exit = await grader.grade(
     repositories.brain,
     repositories.clips,
     created,
     owed.model,
   )
+  return exit !== EXIT_CODE.fatalLocal
 }

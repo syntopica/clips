@@ -16,17 +16,22 @@ export const pageVerdict = async (
   root: string,
   pagePath: string,
   markers: EvidenceMarkers,
-): Promise<Pick<GradedPage, 'result' | 'failure'>> => {
+): Promise<Pick<GradedPage, 'result' | 'failure' | 'retryable'>> => {
   try {
     const run = await runner.run(root, pagePath, [...markers.keys()], markers)
     const result = run.exitCode === 0 ? parseGradeOutput(run.lastMessage) : null
-    if (result === null) return { result: null, failure: gradeRunFailure(run) }
+    if (result === null)
+      return { result: null, failure: gradeRunFailure(run), retryable: true }
     const unusable = gradeVerdictFailure(result)
     return unusable === null
       ? { result, failure: null }
-      : { result: null, failure: unusable }
+      : { result: null, failure: unusable, retryable: true }
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error)
-    return { result: null, failure: `grader could not run: ${reason}` }
+    return {
+      result: null,
+      failure: `grader could not run: ${reason}`,
+      retryable: true,
+    }
   }
 }

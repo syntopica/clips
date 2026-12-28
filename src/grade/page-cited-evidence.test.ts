@@ -84,6 +84,7 @@ describe('pageCitedEvidence', () => {
       exempt: false,
       result: null,
       failure: 'grader could not run: worker refused the job',
+      retryable: true,
     })
   })
 })

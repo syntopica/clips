@@ -9,7 +9,10 @@ import type { GradeResult } from './grade-result.ts'
  * somewhere else and has no evidence in this repository, so a run against it
  * would report a failure on every future batch - the always-fires shape this
  * repo has already switched one check off for. It is not a failure and does not
- * cost a model call. */
+ * cost a model call.
+ *
+ * `retryable` marks a failure of the grading run itself, which a later run can
+ * get past. A refusal or a page with nothing to read stays as it is. */
 export type GradedPage = {
   page: string
   citedUrls: number
@@ -17,4 +20,5 @@ export type GradedPage = {
   result: GradeResult | null
   failure: string | null
   exempt: boolean
+  retryable?: true
 }
