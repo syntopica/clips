@@ -100,7 +100,7 @@ describe('loadSyntopicaConfig', () => {
       CAPTURE_MIRROR: 'off',
       CLIPS_GRADE_RUNNER: 'agy-bulk',
       CLIPS_SYNTHESIS_RUNNER: 'manual',
-      CLIPS_TRIAGE_RUNNER: 'cursor',
+      CLIPS_TRIAGE_RUNNER: 'codex',
       CLIPS_TRIAGE_REFINER: 'agy-fine',
       CLIPS_HEADLESS_BROWSER: './browser',
     })
@@ -109,7 +109,7 @@ describe('loadSyntopicaConfig', () => {
     expect(config.runners).toEqual({
       grade: 'agy-bulk',
       synthesis: 'manual',
-      triage: 'cursor',
+      triage: 'codex',
       triageRefiner: 'agy-fine',
     })
     expect(config.browser).toBe(join(data, 'browser'))
