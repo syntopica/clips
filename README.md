@@ -118,8 +118,8 @@ service are separate from this checkout.
 
 You review changes by default. Automatic review can approve a draft without you.
 Optional grading runs **after publication** and covers newly created pages
-during import. If a page has no author record, you must choose an independent
-grader yourself.
+during import. A pinned grader refuses a page that has no author record; use
+`fallback` for it and check that the grader did not write the page.
 
 For a list of links to read later, use browser bookmarks. For notes you want to
 keep entirely off model services and Git remotes, write local Markdown files and

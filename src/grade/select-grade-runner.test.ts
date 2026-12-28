@@ -5,6 +5,7 @@ import { CODEX_IDENTITY_MODEL } from '../codex/codex-identity-model.ts'
 import { currentSyntopicaConfig } from '../config/current-syntopica-config.ts'
 import { AGY_BULK_MODEL } from '../models/agy-bulk-model.ts'
 import { AGY_FINE_MODEL } from '../models/agy-fine-model.ts'
+import { INTERACTIVE_MODEL } from '../synthesis/interactive-model.ts'
 import { withFixtureSyntopicaConfig } from '../testing/with-fixture-syntopica-config.ts'
 import { agyBulkGrader } from './agy-bulk-grader.ts'
 import { agyFineGrader } from './agy-fine-grader.ts'
@@ -31,20 +32,20 @@ describe('selectGradeRunner', () => {
   })
 
   it('pins codex, which reads the files itself under a read-only sandbox', () => {
-    expect(selectGradeRunner('codex', null)).toBe(runCodexGrade)
+    expect(selectGradeRunner('codex', INTERACTIVE_MODEL)).toBe(runCodexGrade)
   })
 
   it('pins Claude through agy, the fine tier without codex', () => {
-    expect(selectGradeRunner('agy-fine', null)).toBe(agyFineGrader)
+    expect(selectGradeRunner('agy-fine', INTERACTIVE_MODEL)).toBe(agyFineGrader)
   })
 
   it('pins cursor, the fourth account and the independent grader', () => {
-    expect(selectGradeRunner('cursor', null)).toBe(cursorGrader)
+    expect(selectGradeRunner('cursor', INTERACTIVE_MODEL)).toBe(cursorGrader)
   })
 
   it('allows grading on the bulk tier when every fine quota is gone', () => {
     // A graded page on a cheaper model still beats an ungraded one.
-    expect(selectGradeRunner('agy-bulk', null)).toBe(agyBulkGrader)
+    expect(selectGradeRunner('agy-bulk', INTERACTIVE_MODEL)).toBe(agyBulkGrader)
   })
 
   it('refuses a pin that is the tier which wrote the batch', () => {
@@ -65,6 +66,10 @@ describe('selectGradeRunner', () => {
     expect(() => selectGradeRunner('cursor', 'some-new-model')).toThrow(
       /author verifying/,
     )
+  })
+
+  it('refuses a pin for a page nobody recorded an author for', () => {
+    expect(() => selectGradeRunner('codex', null)).toThrow(/No record/)
   })
 
   it('throws on an unrecognised name rather than silently defaulting', () => {

@@ -58,14 +58,12 @@ export const selectGradeRunner = (
   const runner = gradeRunnerNamed(name, forbidden)
   const tiers = name === 'worker' ? workerGradeTiers() : [name]
   if (forbidden === null) {
-    // No run to ask, so there is no evidence either way: the standalone
-    // command is handed a page and no history. Refusing here would block the
-    // ordinary `clips grade --page`, so it reports what it cannot check.
-    process.stderr.write(
-      `grading on a pinned ${name} without knowing which model wrote this ` +
-        "page; the author/verifier split is the caller's to keep here.\n",
+    // A pin cannot be checked against an author nobody recorded, and a warning
+    // let it grade its own page. `fallback` picks around the configured writer.
+    throw new AuthorVerifiesItselfError(
+      `No record says which model wrote this page, so the pinned grade runner "${name}" ` +
+        'may be its author. Set CLIPS_GRADE_RUNNER=fallback to grade it.',
     )
-    return runner
   }
   const shared = tiers.find((tier) => forbidden.includes(tier))
   if (shared !== undefined) {

@@ -8,8 +8,8 @@ import { workerAuthorTiers } from './worker-author-tiers.ts'
  * The executor ladder decides per job which model answers, so the
  * author/verifier split can only be checked after the fact, against the
  * executor the coordinator reported. `forbidden` is the tiers that wrote the
- * batch, or null where no author is known - the standalone `clips grade`,
- * where the caller was already told the split is theirs to keep. An executor
+ * batch, or null where no author is known and nothing can be checked. An
+ * executor
  * this lane cannot place is refused whenever an author is known, for the same
  * reason an unplaced author refuses every tier. */
 export const graderAuthorRefusal = (

@@ -70,10 +70,9 @@ wiki's import records. The guard blocks the model groups that wrote the page
 even when you pin a grader. An unrecognized recorded model rules out every
 group.
 
-If there is no record, a pinned grader can run with a warning. The fallback uses
-the configured writer as a guide. Interactive writing records no specific model
-to exclude. In these cases you must keep the writer and grader separate
-yourself.
+If there is no record, a pinned grader refuses the page. The fallback uses the
+configured writer as a guide. Interactive writing records no specific model to
+exclude. In these cases you must keep the writer and grader separate yourself.
 
 ## The Codex decision
 
