@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-eab822c2-68a3-48a1-bf38-86f8e46112e5",
   "title": "Suggest the commit and push before the import after a promotion",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "normal",
@@ -11,5 +11,10 @@
   "notes": [
     "Promotion suggests importing before the commit and push that the import needs.",
     "Found while rewriting the documentation on 2026-12-28. Reproduce it before fixing."
+  ],
+  "closed": "2026-12-28",
+  "result": "Suggest the commit and push before the import after a promotion",
+  "evidence": [
+    "Fixed in 21ee915 on origin/main, pre-push full gates passed; promote and drain say commit and push before the import"
   ]
 }

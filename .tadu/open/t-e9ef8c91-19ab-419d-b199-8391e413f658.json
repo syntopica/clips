@@ -10,6 +10,7 @@
   "created": "2026-12-28",
   "notes": [
     "The schema accepts values that fail later at run time.",
-    "Found while rewriting the documentation on 2026-12-28. Reproduce it before fixing."
+    "Found while rewriting the documentation on 2026-12-28. Reproduce it before fixing.",
+    "Partly fixed in 4f7305e: clips schema/ no longer lists agy-fine or cursor for triage. Runtime validation reads syntopica/brain schema/syntopica-config.schema.json, which still lists them. Next step: apply the same enum change in brain and bump .brain-engine-ref."
   ]
 }

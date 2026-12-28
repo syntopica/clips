@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-34a29588-1ee3-4040-aab3-7ff1f4698664",
   "title": "Report the identifier guard as skipped when its pattern file is missing",
-  "state": "pending",
+  "state": "cancelled",
   "category": "general",
   "type": "test",
   "priority": "normal",
@@ -11,5 +11,7 @@
   "notes": [
     "The guard skips silently when `SYNTOPICA_PERSONAL_DATA_PATTERNS` is unset, so a green run can hide a hit.",
     "Found while rewriting the documentation on 2026-12-28. Reproduce it before fixing."
-  ]
+  ],
+  "closed": "2026-12-28",
+  "resolution": "Not reproduced: with SYNTOPICA_PERSONAL_DATA_PATTERNS unset pytest lists the guard as SKIPPED with that reason (addopts -ra); pointing it at a missing file makes the test fail with FileNotFoundError. The codeality-py gate prints one line per step and does not surface the skip."
 }

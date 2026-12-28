@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-151e6508-a995-4033-a9b9-4464db794366",
   "title": "Align the help text with the current checks and options",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "low",
@@ -11,5 +11,10 @@
   "notes": [
     "Help lists a removed check and omits the minimum length of a clip prefix.",
     "Found while rewriting the documentation on 2026-12-28. Reproduce it before fixing."
+  ],
+  "closed": "2026-12-28",
+  "result": "Align the help text with the current checks and options",
+  "evidence": [
+    "Fixed in 21ee915 on origin/main, pre-push full gates passed; usage text for audit and --clip matches the code"
   ]
 }
