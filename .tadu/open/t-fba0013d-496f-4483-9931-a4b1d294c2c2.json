@@ -1,0 +1,15 @@
+{
+  "tadu": 2,
+  "id": "t-fba0013d-496f-4483-9931-a4b1d294c2c2",
+  "title": "Keep an outstanding grade after a grading failure during import",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-28",
+  "notes": [
+    "An import can clear the outstanding grade when grading failed. See `grade-created-pages.ts` and `publish-then-grade.ts`.",
+    "Found while rewriting the documentation on 2026-12-28. Reproduce it before fixing."
+  ]
+}

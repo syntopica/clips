@@ -1,0 +1,15 @@
+{
+  "tadu": 2,
+  "id": "t-34a29588-1ee3-4040-aab3-7ff1f4698664",
+  "title": "Report the identifier guard as skipped when its pattern file is missing",
+  "state": "pending",
+  "category": "general",
+  "type": "test",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-28",
+  "notes": [
+    "The guard skips silently when `SYNTOPICA_PERSONAL_DATA_PATTERNS` is unset, so a green run can hide a hit.",
+    "Found while rewriting the documentation on 2026-12-28. Reproduce it before fixing."
+  ]
+}

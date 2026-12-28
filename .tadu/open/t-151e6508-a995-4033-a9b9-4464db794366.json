@@ -1,0 +1,15 @@
+{
+  "tadu": 2,
+  "id": "t-151e6508-a995-4033-a9b9-4464db794366",
+  "title": "Align the help text with the current checks and options",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-28",
+  "notes": [
+    "Help lists a removed check and omits the minimum length of a clip prefix.",
+    "Found while rewriting the documentation on 2026-12-28. Reproduce it before fixing."
+  ]
+}

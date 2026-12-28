@@ -1,0 +1,15 @@
+{
+  "tadu": 2,
+  "id": "t-eab822c2-68a3-48a1-bf38-86f8e46112e5",
+  "title": "Suggest the commit and push before the import after a promotion",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-28",
+  "notes": [
+    "Promotion suggests importing before the commit and push that the import needs.",
+    "Found while rewriting the documentation on 2026-12-28. Reproduce it before fixing."
+  ]
+}

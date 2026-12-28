@@ -1,0 +1,15 @@
+{
+  "tadu": 2,
+  "id": "t-b5c4f93a-0397-41d0-8318-bcaa1e746589",
+  "title": "Remove dated notes from the worker contract",
+  "state": "pending",
+  "category": "general",
+  "type": "docs",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-28",
+  "notes": [
+    "The contract mixes the current rules with dated history.",
+    "Found while rewriting the documentation on 2026-12-28. Reproduce it before fixing."
+  ]
+}

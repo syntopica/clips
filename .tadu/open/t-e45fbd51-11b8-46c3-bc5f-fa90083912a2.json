@@ -1,0 +1,15 @@
+{
+  "tadu": 2,
+  "id": "t-e45fbd51-11b8-46c3-bc5f-fa90083912a2",
+  "title": "Use singular nouns for a count of one in the audit",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-28",
+  "notes": [
+    "`src/commands/audit.ts` prints `1 findings`.",
+    "Found while rewriting the documentation on 2026-12-28. Reproduce it before fixing."
+  ]
+}

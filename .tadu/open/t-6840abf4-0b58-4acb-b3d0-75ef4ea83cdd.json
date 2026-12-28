@@ -1,0 +1,15 @@
+{
+  "tadu": 2,
+  "id": "t-6840abf4-0b58-4acb-b3d0-75ef4ea83cdd",
+  "title": "Stop grading when the page author is unknown and the grader is pinned",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-28",
+  "notes": [
+    "A pinned grader continues after a warning, so it can grade its own page.",
+    "Found while rewriting the documentation on 2026-12-28. Reproduce it before fixing."
+  ]
+}

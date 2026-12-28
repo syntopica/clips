@@ -1,0 +1,15 @@
+{
+  "tadu": 2,
+  "id": "t-e9ef8c91-19ab-419d-b199-8391e413f658",
+  "title": "Reject in the schema the triage runners the code rejects",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-28",
+  "notes": [
+    "The schema accepts values that fail later at run time.",
+    "Found while rewriting the documentation on 2026-12-28. Reproduce it before fixing."
+  ]
+}
