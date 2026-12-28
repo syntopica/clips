@@ -69,9 +69,9 @@ single value is refused with the reason, so no mask reaches a page.
 
 ## What the worker has to add
 
-The queue does not exist yet. Measured 2026-09-30 against the live coordinator:
-`POST /v1/jobs` on `clips.synthesis` answers `403 queue_not_granted`. The
-instance configuration needs, in `worker/config.json`:
+A coordinator that has not granted the queue answers `POST /v1/jobs` with
+`403 queue_not_granted`. The instance configuration needs, in
+`worker/config.json`:
 
 ```json
 "queues": {
@@ -83,31 +83,17 @@ instance configuration needs, in `worker/config.json`:
 ```
 
 No profile: it is inference, not a task, so the pinned local model serves it.
-`active_ok` matches `clips.triage`; `idle` is the alternative if a 35B model
+`active_ok` matches `clips.triage`; `idle` is the alternative if a large model
 writing pages while the owner works costs too much.
 
-## Measured
+## Limits of a local model
 
-The same two-pass synthesis, submitted on `clips.triage` (a queue the `clips`
-producer is already granted, used only for the measurement) against a throwaway
-copy of the wiki's pages - never the wiki repository - on qwen3.6:35b at 40,960
-tokens, one 15 KB clip, three runs on 2026-09-30:
+A local model may write a new page that nothing links to, or rewrite a page it
+was never shown. The validator or the engine refuses it, the clip is routed and
+nothing is published.
 
-| Run | Select | Write | Outcome                                                         |
-| --- | ------ | ----- | --------------------------------------------------------------- |
-| 1   | 65 s   | 369 s | new page written, refused by the validator: nothing links to it |
-| 2   | 51 s   | 130 s | refused by the engine: rewrote a page it was never shown        |
-| 3   | 28 s   | 65 s  | new page written, refused by the validator: nothing links to it |
-
-Every refusal routed the clip with nothing published, which is the gate working.
-The pages' prose was clean and attributed; the linking rule is what the local
-model does not follow yet, and the open item in `TODO.md` is the next step.
-
-A note for any client of the local Ollama server, which is why the worker, and
-not an agent CLI, is the route: a request that does not pin `num_ctx` makes
-Ollama 0.34 size the runner to the model's full 262,144-token context. Measured
-2026-09-30: one `/v1/chat/completions` call reloaded the 22 GB model at 262,144
-(25 s), and the next mail client request reloaded it back at 40,960 (15 s). The
-OpenAI-compatible endpoint has no way to pin `num_ctx`, so a CLI that speaks it
-(opencode, pi) thrashes the model against every other client. The worker sends
-the pinned `num_ctx` on every job.
+The worker, and not an agent CLI, is the route to a local Ollama server because
+a request that does not pin `num_ctx` can make Ollama size the runner to the
+model's full context, which reloads the model for every other client. The
+OpenAI-compatible endpoint has no way to pin `num_ctx`. The worker sends the
+pinned `num_ctx` on every job.
