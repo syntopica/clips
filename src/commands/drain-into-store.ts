@@ -28,7 +28,7 @@ export const drainIntoStore = async (
   }
   if (clipped + withoutBody > 0)
     process.stdout.write(
-      'commit the new clips in the configured capture archive, then run `clips ingest`\n',
+      'commit and push the new clips in the configured capture archive, then run `clips ingest`\n',
     )
   return EXIT_CODE.success
 }

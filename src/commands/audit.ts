@@ -94,7 +94,9 @@ export const audit = async (
       ...(await findUndatedSupersessions(brainRepository)),
     ]
     process.stdout.write(formatAuditReport(findings))
-    process.stdout.write(`\n${String(findings.length)} findings\n`)
+    process.stdout.write(
+      `\n${String(findings.length)} finding${findings.length === 1 ? '' : 's'}\n`,
+    )
     return findings.length === 0 ? EXIT_CODE.success : EXIT_CODE.clipsStopped
   } catch (error) {
     process.stderr.write(

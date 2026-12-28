@@ -14,7 +14,8 @@ export const USAGE_TEXT = `clips - ingest capture archive captures into the brai
   clips ingest [options]         run the ingest pipeline
   clips harvest [options]        harvest newsletters and saved articles into clips
   clips grade --page <path>...   grade pages against the clips they cite
-  clips audit                    source drift, unresolved citations, hand edits
+  clips audit                    source drift, unresolved citations, unverified
+                                 pages
   clips requeue --clip <id>      send a clip escalated by a transport failure
                                  back to pending
   clips reconcile --cited        ledger the pending clips whose urls the wiki
@@ -25,8 +26,9 @@ export const USAGE_TEXT = `clips - ingest capture archive captures into the brai
 A command refuses an option that is not listed for it.
 
 Options for ingest:
-  --clip <clip_id>               process one clip only; its first characters
-                                 are enough when no other clip has them
+  --clip <clip_id>               process one clip only; its first 8 or more
+                                 characters are enough when no other clip
+                                 has them
   --dry-run                      change nothing, print what would happen
   --manual                       human/Claude synthesizer instead of codex
   --grade                        grade each new page against the clips it cites

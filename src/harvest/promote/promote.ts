@@ -9,6 +9,7 @@ import { formatPromotionSummary } from './format-promotion-summary.ts'
 import { formatSkippedArticles } from './format-skipped-articles.ts'
 import { HARVEST_CLIP_SOURCE } from './harvest-clip-source.ts'
 import { promoteArticles } from './promote-articles.ts'
+import { PROMOTE_NEXT_STEP } from './promote-next-step.ts'
 import { readTickedArticles } from './read-ticked-articles.ts'
 import { recordPromoteOutcome } from './record-promote-outcome.ts'
 import { selectFreshArticles } from './select-fresh-articles.ts'
@@ -70,6 +71,6 @@ export const promote = async (
     )
     return EXIT_CODE.fatalLocal
   }
-  process.stdout.write('run `clips ingest` to synthesize them into the brain\n')
+  process.stdout.write(PROMOTE_NEXT_STEP)
   return EXIT_CODE.success
 }
