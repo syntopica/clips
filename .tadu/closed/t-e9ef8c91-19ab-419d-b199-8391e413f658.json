@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-e9ef8c91-19ab-419d-b199-8391e413f658",
   "title": "Reject in the schema the triage runners the code rejects",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "normal",
@@ -12,5 +12,10 @@
     "The schema accepts values that fail later at run time.",
     "Found while rewriting the documentation on 2026-12-28. Reproduce it before fixing.",
     "Partly fixed in 4f7305e: clips schema/ no longer lists agy-fine or cursor for triage. Runtime validation reads syntopica/brain schema/syntopica-config.schema.json, which still lists them. Next step: apply the same enum change in brain and bump .brain-engine-ref."
+  ],
+  "closed": "2026-12-28",
+  "result": "Reject in the schema the triage runners the code rejects",
+  "evidence": [
+    "The enum no longer lists the rejected runners in clips (4f7305e) nor in brain, whose schema the runtime validation reads (93949315); .brain-engine-ref pins that commit"
   ]
 }
