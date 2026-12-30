@@ -192,7 +192,8 @@ while true; do
     *)
       # A signed-out account starts and fails for ever, and would hold the machine
       # awake and the next account waiting.
-      now="$left $(stat -f %m "$INDEX" 2>/dev/null)"
+      # GNU form first: its `-f` prints the disk's free space, which always moves.
+      now="$left $(stat -c %Y "$INDEX" 2>/dev/null || stat -f %m "$INDEX" 2>/dev/null)"
       [ "$now" = "$progress" ] || relaunches=0
       progress="$now"
       if [ "$relaunches" -ge "$MAX_RELAUNCHES" ]; then
